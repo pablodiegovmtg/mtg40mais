@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MTG 40+ | Pré-Con da Terceira Idade</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #eef0f4;
+      --border: #dcdfe6;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --gold: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d0f12;
+      --surface: #161a20;
+      --surface-2: #1f242d;
+      --border: #2a313d;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --gold: #fbbf24;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* TOPBAR */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .sync-dot.online { background: var(--success); }
+    .sync-dot.error { background: var(--danger); }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .banner-notice {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* VIEWS */
+    main {
+      flex: 1;
+      padding: 16px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* CONTROLS BAR (MESA) */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+
+    /* LIFE COUNTER GRID */
+    .players-grid {
+      display: grid;
+      gap: 12px;
+      min-height: 70vh;
+    }
+
+    .players-grid.count-3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .players-grid.count-3 .player-card:nth-child(3) {
+      grid-column: span 2;
+    }
+
+    .players-grid.count-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .players-grid.count-5 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .players-grid.count-5 .player-card:nth-child(5) {
+      grid-column: span 2;
+    }
+
+    @media (min-width: 900px) {
+      .players-grid.count-3 { grid-template-columns: repeat(3, 1fr); }
+      .players-grid.count-3 .player-card:nth-child(3) { grid-column: auto; }
+      .players-grid.count-5 { grid-template-columns: repeat(3, 1fr); }
+      .players-grid.count-5 .player-card:nth-child(5) { grid-column: auto; }
+    }
+
+    .player-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      min-height: 265px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .player-card.rotated {
+      transform: rotate(180deg);
+    }
+
+    .player-card.is-monarch {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), var(--shadow);
+    }
+
+    .player-card.dice-winner {
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px var(--success), var(--shadow);
+    }
+
+    .player-card.dead {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .player-card.dead .card-bg-art {
+      filter: grayscale(100%);
+      opacity: 0.1;
+    }
+
+    /* BADGE DE RESULTADO DO DADO D20 */
+    @keyframes dicePop {
+      0% { transform: scale(0.5) rotate(-12deg); opacity: 0; }
+      70% { transform: scale(1.1) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .dice-badge {
+      position: absolute;
+      top: 48px;
+      right: 14px;
+      z-index: 6;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow);
+      animation: dicePop 0.3s ease-out forwards;
+    }
+
+    .dice-badge.winner {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    /* ANIMAÇÃO DA CAVEIRA NO CENTRO */
+    @keyframes skullDrop {
+      0% { opacity: 0; transform: scale(0.35); }
+      70% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes skullPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.07); }
+    }
+
+    .dead-center-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      animation: skullDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .death-skull {
+      font-size: 3.3rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+      animation: skullPulse 2.2s ease-in-out infinite 0.35s;
+    }
+
+    .death-reason {
+      margin-top: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .card-bg-art {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 20%;
+      opacity: 0.22;
+      pointer-events: none;
+      transition: background-image 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    [data-theme="dark"] .card-bg-art {
+      opacity: 0.28;
+    }
+
+    .player-header {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .monarch-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.6;
+      transition: all 0.15s;
+    }
+
+    .monarch-btn:hover {
+      opacity: 1;
+    }
+
+    .monarch-btn.active {
+      opacity: 1;
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .player-select {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      max-width: 165px;
+    }
+
+    .player-select option,
+    select option {
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    .commander-tag {
+      position: relative;
+      z-index: 4;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .commander-tag:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .life-display-area {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    .life-controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .life-btn {
+      width: 44px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(128, 128, 128, 0.14);
+      backdrop-filter: blur(4px);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .life-btn:active {
+      transform: scale(0.94);
+    }
+
+    .life-total {
+      font-size: 3.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* RODAPÉ MINIMALISTA COM 4 MARCADORES */
+    .player-footer {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 0.72rem;
+    }
+
+    .counter-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(128, 128, 128, 0.14);
+      backdrop-filter: blur(4px);
+      padding: 3px 7px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .counter-pill.has-value {
+      color: var(--text);
+      background: rgba(128, 128, 128, 0.24);
+    }
+
+    .counter-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .counter-pill strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .counter-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .counter-pill button {
+      border: none;
+      background: rgba(128, 128, 128, 0.18);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .counter-pill button:active {
+      transform: scale(0.9);
+    }
+
+    /* CARDS & TABLES (LIGA / ADMIN) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 800px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 460px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    .scryfall-results {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scryfall-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    .scryfall-item:hover {
+      outline: 1px solid var(--accent);
+    }
+
+    .scryfall-item img {
+      width: 44px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1 id="ui-league-title">MTG 40+</h1>
+      <span id="ui-league-subtitle">Pré-Con da Terceira Idade</span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('mesa', this)">Mesa</button>
+      <button class="nav-btn" onclick="switchTab('liga', this)">Liga & Decks</button>
+      <button class="nav-btn" onclick="switchTab('admin', this)">Comissário</button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="sync-pill" onclick="loadFromCloud()" title="Clique para sincronizar agora com a nuvem">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span id="sync-label">Conectando...</span>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Alternar Dark/Light Mode" id="theme-btn">☀️</button>
+    </div>
+  </header>
+
+  <div class="banner-notice" id="ui-league-notice">
+    Sessões oficiais: Quarta e Sábado • Vida inicial: 40 • Respeitem a coluna dos colegas.
+  </div>
+
+  <main>
+    <!-- ==================== ABA 1: MESA DE JOGO ==================== -->
+    <section id="view-mesa" class="view active">
+      <div class="table-controls">
+        <div class="btn-group">
+          <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Jogadores:</span>
+          <button class="btn btn-sm" onclick="setPlayerCount(3)">3</button>
+          <button class="btn btn-sm" onclick="setPlayerCount(4)">4</button>
+          <button class="btn btn-sm" onclick="setPlayerCount(5)">5</button>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-sm" onclick="rollD20()" title="Rola um d20 para decidir quem começa a partida">🎲 Sortear Início</button>
+          <button class="btn btn-sm" onclick="resetTable()">Reiniciar Mesa</button>
+          <button class="btn btn-sm btn-primary" onclick="openSaveMatchModal()">Finalizar & Salvar Partida</button>
+        </div>
+      </div>
+
+      <div id="players-grid" class="players-grid count-4"></div>
+    </section>
+
+    <!-- ==================== ABA 2: LIGA & DECKS ==================== -->
+    <section id="view-liga" class="view">
+      <div class="grid-2">
+        <!-- RANKING -->
+        <div class="panel">
+          <h2>Classificação Geral <span class="badge" id="total-matches-badge">0 partidas</span></h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jogador</th>
+                <th>Jogos</th>
+                <th>Vitórias</th>
+                <th>Winrate</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- CADASTRO DE DECKS PELOS JOGADORES -->
+        <div class="panel">
+          <h2>Cadastrar Meu Deck / Pré-Con</h2>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+            Qualquer jogador pode registrar seu comandante abaixo (busca automática no Scryfall).
+          </p>
+          <div class="form-row">
+            <select id="public-deck-player"></select>
+            <input type="text" id="public-deck-commander" placeholder="Nome do Comandante (ex: Atraxa)" />
+          </div>
+          <div class="form-row">
+            <input type="text" id="public-deck-name" placeholder="Nome do Pré-Con / Deck (opcional)" />
+            <input type="url" id="public-deck-link" placeholder="Link Moxfield / LigaMagic (opcional)" />
+            <button class="btn btn-primary" onclick="addDeckFromPublic()">Adicionar Deck</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTA DE DECKS DA LIGA -->
+      <div class="panel">
+        <h2>Arsenal da Terceira Idade (Decks Cadastrados)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Jogador</th>
+              <th>Comandante</th>
+              <th>Deck / Pré-Con</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="public-decks-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- HISTÓRICO DE PARTIDAS -->
+      <div class="panel">
+        <h2>Histórico de Partidas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Vencedor</th>
+              <th>Comandante Campeão</th>
+              <th>Participantes</th>
+              <th>Obs</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: PAINEL DO COMISSÁRIO (ADMIN) ==================== -->
+    <section id="view-admin" class="view">
+      <!-- LOGIN ADMIN -->
+      <div id="admin-lock-screen" class="panel" style="max-width:420px; margin:30px auto; text-align:center;">
+        <h2 style="justify-content:center;">Acesso do Comissário</h2>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
+          Área exclusiva para gerenciar jogadores, decks, partidas e regras da liga.
+        </p>
+        <div class="form-row">
+          <input type="password" id="admin-password-input" placeholder="Senha (padrão: 40mais)" onkeyup="if(event.key==='Enter') unlockAdmin()" />
+          <button class="btn btn-primary" onclick="unlockAdmin()">Entrar</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD ADMIN DESBLOQUEADO -->
+      <div id="admin-dashboard" style="display:none;">
+        <div class="panel">
+          <h2>
+            Configurações Gerais da Liga
+            <button class="btn btn-sm" onclick="lockAdmin()">Bloquear Painel</button>
+          </h2>
+          <div class="form-row">
+            <input type="text" id="cfg-title" placeholder="Título da Liga" />
+            <input type="text" id="cfg-subtitle" placeholder="Subtítulo" />
+            <input type="number" id="cfg-life" placeholder="Vida Inicial (40)" style="max-width:120px;" />
+            <input type="number" id="cfg-win-pts" placeholder="Pts por Vitória (3)" style="max-width:130px;" />
+          </div>
+          <div class="form-row">
+            <input type="text" id="cfg-notice" placeholder="Aviso no topo da página" />
+            <input type="text" id="cfg-pass" placeholder="Nova senha do Comissário" style="max-width:200px;" />
+            <button class="btn btn-primary" onclick="saveLeagueSettings()">Salvar Configurações</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- GERENCIAR JOGADORES -->
+          <div class="panel">
+            <h2>Gerenciar Jogadores</h2>
+            <div class="form-row">
+              <input type="text" id="admin-new-player" placeholder="Nome / Apelido do jogador" onkeyup="if(event.key==='Enter') adminAddPlayer()" />
+              <button class="btn btn-primary" onclick="adminAddPlayer()">Adicionar</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="admin-players-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- BACKUP & DADOS -->
+          <div class="panel">
+            <h2>Backup e Restauração (JSON)</h2>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+              Exporte todos os dados da liga para guardar ou compartilhar, ou restaure um arquivo anterior.
+            </p>
+            <div class="form-row">
+              <button class="btn btn-primary" onclick="exportBackup()">Baixar Backup (.json)</button>
+              <label class="btn" style="cursor:pointer;">
+                Importar Backup
+                <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- GERENCIAR DECKS -->
+        <div class="panel">
+          <h2>Editar / Remover Decks Cadastrados</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Jogador</th>
+                <th>Comandante</th>
+                <th>Nome do Deck</th>
+                <th style="text-align:right;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="admin-decks-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- GERENCIAR PARTIDAS -->
+        <div class="panel">
+          <h2>Editar / Excluir Partidas Registradas</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Vencedor</th>
+                <th>Comandante</th>
+                <th>Obs</th>
+                <th style="text-align:right;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="admin-matches-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL BUSCA SCRYFALL ==================== -->
+  <div class="modal-backdrop" id="scryfall-modal">
+    <div class="modal">
+      <h3>Buscar Comandante (Scryfall)</h3>
+      <div class="form-row">
+        <input type="text" id="scryfall-query" placeholder="Digite o nome da carta..." onkeyup="if(event.key==='Enter') searchScryfall()" />
+        <button class="btn btn-primary" onclick="searchScryfall()">Buscar</button>
+      </div>
+      <div id="scryfall-results" class="scryfall-results"></div>
+      <div style="margin-top:12px; text-align:right;">
+        <button class="btn" onclick="closeModal('scryfall-modal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL FINALIZAR PARTIDA ==================== -->
+  <div class="modal-backdrop" id="save-match-modal">
+    <div class="modal">
+      <h3>Registrar Partida na Liga</h3>
+      <div class="form-row">
+        <select id="match-winner-select"></select>
+      </div>
+      <div class="form-row">
+        <input type="text" id="match-notes" placeholder="Observação (ex: Turno 9, combo de pré-con, etc.)" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn" onclick="closeModal('save-match-modal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmSaveMatch()">Salvar no Ranking</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONEXÃO DIRETA SUPABASE REST API ====================
+    const SUPABASE_URL = "https://iunfdnlhnbjcenancpcr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
+    const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
+
+    const STORAGE_KEY = "mtg40plus_league_data_v1";
+
+    const defaultData = {
+      settings: {
+        title: "MTG 40+",
+        subtitle: "Pré-Con da Terceira Idade",
+        notice: "Sessões oficiais: Quarta e Sábado • Vida inicial: 40 • Respeitem a coluna dos colegas.",
+        startingLife: 40,
+        winPoints: 3,
+        adminPassword: "40mais",
+        theme: "dark"
+      },
+      players: [
+        { id: "p1", name: "Pablo (Comissário)" },
+        { id: "p2", name: "Ítalo" },
+        { id: "p3", name: "Ronie" },
+        { id: "p4", name: "Rafael" },
+        { id: "p5", name: "Gabriel" }
+      ],
+      decks: [],
+      matches: []
+    };
+
+    let league = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+    let adminUnlocked = false;
+    let activeSeatForSearch = null;
+    let diceClearTimer = null;
+
+    // Estado da Mesa Atual
+    let tableState = {
+      count: 4,
+      monarchSeat: null,
+      diceRolls: null, // array de { value, isWinner }
+      seats: []
+    };
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-label");
+      dot.className = `sync-dot ${state}`;
+      label.textContent = text;
+    }
+
+    async function loadFromCloud() {
+      try {
+        setSyncStatus("", "Sincronizando...");
+        const res = await fetch(`${REST_ENDPOINT}?id=eq.main&select=data`, {
+          method: "GET",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Accept": "application/json"
+          }
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+
+        const rows = await res.json();
+        if (rows.length > 0 && rows[0].data && rows[0].data.settings) {
+          league = rows[0].data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+          setSyncStatus("online", "Online");
+          initTableSeats(tableState.count, true);
+          renderAll();
+        } else {
+          await saveData();
+        }
+      } catch (err) {
+        console.error("Falha ao conectar no Supabase:", err);
+        setSyncStatus("error", "Offline (Local)");
+      }
+    }
+
+    async function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+      renderAll();
+      try {
+        setSyncStatus("", "Salvando...");
+        const res = await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({ id: "main", data: league })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+
+        setSyncStatus("online", "Online");
+      } catch (err) {
+        console.error("Falha ao salvar no Supabase:", err);
+        setSyncStatus("error", "Erro Nuvem");
+      }
+    }
+
+    function initTableSeats(count, preserveCurrent = false) {
+      tableState.count = count;
+      if (tableState.monarchSeat !== null && tableState.monarchSeat >= count) {
+        tableState.monarchSeat = null;
+      }
+      tableState.diceRolls = null;
+      const oldSeats = tableState.seats;
+      tableState.seats = Array.from({ length: count }, (_, i) => {
+        if (preserveCurrent && oldSeats[i]) return oldSeats[i];
+        const defaultPlayer = league.players[i] || league.players[0] || { id: "", name: `Assento ${i + 1}` };
+        const playerDeck = league.decks.find(d => d.playerId === defaultPlayer.id);
+        return {
+          playerId: defaultPlayer.id,
+          playerName: defaultPlayer.name,
+          life: league.settings.startingLife,
+          cmdDamage: 0,
+          cmdTax: 0,
+          treasures: 0,
+          poison: 0,
+          commanderName: playerDeck ? playerDeck.commander : "Selecionar Comandante...",
+          commanderArt: playerDeck ? (playerDeck.art || "") : "",
+          rotated: i < Math.floor(count / 2)
+        };
+      });
+      renderTable();
+    }
+
+    // ==================== NAVEGAÇÃO & TEMA ====================
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`view-${tabName}`).classList.add("active");
+      btnEl.classList.add("active");
+      if (tabName === "liga") loadFromCloud();
+    }
+
+    function toggleTheme() {
+      league.settings.theme = league.settings.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", league.settings.theme);
+      document.getElementById("theme-btn").textContent = league.settings.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    // ==================== MESA DE JOGO (D20, MONARCA, VIDA) ====================
+    function setPlayerCount(n) {
+      initTableSeats(n, true);
+    }
+
+    function rollD20() {
+      if (diceClearTimer) clearTimeout(diceClearTimer);
+      const count = tableState.count;
+      // Gera números únicos de 1 a 20 para evitar empate chato
+      const pool = Array.from({ length: 20 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const values = pool.slice(0, count);
+      const maxVal = Math.max(...values);
+
+      tableState.diceRolls = values.map(v => ({
+        value: v,
+        isWinner: v === maxVal
+      }));
+      renderTable();
+
+      // Limpa os badges do dado automaticamente após 7 segundos
+      diceClearTimer = setTimeout(() => {
+        tableState.diceRolls = null;
+        renderTable();
+      }, 7000);
+    }
+
+    function toggleMonarch(seatIndex) {
+      tableState.monarchSeat = tableState.monarchSeat === seatIndex ? null : seatIndex;
+      renderTable();
+    }
+
+    function resetTable() {
+      tableState.monarchSeat = null;
+      tableState.diceRolls = null;
+      tableState.seats.forEach(s => {
+        s.life = league.settings.startingLife;
+        s.cmdDamage = 0;
+        s.cmdTax = 0;
+        s.treasures = 0;
+        s.poison = 0;
+      });
+      renderTable();
+    }
+
+    function changeLife(seatIndex, delta) {
+      tableState.seats[seatIndex].life += delta;
+      renderTable();
+    }
+
+    function changeCounter(seatIndex, field, delta) {
+      const current = tableState.seats[seatIndex][field] || 0;
+      tableState.seats[seatIndex][field] = Math.max(0, current + delta);
+      if (field === "cmdDamage") {
+        tableState.seats[seatIndex].life -= delta;
+      }
+      renderTable();
+    }
+
+    function toggleSeatRotation(seatIndex) {
+      tableState.seats[seatIndex].rotated = !tableState.seats[seatIndex].rotated;
+      renderTable();
+    }
+
+    function changeSeatPlayer(seatIndex, playerId) {
+      const p = league.players.find(x => x.id === playerId);
+      if (p) {
+        tableState.seats[seatIndex].playerId = p.id;
+        tableState.seats[seatIndex].playerName = p.name;
+        const playerDeck = league.decks.find(d => d.playerId === p.id);
+        if (playerDeck) {
+          tableState.seats[seatIndex].commanderName = playerDeck.commander;
+          tableState.seats[seatIndex].commanderArt = playerDeck.art || "";
+        } else {
+          tableState.seats[seatIndex].commanderName = "Selecionar Comandante...";
+          tableState.seats[seatIndex].commanderArt = "";
+        }
+      }
+      renderTable();
+    }
+
+    function getDeathReason(seat) {
+      if (seat.cmdDamage >= 21) return "21 Dano Cmd";
+      if (seat.poison >= 10) return "10 Veneno";
+      if (seat.life <= 0) return "Eliminado";
+      return "";
+    }
+
+    const treasureChestSvg = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+        <path d="M4 9C4 6.8 5.8 5 8 5h8c2.2 0 4 1.8 4 4v2H4V9z" fill="#D97706" stroke="#92400E" stroke-width="1.6"/>
+        <rect x="4" y="11" width="16" height="8" rx="1.5" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/>
+        <rect x="10.2" y="9.5" width="3.6" height="4.5" rx="0.8" fill="#FEF3C7" stroke="#92400E" stroke-width="1.3"/>
+      </svg>
+    `;
+
+    function renderTable() {
+      const grid = document.getElementById("players-grid");
+      grid.className = `players-grid count-${tableState.count}`;
+      grid.innerHTML = "";
+
+      tableState.seats.forEach((seat, idx) => {
+        const deathReason = getDeathReason(seat);
+        const isDead = Boolean(deathReason);
+        const isMonarch = tableState.monarchSeat === idx;
+        const roll = tableState.diceRolls ? tableState.diceRolls[idx] : null;
+
+        const playerOptions = league.players.map(p =>
+          `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`
+        ).join("");
+
+        const cmdTax = seat.cmdTax || 0;
+        const treasures = seat.treasures || 0;
+
+        const diceBadgeHtml = roll
+          ? `<div class="dice-badge ${roll.isWinner ? 'winner' : ''}">🎲 ${roll.value}${roll.isWinner ? ' • Começa!' : ''}</div>`
+          : "";
+
+        const centerDisplayHtml = isDead
+          ? `<div class="dead-center-box">
+               <div class="death-skull">💀</div>
+               <div class="death-reason">${deathReason}</div>
+             </div>`
+          : `<div class="life-total">${seat.life}</div>`;
+
+        const card = document.createElement("div");
+        card.className = `player-card ${seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${roll?.isWinner ? "dice-winner" : ""}`;
+        card.innerHTML = `
+          <div class="card-bg-art" style="background-image:url('${seat.commanderArt}')"></div>
+          ${diceBadgeHtml}
+          <div>
+            <div class="player-header">
+              <select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">
+                ${playerOptions}
+              </select>
+              <div class="header-mini-actions">
+                <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Marcar / Remover Monarca">
+                  👑${isMonarch ? ' Monarca' : ''}
+                </button>
+                <button class="icon-btn" style="width:28px;height:28px;font-size:0.75rem;" onclick="toggleSeatRotation(${idx})" title="Girar painel">↻</button>
+              </div>
+            </div>
+            <div class="commander-tag" onclick="openCommanderSearch(${idx})">
+              ⚔️ ${seat.commanderName}
+            </div>
+          </div>
+
+          <div class="life-display-area">
+            <div class="life-controls-col">
+              <button class="life-btn" onclick="changeLife(${idx}, -1)">-1</button>
+              <button class="life-btn" onclick="changeLife(${idx}, -5)">-5</button>
+            </div>
+            ${centerDisplayHtml}
+            <div class="life-controls-col">
+              <button class="life-btn" onclick="changeLife(${idx}, 1)">+1</button>
+              <button class="life-btn" onclick="changeLife(${idx}, 5)">+5</button>
+            </div>
+          </div>
+
+          <div class="player-footer">
+            <div class="counter-pill ${seat.cmdDamage > 0 ? 'has-value' : ''}" title="Dano de Comandante sofrido (desconta da vida)">
+              <span class="counter-label">⚔️ Cmd: <strong>${seat.cmdDamage}</strong></span>
+              <span class="counter-actions">
+                <button onclick="changeCounter(${idx}, 'cmdDamage', -1)">-</button>
+                <button onclick="changeCounter(${idx}, 'cmdDamage', 1)">+</button>
+              </span>
+            </div>
+
+            <div class="counter-pill ${cmdTax > 0 ? 'has-value' : ''}" title="Taxa adicional do Comandante (+2 por conjuração)">
+              <span class="counter-label">Taxa: <strong>+${cmdTax}</strong></span>
+              <span class="counter-actions">
+                <button onclick="changeCounter(${idx}, 'cmdTax', -2)">-</button>
+                <button onclick="changeCounter(${idx}, 'cmdTax', 2)">+</button>
+              </span>
+            </div>
+
+            <div class="counter-pill ${treasures > 0 ? 'has-value' : ''}" title="Fichas de Tesouro disponíveis">
+              <span class="counter-label">${treasureChestSvg} Tesouro: <strong>${treasures}</strong></span>
+              <span class="counter-actions">
+                <button onclick="changeCounter(${idx}, 'treasures', -1)">-</button>
+                <button onclick="changeCounter(${idx}, 'treasures', 1)">+</button>
+              </span>
+            </div>
+
+            <div class="counter-pill ${seat.poison > 0 ? 'has-value' : ''}" title="Marcadores de Veneno">
+              <span class="counter-label">☠️ Veneno: <strong>${seat.poison}</strong></span>
+              <span class="counter-actions">
+                <button onclick="changeCounter(${idx}, 'poison', -1)">-</button>
+                <button onclick="changeCounter(${idx}, 'poison', 1)">+</button>
+              </span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ==================== API DO SCRYFALL ====================
+    function openCommanderSearch(seatIndex) {
+      activeSeatForSearch = seatIndex;
+      document.getElementById("scryfall-query").value = "";
+      document.getElementById("scryfall-results").innerHTML = "";
+      document.getElementById("scryfall-modal").classList.add("open");
+      setTimeout(() => document.getElementById("scryfall-query").focus(), 100);
+    }
+
+    async function searchScryfall() {
+      const q = document.getElementById("scryfall-query").value.trim();
+      if (!q) return;
+      const resultsBox = document.getElementById("scryfall-results");
+      resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">Buscando no Scryfall...</span>`;
+
+      try {
+        const res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(q + " is:commander")}`);
+        const data = await res.json();
+        if (!data.data || data.data.length === 0) {
+          resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Nenhum comandante encontrado.</span>`;
+          return;
+        }
+        resultsBox.innerHTML = "";
+        data.data.slice(0, 8).forEach(card => {
+          const art = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || "";
+          const item = document.createElement("div");
+          item.className = "scryfall-item";
+          item.innerHTML = `
+            <img src="${art}" alt="" />
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;">${card.name}</div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">${card.type_line}</div>
+            </div>
+          `;
+          item.onclick = () => {
+            tableState.seats[activeSeatForSearch].commanderName = card.name;
+            tableState.seats[activeSeatForSearch].commanderArt = art;
+            closeModal("scryfall-modal");
+            renderTable();
+          };
+          resultsBox.appendChild(item);
+        });
+      } catch (err) {
+        resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Erro ao consultar Scryfall.</span>`;
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // ==================== SALVAR PARTIDA ====================
+    function openSaveMatchModal() {
+      const select = document.getElementById("match-winner-select");
+      select.innerHTML = tableState.seats.map((s, idx) =>
+        `<option value="${idx}" ${!getDeathReason(s) ? "selected" : ""}>Vencedor: ${s.playerName} (${s.commanderName})</option>`
+      ).join("");
+      document.getElementById("save-match-modal").classList.add("open");
+    }
+
+    async function confirmSaveMatch() {
+      const winnerIdx = parseInt(document.getElementById("match-winner-select").value, 10);
+      const winnerSeat = tableState.seats[winnerIdx];
+      const notes = document.getElementById("match-notes").value.trim();
+
+      league.matches.unshift({
+        id: "m_" + Date.now(),
+        date: new Date().toLocaleDateString("pt-BR"),
+        winnerId: winnerSeat.playerId,
+        winnerName: winnerSeat.playerName,
+        commander: winnerSeat.commanderName,
+        participants: tableState.seats.map(s => s.playerName),
+        notes
+      });
+
+      document.getElementById("match-notes").value = "";
+      closeModal("save-match-modal");
+      await saveData();
+      alert(`Partida registrada na nuvem! Vitória de ${winnerSeat.playerName}.`);
+    }
+
+    // ==================== CADASTRO PÚBLICO DE DECKS ====================
+    async function addDeckFromPublic() {
+      const playerId = document.getElementById("public-deck-player").value;
+      const commanderInput = document.getElementById("public-deck-commander").value.trim();
+      const deckName = document.getElementById("public-deck-name").value.trim();
+      const link = document.getElementById("public-deck-link").value.trim();
+
+      if (!playerId || !commanderInput) {
+        alert("Selecione o jogador e digite o nome do Comandante.");
+        return;
+      }
+
+      let resolvedName = commanderInput;
+      let artUrl = "";
+
+      try {
+        const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(commanderInput)}`);
+        if (res.ok) {
+          const card = await res.json();
+          resolvedName = card.name;
+          artUrl = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || "";
+        }
+      } catch (e) {}
+
+      league.decks.push({
+        id: "d_" + Date.now(),
+        playerId,
+        commander: resolvedName,
+        deckName: deckName || "Pré-Con / Lista Custom",
+        link,
+        art: artUrl
+      });
+
+      document.getElementById("public-deck-commander").value = "";
+      document.getElementById("public-deck-name").value = "";
+      document.getElementById("public-deck-link").value = "";
+      await saveData();
+    }
+
+    // ==================== PAINEL DO COMISSÁRIO (ADMIN) ====================
+    function unlockAdmin() {
+      const pass = document.getElementById("admin-password-input").value;
+      if (pass === league.settings.adminPassword) {
+        adminUnlocked = true;
+        document.getElementById("admin-lock-screen").style.display = "none";
+        document.getElementById("admin-dashboard").style.display = "block";
+        loadAdminSettingsForm();
+        renderAll();
+      } else {
+        alert("Senha incorreta!");
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      document.getElementById("admin-password-input").value = "";
+      document.getElementById("admin-lock-screen").style.display = "block";
+      document.getElementById("admin-dashboard").style.display = "none";
+    }
+
+    function loadAdminSettingsForm() {
+      document.getElementById("cfg-title").value = league.settings.title;
+      document.getElementById("cfg-subtitle").value = league.settings.subtitle;
+      document.getElementById("cfg-life").value = league.settings.startingLife;
+      document.getElementById("cfg-win-pts").value = league.settings.winPoints;
+      document.getElementById("cfg-notice").value = league.settings.notice;
+      document.getElementById("cfg-pass").value = league.settings.adminPassword;
+    }
+
+    async function saveLeagueSettings() {
+      league.settings.title = document.getElementById("cfg-title").value || "MTG 40+";
+      league.settings.subtitle = document.getElementById("cfg-subtitle").value || "";
+      league.settings.startingLife = parseInt(document.getElementById("cfg-life").value, 10) || 40;
+      league.settings.winPoints = parseInt(document.getElementById("cfg-win-pts").value, 10) || 3;
+      league.settings.notice = document.getElementById("cfg-notice").value;
+      const newPass = document.getElementById("cfg-pass").value.trim();
+      if (newPass) league.settings.adminPassword = newPass;
+      await saveData();
+      alert("Configurações da liga salvas na nuvem!");
+    }
+
+    async function adminAddPlayer() {
+      const input = document.getElementById("admin-new-player");
+      const name = input.value.trim();
+      if (!name) return;
+      league.players.push({ id: "p_" + Date.now(), name });
+      input.value = "";
+      await saveData();
+    }
+
+    async function adminRenamePlayer(id) {
+      const p = league.players.find(x => x.id === id);
+      const novo = prompt("Novo nome para o jogador:", p.name);
+      if (novo && novo.trim()) {
+        p.name = novo.trim();
+        await saveData();
+      }
+    }
+
+    async function adminDeletePlayer(id) {
+      if (league.players.length <= 2) {
+        alert("Mantenha pelo menos 2 jogadores cadastrados.");
+        return;
+      }
+      if (confirm("Remover este jogador da liga?")) {
+        league.players = league.players.filter(x => x.id !== id);
+        await saveData();
+      }
+    }
+
+    async function adminDeleteDeck(id) {
+      if (confirm("Remover este deck?")) {
+        league.decks = league.decks.filter(d => d.id !== id);
+        await saveData();
+      }
+    }
+
+    async function adminDeleteMatch(id) {
+      if (confirm("Excluir esta partida do histórico e recalcular ranking?")) {
+        league.matches = league.matches.filter(m => m.id !== id);
+        await saveData();
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(league, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-mtg40plus-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.players && imported.settings) {
+            league = imported;
+            await saveData();
+            alert("Backup restaurado e sincronizado na nuvem!");
+          }
+        } catch (err) {
+          alert("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== RENDERIZAÇÃO GERAL ====================
+    function renderAll() {
+      applyTheme();
+      document.getElementById("ui-league-title").textContent = league.settings.title;
+      document.getElementById("ui-league-subtitle").textContent = league.settings.subtitle;
+      document.getElementById("ui-league-notice").textContent = league.settings.notice;
+      document.getElementById("total-matches-badge").textContent = `${league.matches.length} partidas`;
+
+      // Select público de decks
+      document.getElementById("public-deck-player").innerHTML = league.players.map(p =>
+        `<option value="${p.id}">${p.name}</option>`
+      ).join("");
+
+      // Ranking
+      const stats = league.players.map(p => {
+        const played = league.matches.filter(m => m.participants.includes(p.name)).length;
+        const wins = league.matches.filter(m => m.winnerId === p.id || m.winnerName === p.name).length;
+        const winrate = played > 0 ? Math.round((wins / played) * 100) : 0;
+        const pts = wins * league.settings.winPoints;
+        return { name: p.name, played, wins, winrate, pts };
+      }).sort((a, b) => b.pts - a.pts || b.winrate - a.winrate);
+
+      document.getElementById("ranking-tbody").innerHTML = stats.map((s, i) => `
+        <tr>
+          <td><strong>${i + 1}º</strong></td>
+          <td>${s.name}</td>
+          <td>${s.played}</td>
+          <td>${s.wins}</td>
+          <td>${s.winrate}%</td>
+          <td><strong>${s.pts}</strong></td>
+        </tr>
+      `).join("");
+
+      // Lista Pública de Decks
+      document.getElementById("public-decks-tbody").innerHTML = league.decks.map(d => {
+        const owner = league.players.find(p => p.id === d.playerId)?.name || "Desconhecido";
+        return `
+          <tr>
+            <td>${owner}</td>
+            <td><strong>${d.commander}</strong></td>
+            <td>${d.deckName}</td>
+            <td>${d.link ? `<a href="${d.link}" target="_blank" style="color:var(--accent);">Abrir lista</a>` : "-"}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4" style="color:var(--text-muted);">Nenhum deck cadastrado ainda.</td></tr>`;
+
+      // Histórico de Partidas
+      document.getElementById("history-tbody").innerHTML = league.matches.map(m => `
+        <tr>
+          <td>${m.date}</td>
+          <td><strong>${m.winnerName}</strong></td>
+          <td>${m.commander}</td>
+          <td>${m.participants.join(", ")}</td>
+          <td>${m.notes || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">Nenhuma partida registrada ainda.</td></tr>`;
+
+      // Tabelas Admin
+      if (adminUnlocked) {
+        document.getElementById("admin-players-tbody").innerHTML = league.players.map(p => `
+          <tr>
+            <td>${p.name}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-sm" onclick="adminRenamePlayer('${p.id}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="adminDeletePlayer('${p.id}')">X</button>
+            </td>
+          </tr>
+        `).join("");
+
+        document.getElementById("admin-decks-tbody").innerHTML = league.decks.map(d => {
+          const owner = league.players.find(p => p.id === d.playerId)?.name || "?";
+          return `
+            <tr>
+              <td>${owner}</td>
+              <td>${d.commander}</td>
+              <td>${d.deckName}</td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-danger" onclick="adminDeleteDeck('${d.id}')">Remover</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("admin-matches-tbody").innerHTML = league.matches.map(m => `
+          <tr>
+            <td>${m.date}</td>
+            <td>${m.winnerName}</td>
+            <td>${m.commander}</td>
+            <td>${m.notes || "-"}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-sm btn-danger" onclick="adminDeleteMatch('${m.id}')">Excluir</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      renderTable();
+    }
+
+    // Inicialização
+    initTableSeats(4);
+    renderAll();
+    loadFromCloud();
+  </script>
+</body>
+</html>
