@@ -70,51 +70,61 @@
       transition: background-color 0.2s, color 0.2s;
     }
 
-    /* Quando está na aba Mesa, trava o viewport para ZERO barra de rolagem */
     body.in-table-mode {
       height: 100dvh;
       overflow: hidden;
     }
 
-    /* Modo Foco (esconde cabeçalho e banner para maximizar a mesa no celular) */
     body.focus-mode header,
     body.focus-mode .banner-notice {
       display: none !important;
     }
 
-    /* TOPBAR */
+    /* TOPBAR RESPONSIVA (2 LINHAS NO CELULAR, 1 NO DESKTOP) */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px 10px;
       flex-shrink: 0;
       z-index: 50;
     }
 
     .brand {
       display: flex;
-      flex-direction: column;
+      align-items: baseline;
+      gap: 6px;
       min-width: 0;
+      order: 1;
     }
 
     .brand h1 {
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
+      color: var(--text);
     }
 
     .brand span {
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      order: 2;
     }
 
     .nav-tabs {
@@ -123,18 +133,22 @@
       background: var(--surface-2);
       padding: 3px;
       border-radius: 9px;
+      order: 3;
+      width: 100%;
     }
 
     .nav-btn {
+      flex: 1;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 6px;
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      text-align: center;
       transition: all 0.15s;
     }
 
@@ -144,17 +158,31 @@
       box-shadow: var(--shadow);
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+    @media (min-width: 768px) {
+      header {
+        flex-wrap: nowrap;
+      }
+      .brand {
+        flex-direction: column;
+        gap: 0;
+      }
+      .nav-tabs {
+        order: 2;
+        width: auto;
+      }
+      .nav-btn {
+        flex: initial;
+        padding: 6px 12px;
+      }
+      .header-actions {
+        order: 3;
+      }
     }
 
     .sync-pill {
       font-size: 0.66rem;
       font-weight: 600;
-      padding: 4px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -179,27 +207,25 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
 
     .banner-notice {
       background: var(--surface-2);
       border-bottom: 1px solid var(--border);
-      padding: 4px 12px;
-      font-size: 0.7rem;
+      padding: 4px 10px;
+      font-size: 0.66rem;
       color: var(--text-muted);
       text-align: center;
       flex-shrink: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
     }
 
     /* VIEWS */
@@ -241,7 +267,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       flex-shrink: 0;
     }
 
@@ -288,12 +314,12 @@
       font-size: 0.72rem;
     }
 
-    /* LIFE COUNTER GRID — ENCAIXE PERFEITO EM QUALQUER TELA */
+    /* LIFE COUNTER GRID */
     .players-grid {
       flex: 1;
       min-height: 0;
       display: grid;
-      gap: 8px;
+      gap: 7px;
     }
 
     .players-grid.count-3 {
@@ -319,8 +345,10 @@
 
     /* MODO PAISAGEM (CELULAR DEITADO NA MESA) */
     @media (orientation: landscape) and (max-height: 520px) {
-      header { padding: 4px 10px; }
+      header { padding: 4px 10px; flex-wrap: nowrap; }
       .brand span, .banner-notice { display: none; }
+      .nav-tabs { order: 2; width: auto; }
+      .header-actions { order: 3; }
       main { padding: 5px 8px; }
       .table-controls { margin-bottom: 5px; }
       .players-grid { gap: 6px; }
@@ -356,7 +384,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px 10px;
+      padding: 7px 8px;
       min-height: 0;
       height: 100%;
       box-shadow: var(--shadow);
@@ -386,7 +414,6 @@
       opacity: 0.1;
     }
 
-    /* BADGE DE RESULTADO DO DADO D20 */
     @keyframes dicePop {
       0% { transform: scale(0.5) rotate(-12deg); opacity: 0; }
       70% { transform: scale(1.1) rotate(4deg); opacity: 1; }
@@ -395,8 +422,8 @@
 
     .dice-badge {
       position: absolute;
-      top: 38px;
-      right: 10px;
+      top: 36px;
+      right: 8px;
       z-index: 6;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -418,7 +445,6 @@
       color: #fff;
     }
 
-    /* ANIMAÇÃO DA CAVEIRA NO CENTRO */
     @keyframes skullDrop {
       0% { opacity: 0; transform: scale(0.35); }
       70% { opacity: 1; transform: scale(1.15); }
@@ -440,19 +466,19 @@
     }
 
     .death-skull {
-      font-size: clamp(2.1rem, 6vh, 3.2rem);
+      font-size: clamp(2rem, 5.5vh, 3.1rem);
       line-height: 1;
       filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
       animation: skullPulse 2.2s ease-in-out infinite 0.35s;
     }
 
     .death-reason {
-      margin-top: 4px;
-      font-size: 0.6rem;
+      margin-top: 3px;
+      font-size: 0.58rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
       background: rgba(239, 68, 68, 0.16);
       color: var(--danger);
@@ -479,13 +505,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .header-mini-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
@@ -493,15 +519,14 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      height: 24px;
-      padding: 0 6px;
+      height: 23px;
+      padding: 0 5px;
       border-radius: 6px;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      justify-content: center;
       cursor: pointer;
       font-size: 0.68rem;
-      font-weight: 700;
       opacity: 0.65;
     }
 
@@ -516,13 +541,12 @@
       background-color: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 3px 6px;
+      padding: 2px 5px;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       min-width: 0;
       flex: 1;
-      max-width: 135px;
     }
 
     .player-select option,
@@ -534,7 +558,7 @@
     .commander-tag {
       position: relative;
       z-index: 4;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--text-muted);
       margin-top: 2px;
       white-space: nowrap;
@@ -561,15 +585,15 @@
     }
 
     .life-btn {
-      width: clamp(34px, 8vw, 44px);
-      height: clamp(26px, 4.5vh, 36px);
+      width: clamp(32px, 8vw, 44px);
+      height: clamp(24px, 4.2vh, 34px);
       border-radius: 7px;
       border: 1px solid var(--border);
       background: rgba(128, 128, 128, 0.14);
       backdrop-filter: blur(4px);
       color: var(--text);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       user-select: none;
     }
@@ -579,23 +603,22 @@
     }
 
     .life-total {
-      font-size: clamp(2.3rem, 7.5vh, 3.8rem);
+      font-size: clamp(2.1rem, 7vh, 3.6rem);
       font-weight: 800;
       letter-spacing: -0.04em;
       line-height: 1;
       user-select: none;
     }
 
-    /* RODAPÉ MINIMALISTA COM 4 MARCADORES COMPACTOS */
     .player-footer {
       position: relative;
       z-index: 4;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 4px;
+      gap: 3px;
       border-top: 1px solid var(--border);
-      padding-top: 5px;
-      font-size: 0.66rem;
+      padding-top: 4px;
+      font-size: 0.64rem;
     }
 
     .counter-pill {
@@ -604,7 +627,7 @@
       justify-content: space-between;
       background: rgba(128, 128, 128, 0.14);
       backdrop-filter: blur(4px);
-      padding: 2px 5px;
+      padding: 2px 4px;
       border-radius: 5px;
       color: var(--text-muted);
       min-width: 0;
@@ -618,7 +641,7 @@
     .counter-label {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       white-space: nowrap;
       overflow: hidden;
     }
@@ -631,7 +654,7 @@
     .counter-actions {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       flex-shrink: 0;
     }
 
@@ -641,17 +664,16 @@
       color: var(--text);
       font-weight: 800;
       cursor: pointer;
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       border-radius: 4px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       line-height: 1;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
     }
 
-    /* Ajustes extras para tela deitada baixa (iPhone Landscape) */
     @media (orientation: landscape) and (max-height: 520px) {
       .player-card { padding: 5px 8px; }
       .commander-tag { display: none; }
@@ -807,12 +829,6 @@
       <span id="ui-league-subtitle">Pré-Con da Terceira Idade</span>
     </div>
 
-    <nav class="nav-tabs">
-      <button class="nav-btn active" onclick="switchTab('mesa', this)">Mesa</button>
-      <button class="nav-btn" onclick="switchTab('liga', this)">Liga & Decks</button>
-      <button class="nav-btn" onclick="switchTab('admin', this)">Comissário</button>
-    </nav>
-
     <div class="header-actions">
       <div class="sync-pill" onclick="loadFromCloud()" title="Clique para sincronizar agora com a nuvem">
         <span class="sync-dot" id="sync-dot"></span>
@@ -820,6 +836,12 @@
       </div>
       <button class="icon-btn" onclick="toggleTheme()" title="Alternar Dark/Light Mode" id="theme-btn">☀️</button>
     </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('mesa', this)">Mesa</button>
+      <button class="nav-btn" onclick="switchTab('liga', this)">Liga & Decks</button>
+      <button class="nav-btn" onclick="switchTab('admin', this)">Comissário</button>
+    </nav>
   </header>
 
   <div class="banner-notice" id="ui-league-notice">
@@ -922,7 +944,6 @@
 
     <!-- ==================== ABA 3: PAINEL DO COMISSÁRIO (ADMIN) ==================== -->
     <section id="view-admin" class="view">
-      <!-- LOGIN ADMIN -->
       <div id="admin-lock-screen" class="panel" style="max-width:420px; margin:30px auto; text-align:center;">
         <h2 style="justify-content:center;">Acesso do Comissário</h2>
         <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
@@ -934,7 +955,6 @@
         </div>
       </div>
 
-      <!-- DASHBOARD ADMIN DESBLOQUEADO -->
       <div id="admin-dashboard" style="display:none;">
         <div class="panel">
           <h2>
@@ -955,7 +975,6 @@
         </div>
 
         <div class="grid-2">
-          <!-- GERENCIAR JOGADORES -->
           <div class="panel">
             <h2>Gerenciar Jogadores</h2>
             <div class="form-row">
@@ -973,7 +992,6 @@
             </table>
           </div>
 
-          <!-- BACKUP & DADOS -->
           <div class="panel">
             <h2>Backup e Restauração (JSON)</h2>
             <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
@@ -989,7 +1007,6 @@
           </div>
         </div>
 
-        <!-- GERENCIAR DECKS -->
         <div class="panel">
           <h2>Editar / Remover Decks Cadastrados</h2>
           <table>
@@ -1005,7 +1022,6 @@
           </table>
         </div>
 
-        <!-- GERENCIAR PARTIDAS -->
         <div class="panel">
           <h2>Editar / Excluir Partidas Registradas</h2>
           <table>
@@ -1058,7 +1074,6 @@
   </div>
 
   <script>
-    // ==================== CONEXÃO DIRETA SUPABASE REST API ====================
     const SUPABASE_URL = "https://iunfdnlhnbjcenancpcr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
     const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
@@ -1182,7 +1197,6 @@
       renderTable();
     }
 
-    // ==================== NAVEGAÇÃO, MODO FOCO & TEMA ====================
     function switchTab(tabName, btnEl) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -1216,7 +1230,6 @@
       document.getElementById("theme-btn").textContent = league.settings.theme === "dark" ? "☀️" : "🌙";
     }
 
-    // ==================== MESA DE JOGO ====================
     function setPlayerCount(n) {
       initTableSeats(n, true);
     }
@@ -1356,7 +1369,7 @@
                 <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">
                   👑
                 </button>
-                <button class="icon-btn" style="width:24px;height:24px;font-size:0.72rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
+                <button class="icon-btn" style="width:23px;height:23px;font-size:0.7rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
               </div>
             </div>
             <div class="commander-tag" onclick="openCommanderSearch(${idx})">
@@ -1414,8 +1427,7 @@
       });
     }
 
-    // ==================== API DO SCRYFALL ====================
-    function openCommanderSearch(seatIndex) {
+    async function openCommanderSearch(seatIndex) {
       activeSeatForSearch = seatIndex;
       document.getElementById("scryfall-query").value = "";
       document.getElementById("scryfall-results").innerHTML = "";
@@ -1465,7 +1477,6 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // ==================== SALVAR PARTIDA ====================
     function openSaveMatchModal() {
       const select = document.getElementById("match-winner-select");
       select.innerHTML = tableState.seats.map((s, idx) =>
@@ -1495,7 +1506,6 @@
       alert(`Partida registrada na nuvem! Vitória de ${winnerSeat.playerName}.`);
     }
 
-    // ==================== CADASTRO PÚBLICO DE DECKS ====================
     async function addDeckFromPublic() {
       const playerId = document.getElementById("public-deck-player").value;
       const commanderInput = document.getElementById("public-deck-commander").value.trim();
@@ -1534,7 +1544,6 @@
       await saveData();
     }
 
-    // ==================== PAINEL DO COMISSÁRIO (ADMIN) ====================
     function unlockAdmin() {
       const pass = document.getElementById("admin-password-input").value;
       if (pass === league.settings.adminPassword) {
@@ -1647,7 +1656,6 @@
       reader.readAsText(file);
     }
 
-    // ==================== RENDERIZAÇÃO GERAL ====================
     function renderAll() {
       applyTheme();
       document.getElementById("ui-league-title").textContent = league.settings.title;
