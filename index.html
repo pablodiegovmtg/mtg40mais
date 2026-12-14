@@ -489,7 +489,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px;
+      padding: 10px 11px;
       animation: diceReveal 0.18s ease-out forwards;
     }
 
@@ -497,9 +497,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .ce-controls {
@@ -543,16 +544,113 @@
       line-height: 1;
     }
 
+    /* LISTA POR OPONENTE NO EDITOR DE DANO DE COMANDANTE */
+    .cmd-opp-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 0;
+      overflow-y: auto;
+    }
+
+    .cmd-opp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 7px;
+      flex: 1;
+      max-height: 54px;
+    }
+
+    .cmd-opp-row.lethal {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .cmd-opp-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cmd-opp-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmd-opp-sub {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmd-opp-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .cmd-step-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .cmd-step-btn:active {
+      transform: scale(0.92);
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .cmd-opp-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .cmd-opp-row.lethal .cmd-opp-val {
+      color: var(--danger);
+    }
+
     .ce-done-btn {
       width: 100%;
-      padding: 9px;
+      padding: 8px;
       border-radius: 10px;
       border: none;
       background: var(--accent);
       color: #fff;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* ANIMAÇÃO DA CAVEIRA NO CENTRO */
@@ -586,15 +684,19 @@
 
     .death-reason {
       margin-top: 3px;
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       padding: 2px 6px;
       border-radius: 999px;
       background: rgba(239, 68, 68, 0.16);
       color: var(--danger);
       border: 1px solid rgba(239, 68, 68, 0.4);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card-bg-art {
@@ -787,7 +889,7 @@
       user-select: none;
     }
 
-    /* RODAPÉ COM 4 BOTÕES AMPLOS E LIMPÍSSIMOS (SEM +/- MINÚSCULOS) */
+    /* RODAPÉ COM 4 BOTÕES AMPLOS E LIMPÍSSIMOS */
     .player-footer {
       position: relative;
       z-index: 4;
@@ -809,7 +911,7 @@
       padding: 6px 4px;
       border-radius: 8px;
       color: var(--text-muted);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
@@ -837,6 +939,7 @@
       .life-total { font-size: 2.4rem; }
       .player-footer { padding-top: 4px; gap: 4px; }
       .counter-trigger-btn { padding: 4px 2px; font-size: 0.7rem; }
+      .cmd-step-btn { width: 32px; height: 28px; font-size: 1.1rem; }
     }
 
     /* CARDS & TABLES (LIGA / ADMIN) */
@@ -1258,7 +1361,6 @@
     let activeSeatForSearch = null;
     let diceTimers = [];
 
-    // Controle de toque rápido (+1/-1) vs segurar (+10/-10)
     const holdTimers = {};
     const repeatIntervals = {};
     const didHoldTrigger = {};
@@ -1268,8 +1370,8 @@
     let tableState = {
       count: 4,
       monarchSeat: null,
-      diceSequence: null, // { values: [], revealedCount: number, finished: boolean }
-      activeCounterEditor: null, // { seatIndex: number, field: string }
+      diceSequence: null,
+      activeCounterEditor: null,
       seats: []
     };
 
@@ -1341,14 +1443,17 @@
 
       const oldSeats = tableState.seats;
       tableState.seats = Array.from({ length: count }, (_, i) => {
-        if (preserveCurrent && oldSeats[i]) return oldSeats[i];
+        if (preserveCurrent && oldSeats[i]) {
+          oldSeats[i].cmdDamageBySeat = oldSeats[i].cmdDamageBySeat || {};
+          return oldSeats[i];
+        }
         const defaultPlayer = league.players[i] || league.players[0] || { id: "", name: `Assento ${i + 1}` };
         const playerDeck = league.decks.find(d => d.playerId === defaultPlayer.id);
         return {
           playerId: defaultPlayer.id,
           playerName: defaultPlayer.name,
           life: league.settings.startingLife,
-          cmdDamage: 0,
+          cmdDamageBySeat: {}, // { [opponentSeatIdx]: number }
           cmdTax: 0,
           treasures: 0,
           poison: 0,
@@ -1397,7 +1502,7 @@
       initTableSeats(n, true);
     }
 
-    // ==================== SORTEIO D20 SEQUENCIAL (1 POR VEZ + DESTAQUE) ====================
+    // ==================== SORTEIO D20 SEQUENCIAL ====================
     function clearDiceTimers() {
       diceTimers.forEach(t => clearTimeout(t));
       diceTimers = [];
@@ -1414,7 +1519,6 @@
       tableState.activeCounterEditor = null;
       const count = tableState.count;
 
-      // Gera números únicos de 1 a 20 para não dar empate
       const pool = Array.from({ length: 20 }, (_, i) => i + 1);
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1429,7 +1533,6 @@
       };
       renderTable();
 
-      // Revela 1 jogador a cada 500ms
       for (let step = 1; step <= count; step++) {
         const t = setTimeout(() => {
           if (!tableState.diceSequence) return;
@@ -1442,7 +1545,6 @@
         diceTimers.push(t);
       }
 
-      // Fecha automaticamente 5.5s após revelar todos (ou ao tocar em qualquer card)
       const endTimer = setTimeout(() => {
         tableState.diceSequence = null;
         renderTable();
@@ -1462,7 +1564,7 @@
       tableState.activeCounterEditor = null;
       tableState.seats.forEach(s => {
         s.life = league.settings.startingLife;
-        s.cmdDamage = 0;
+        s.cmdDamageBySeat = {};
         s.cmdTax = 0;
         s.treasures = 0;
         s.poison = 0;
@@ -1471,7 +1573,7 @@
       renderTable();
     }
 
-    // ==================== EDITOR AMPLIADO DE MARCADORES (DEDOS GRANDES) ====================
+    // ==================== EDITOR AMPLIADO DE MARCADORES ====================
     function openCounterEditor(seatIndex, field) {
       tableState.activeCounterEditor = { seatIndex, field };
       renderTable();
@@ -1485,11 +1587,20 @@
     function changeCounter(seatIndex, field, delta) {
       const current = tableState.seats[seatIndex][field] || 0;
       const nextVal = Math.max(0, current + delta);
-      const actualDiff = nextVal - current;
       tableState.seats[seatIndex][field] = nextVal;
+      renderTable();
+    }
 
-      if (field === "cmdDamage" && actualDiff !== 0) {
-        tableState.seats[seatIndex].life -= actualDiff;
+    function changeCommanderDamage(targetSeatIdx, sourceSeatIdx, delta) {
+      const targetSeat = tableState.seats[targetSeatIdx];
+      targetSeat.cmdDamageBySeat = targetSeat.cmdDamageBySeat || {};
+      const current = targetSeat.cmdDamageBySeat[sourceSeatIdx] || 0;
+      const nextVal = Math.max(0, current + delta);
+      const actualDiff = nextVal - current;
+
+      if (actualDiff !== 0) {
+        targetSeat.cmdDamageBySeat[sourceSeatIdx] = nextVal;
+        targetSeat.life -= actualDiff;
       }
       renderTable();
     }
@@ -1584,10 +1695,32 @@
     }
 
     function getDeathReason(seat) {
-      if (seat.cmdDamage >= 21) return "21 Dano Cmd";
+      const map = seat.cmdDamageBySeat || {};
+      for (let oppIdx = 0; oppIdx < tableState.count; oppIdx++) {
+        if ((map[oppIdx] || 0) >= 21) {
+          const oppName = (tableState.seats[oppIdx]?.playerName || `J${oppIdx + 1}`).split(" ")[0];
+          return `21 CMD (${oppName})`;
+        }
+      }
       if (seat.poison >= 10) return "10 Veneno";
       if (seat.life <= 0) return "Eliminado";
       return "";
+    }
+
+    function getCmdDamageSummary(seat, seatIdx) {
+      const map = seat.cmdDamageBySeat || {};
+      const activeDamages = [];
+      for (let i = 0; i < tableState.count; i++) {
+        if (i === seatIdx) continue;
+        const val = map[i] || 0;
+        if (val > 0) activeDamages.push(val);
+      }
+      if (activeDamages.length === 0) return { hasValue: false, text: "0" };
+      activeDamages.sort((a, b) => b - a);
+      return {
+        hasValue: true,
+        text: activeDamages.slice(0, 2).join("/")
+      };
     }
 
     const treasureChestSvg = `
@@ -1599,7 +1732,6 @@
     `;
 
     const COUNTER_META = {
-      cmdDamage: { title: "⚔️ Dano de Comandante", step: 1, format: v => `${v}` },
       cmdTax:    { title: "✨ Taxa de Comandante", step: 2, format: v => `+${v}` },
       treasures: { title: "🪙 Fichas de Tesouro",  step: 1, format: v => `${v}` },
       poison:    { title: "☠️ Marcadores Veneno",  step: 1, format: v => `${v}` }
@@ -1626,6 +1758,7 @@
           `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`
         ).join("");
 
+        const cmdSummary = getCmdDamageSummary(seat, idx);
         const cmdTax = seat.cmdTax || 0;
         const treasures = seat.treasures || 0;
 
@@ -1654,22 +1787,60 @@
         let counterEditorHtml = "";
         const ed = tableState.activeCounterEditor;
         if (ed && ed.seatIndex === idx) {
-          const meta = COUNTER_META[ed.field];
-          const curVal = seat[ed.field] || 0;
-          counterEditorHtml = `
-            <div class="counter-editor-overlay">
-              <div class="ce-header">
-                <span>${meta.title}</span>
-                <span style="font-size:0.7rem;color:var(--text-muted);">${seat.playerName.split(' ')[0]}</span>
+          if (ed.field === "cmdDamage") {
+            const map = seat.cmdDamageBySeat || {};
+            const oppRows = tableState.seats
+              .map((opp, oppIdx) => {
+                if (oppIdx === idx) return "";
+                const dmg = map[oppIdx] || 0;
+                const oppShortName = opp.playerName.split(" ")[0];
+                const oppCmd = opp.commanderName === "Comandante..." ? "Comandante" : opp.commanderName;
+                return `
+                  <div class="cmd-opp-row ${dmg >= 21 ? 'lethal' : ''}">
+                    <div class="cmd-opp-info">
+                      <span class="cmd-opp-name">${oppShortName}</span>
+                      <span class="cmd-opp-sub">⚔️ ${oppCmd}</span>
+                    </div>
+                    <div class="cmd-opp-actions">
+                      <button class="cmd-step-btn" onclick="changeCommanderDamage(${idx}, ${oppIdx}, -1)">−</button>
+                      <span class="cmd-opp-val">${dmg}</span>
+                      <button class="cmd-step-btn" onclick="changeCommanderDamage(${idx}, ${oppIdx}, 1)">+</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            counterEditorHtml = `
+              <div class="counter-editor-overlay">
+                <div class="ce-header">
+                  <span>⚔️ Dano Cmd Sofrido</span>
+                  <span style="font-size:0.68rem;color:var(--text-muted);">21 elimina</span>
+                </div>
+                <div class="cmd-opp-list">
+                  ${oppRows}
+                </div>
+                <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
               </div>
-              <div class="ce-controls">
-                <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', -${meta.step})">−</button>
-                <div class="ce-value">${meta.format(curVal)}</div>
-                <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', ${meta.step})">+</button>
+            `;
+          } else {
+            const meta = COUNTER_META[ed.field];
+            const curVal = seat[ed.field] || 0;
+            counterEditorHtml = `
+              <div class="counter-editor-overlay">
+                <div class="ce-header">
+                  <span>${meta.title}</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted);">${seat.playerName.split(' ')[0]}</span>
+                </div>
+                <div class="ce-controls">
+                  <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', -${meta.step})">−</button>
+                  <div class="ce-value">${meta.format(curVal)}</div>
+                  <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', ${meta.step})">+</button>
+                </div>
+                <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
               </div>
-              <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
-            </div>
-          `;
+            `;
+          }
         }
 
         const centerDisplayHtml = isDead
@@ -1727,8 +1898,8 @@
           </div>
 
           <div class="player-footer">
-            <button class="counter-trigger-btn ${seat.cmdDamage > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdDamage')" title="Dano de Comandante">
-              ⚔️ <strong>${seat.cmdDamage}</strong>
+            <button class="counter-trigger-btn ${cmdSummary.hasValue ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdDamage')" title="Dano de Comandante por oponente">
+              ⚔️ <strong>${cmdSummary.text}</strong>
             </button>
 
             <button class="counter-trigger-btn ${cmdTax > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdTax')" title="Taxa de Comandante">
