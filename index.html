@@ -80,7 +80,7 @@
       display: none !important;
     }
 
-    /* TOPBAR RESPONSIVA (2 LINHAS NO CELULAR, 1 NO DESKTOP) */
+    /* TOPBAR RESPONSIVA */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -159,24 +159,11 @@
     }
 
     @media (min-width: 768px) {
-      header {
-        flex-wrap: nowrap;
-      }
-      .brand {
-        flex-direction: column;
-        gap: 0;
-      }
-      .nav-tabs {
-        order: 2;
-        width: auto;
-      }
-      .nav-btn {
-        flex: initial;
-        padding: 6px 12px;
-      }
-      .header-actions {
-        order: 3;
-      }
+      header { flex-wrap: nowrap; }
+      .brand { flex-direction: column; gap: 0; }
+      .nav-tabs { order: 2; width: auto; }
+      .nav-btn { flex: initial; padding: 6px 12px; }
+      .header-actions { order: 3; }
     }
 
     .sync-pill {
@@ -462,11 +449,12 @@
       align-items: center;
       justify-content: center;
       user-select: none;
+      pointer-events: none;
       animation: skullDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .death-skull {
-      font-size: clamp(2rem, 5.5vh, 3.1rem);
+      font-size: clamp(2.1rem, 6vh, 3.2rem);
       line-height: 1;
       filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
       animation: skullPulse 2.2s ease-in-out infinite 0.35s;
@@ -567,43 +555,108 @@
       cursor: pointer;
     }
 
+    /* ÁREA CENTRAL DE VIDA COM ZONAS DE TOQUE (ESQUERDA = -1/-10, DIREITA = +1/+10) */
     .life-display-area {
       position: relative;
       z-index: 4;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       margin: 2px 0;
       flex: 1;
       min-height: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
-    .life-controls-col {
+    .life-touch-zones {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 2;
+    }
+
+    .touch-zone {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background-color 0.12s;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .touch-zone.minus {
+      justify-content: flex-start;
+    }
+
+    .touch-zone.plus {
+      justify-content: flex-end;
+    }
+
+    .touch-zone:active,
+    .touch-zone.pressing {
+      background-color: rgba(128, 128, 128, 0.14);
+    }
+
+    .zone-sign {
+      font-size: clamp(1.3rem, 3.8vh, 1.9rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity 0.12s, transform 0.12s;
+    }
+
+    .touch-zone:active .zone-sign,
+    .touch-zone.pressing .zone-sign {
+      opacity: 0.95;
+      transform: scale(1.18);
+    }
+
+    .life-center-wrapper {
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      justify-content: center;
     }
 
-    .life-btn {
-      width: clamp(32px, 8vw, 44px);
-      height: clamp(24px, 4.2vh, 34px);
-      border-radius: 7px;
+    .life-delta-badge {
+      position: absolute;
+      top: -18px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      background: rgba(128, 128, 128, 0.14);
-      backdrop-filter: blur(4px);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-      user-select: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s, transform 0.18s;
     }
 
-    .life-btn:active {
-      transform: scale(0.93);
+    .life-delta-badge.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .life-delta-badge.pos {
+      color: var(--success);
+    }
+
+    .life-delta-badge.neg {
+      color: var(--danger);
     }
 
     .life-total {
-      font-size: clamp(2.1rem, 7vh, 3.6rem);
+      font-size: clamp(2.8rem, 9vh, 4.6rem);
       font-weight: 800;
       letter-spacing: -0.04em;
       line-height: 1;
@@ -677,8 +730,7 @@
     @media (orientation: landscape) and (max-height: 520px) {
       .player-card { padding: 5px 8px; }
       .commander-tag { display: none; }
-      .life-btn { width: 34px; height: 22px; font-size: 0.74rem; }
-      .life-total { font-size: 2.1rem; }
+      .life-total { font-size: 2.4rem; }
       .player-footer { padding-top: 3px; gap: 3px; font-size: 0.62rem; }
       .counter-pill button { width: 15px; height: 15px; }
     }
@@ -1106,6 +1158,13 @@
     let activeSeatForSearch = null;
     let diceClearTimer = null;
 
+    // Controle de toque rápido (+1/-1) vs segurar (+10/-10)
+    const holdTimers = {};
+    const repeatIntervals = {};
+    const didHoldTrigger = {};
+    const deltaAccumulators = {};
+    const deltaHideTimers = {};
+
     let tableState = {
       count: 4,
       monarchSeat: null,
@@ -1272,12 +1331,78 @@
         s.treasures = 0;
         s.poison = 0;
       });
+      Object.keys(deltaAccumulators).forEach(k => delete deltaAccumulators[k]);
       renderTable();
     }
 
-    function changeLife(seatIndex, delta) {
+    // ==================== TOQUE RÁPIDO (+1/-1) E SEGURAR (+10/-10) ====================
+    function applyLifeDelta(seatIndex, delta) {
       tableState.seats[seatIndex].life += delta;
-      renderTable();
+
+      // Atualiza o indicador temporário de variação (+3, -10, etc.)
+      deltaAccumulators[seatIndex] = (deltaAccumulators[seatIndex] || 0) + delta;
+      clearTimeout(deltaHideTimers[seatIndex]);
+
+      const lifeEl = document.getElementById(`life-val-${seatIndex}`);
+      const deltaEl = document.getElementById(`life-delta-${seatIndex}`);
+      const cardEl = document.getElementById(`seat-card-${seatIndex}`);
+
+      const seat = tableState.seats[seatIndex];
+      const deathReason = getDeathReason(seat);
+
+      // Se morreu ou ressuscitou, re-renderiza o card inteiro para mostrar/esconder a caveira
+      const wasDead = cardEl && cardEl.classList.contains("dead");
+      if (Boolean(deathReason) !== wasDead) {
+        renderTable();
+        return;
+      }
+
+      if (lifeEl) lifeEl.textContent = seat.life;
+
+      if (deltaEl) {
+        const acc = deltaAccumulators[seatIndex];
+        if (acc !== 0) {
+          deltaEl.textContent = acc > 0 ? `+${acc}` : `${acc}`;
+          deltaEl.className = `life-delta-badge visible ${acc > 0 ? "pos" : "neg"}`;
+        } else {
+          deltaEl.className = "life-delta-badge";
+        }
+      }
+
+      deltaHideTimers[seatIndex] = setTimeout(() => {
+        deltaAccumulators[seatIndex] = 0;
+        const el = document.getElementById(`life-delta-${seatIndex}`);
+        if (el) el.className = "life-delta-badge";
+      }, 1800);
+    }
+
+    function startLifePress(seatIndex, direction, zoneEl) {
+      const key = `${seatIndex}_${direction}`;
+      clearTimeout(holdTimers[key]);
+      clearInterval(repeatIntervals[key]);
+      didHoldTrigger[key] = false;
+      if (zoneEl) zoneEl.classList.add("pressing");
+
+      // Se segurar por 450ms, aplica +10 ou -10 e continua de 10 em 10 enquanto segurar
+      holdTimers[key] = setTimeout(() => {
+        didHoldTrigger[key] = true;
+        applyLifeDelta(seatIndex, direction * 10);
+        repeatIntervals[key] = setInterval(() => {
+          applyLifeDelta(seatIndex, direction * 10);
+        }, 550);
+      }, 450);
+    }
+
+    function endLifePress(seatIndex, direction, zoneEl, shouldApplyTap) {
+      const key = `${seatIndex}_${direction}`;
+      clearTimeout(holdTimers[key]);
+      clearInterval(repeatIntervals[key]);
+      if (zoneEl) zoneEl.classList.remove("pressing");
+
+      if (shouldApplyTap && !didHoldTrigger[key]) {
+        applyLifeDelta(seatIndex, direction * 1);
+      }
+      didHoldTrigger[key] = false;
     }
 
     function changeCounter(seatIndex, field, delta) {
@@ -1353,9 +1478,13 @@
                <div class="death-skull">💀</div>
                <div class="death-reason">${deathReason}</div>
              </div>`
-          : `<div class="life-total">${seat.life}</div>`;
+          : `<div class="life-center-wrapper">
+               <div class="life-delta-badge" id="life-delta-${idx}"></div>
+               <div class="life-total" id="life-val-${idx}">${seat.life}</div>
+             </div>`;
 
         const card = document.createElement("div");
+        card.id = `seat-card-${idx}`;
         card.className = `player-card ${seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${roll?.isWinner ? "dice-winner" : ""}`;
         card.innerHTML = `
           <div class="card-bg-art" style="background-image:url('${seat.commanderArt}')"></div>
@@ -1378,15 +1507,23 @@
           </div>
 
           <div class="life-display-area">
-            <div class="life-controls-col">
-              <button class="life-btn" onclick="changeLife(${idx}, -1)">-1</button>
-              <button class="life-btn" onclick="changeLife(${idx}, -5)">-5</button>
+            <div class="life-touch-zones">
+              <div class="touch-zone minus"
+                onpointerdown="startLifePress(${idx}, -1, this)"
+                onpointerup="endLifePress(${idx}, -1, this, true)"
+                onpointerleave="endLifePress(${idx}, -1, this, false)"
+                onpointercancel="endLifePress(${idx}, -1, this, false)">
+                <span class="zone-sign">−</span>
+              </div>
+              <div class="touch-zone plus"
+                onpointerdown="startLifePress(${idx}, 1, this)"
+                onpointerup="endLifePress(${idx}, 1, this, true)"
+                onpointerleave="endLifePress(${idx}, 1, this, false)"
+                onpointercancel="endLifePress(${idx}, 1, this, false)">
+                <span class="zone-sign">+</span>
+              </div>
             </div>
             ${centerDisplayHtml}
-            <div class="life-controls-col">
-              <button class="life-btn" onclick="changeLife(${idx}, 1)">+1</button>
-              <button class="life-btn" onclick="changeLife(${idx}, 5)">+5</button>
-            </div>
           </div>
 
           <div class="player-footer">
