@@ -1,413 +1,1576 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MTG 40+ | Liga Commander &amp; Hub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MTG 40+" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d0f12" />
+  <title>MTG 40+ | Pré-Con da Terceira Idade</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #eef0f4;
+      --border: #dcdfe6;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --gold: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d0f12;
+      --surface: #161a20;
+      --surface-2: #1f242d;
+      --border: #2a313d;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --gold: #fbbf24;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top, #18181b 0%, #09090b 65%);
-      color: #f4f4f5;
-      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      transition: background-color 0.2s, color 0.2s;
     }
-    .font-mtg { font-family: 'Cinzel', serif; }
-    .glass {
-      background: rgba(24, 24, 27, 0.78);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+
+    body.in-table-mode {
+      height: 100dvh;
+      overflow: hidden;
     }
-    .card-hover {
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+    body.focus-mode header,
+    body.focus-mode .banner-notice {
+      display: none !important;
     }
-    .card-hover:hover {
-      transform: translateY(-3px);
-      border-color: rgba(245, 158, 11, 0.45);
-      box-shadow: 0 12px 30px -10px rgba(245, 158, 11, 0.2);
+
+    /* TOPBAR RESPONSIVA */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      flex-shrink: 0;
+      z-index: 50;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #09090b; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+      order: 1;
+    }
+
+    .brand h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .brand span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      order: 2;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 9px;
+      order: 3;
+      width: 100%;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 768px) {
+      header { flex-wrap: nowrap; }
+      .brand { flex-direction: column; gap: 0; }
+      .nav-tabs { order: 2; width: auto; }
+      .nav-btn { flex: initial; padding: 6px 12px; }
+      .header-actions { order: 3; }
+    }
+
+    .sync-pill {
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .sync-dot.online { background: var(--success); }
+    .sync-dot.error { background: var(--danger); }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .auth-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .auth-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .auth-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .banner-notice {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 10px;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-align: center;
+      flex-shrink: 0;
+      line-height: 1.25;
+    }
+
+    /* VIEWS */
+    main {
+      flex: 1;
+      padding: 8px 10px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    body:not(.in-table-mode) main {
+      padding: 14px;
+      display: block;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    #view-mesa.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+    }
+
+    /* CONTROLS BAR (MESA) */
+    .table-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+    }
+
+    /* LIFE COUNTER GRID */
+    .players-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .players-grid.count-3 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+    .players-grid.count-3 .player-card:nth-child(3) {
+      grid-column: span 2;
+    }
+
+    .players-grid.count-4 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .players-grid.count-5 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+    }
+    .players-grid.count-5 .player-card:nth-child(5) {
+      grid-column: span 2;
+    }
+
+    /* MODO PAISAGEM (CELULAR DEITADO NA MESA) */
+    @media (orientation: landscape) and (max-height: 520px) {
+      header { padding: 4px 10px; flex-wrap: nowrap; }
+      .brand span, .banner-notice { display: none; }
+      .nav-tabs { order: 2; width: auto; }
+      .header-actions { order: 3; }
+      main { padding: 5px 8px; }
+      .table-controls { margin-bottom: 5px; }
+      .players-grid { gap: 6px; }
+      .players-grid.count-3 {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: 1fr;
+      }
+      .players-grid.count-3 .player-card:nth-child(3) { grid-column: auto; }
+      .players-grid.count-4 {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+      }
+      .players-grid.count-5 {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+      }
+      .players-grid.count-5 .player-card:nth-child(5) { grid-column: auto; }
+    }
+
+    @media (min-width: 900px) and (min-height: 521px) {
+      .players-grid.count-3 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr; }
+      .players-grid.count-3 .player-card:nth-child(3) { grid-column: auto; }
+      .players-grid.count-5 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+      .players-grid.count-5 .player-card:nth-child(5) { grid-column: auto; }
+    }
+
+    .player-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 9px;
+      min-height: 0;
+      height: 100%;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+    }
+
+    .player-card.rotated {
+      transform: rotate(180deg);
+    }
+
+    .player-card.is-monarch {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), var(--shadow);
+    }
+
+    @keyframes winnerGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 2px var(--success), 0 0 22px rgba(34, 197, 94, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 3px var(--success), 0 0 34px rgba(34, 197, 94, 0.75);
+      }
+    }
+
+    .player-card.dice-winner {
+      border-color: var(--success);
+      animation: winnerGlow 1.3s ease-in-out infinite;
+    }
+
+    .player-card.dead {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .player-card.dead .card-bg-art {
+      filter: grayscale(100%);
+      opacity: 0.1;
+    }
+
+    /* OVERLAY CENTRAL DO DADO D20 (GRANDE E SEQUENCIAL) */
+    @keyframes diceReveal {
+      0% { transform: scale(0.35) rotate(-25deg); opacity: 0; }
+      65% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .dice-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(13, 15, 18, 0.84);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    [data-theme="light"] .dice-overlay {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .dice-die-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 82px;
+      min-height: 82px;
+      padding: 10px 18px;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      animation: diceReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .dice-die-box.winner {
+      background: var(--success);
+      border-color: #86efac;
+      color: #ffffff;
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.65);
+    }
+
+    .dice-die-value {
+      font-size: clamp(2.2rem, 6.5vh, 3.2rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .dice-die-sub {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 3px;
+      opacity: 0.9;
+    }
+
+    .dice-waiting-dots {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+    }
+
+    /* OVERLAY DE EDIÇÃO AMPLIADA PARA MARCADORES (DEDOS GRANDES) */
+    .counter-editor-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 11px;
+      animation: diceReveal 0.18s ease-out forwards;
+    }
+
+    .ce-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .ce-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+      margin: 8px 0;
+    }
+
+    .ce-big-btn {
+      flex: 1;
+      height: 100%;
+      max-height: 92px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .ce-big-btn:active {
+      transform: scale(0.95);
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .ce-value {
+      min-width: 72px;
+      text-align: center;
+      font-size: clamp(2.4rem, 7vh, 3.4rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* LISTA POR OPONENTE NO EDITOR DE DANO DE COMANDANTE */
+    .cmd-opp-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 0;
+      overflow-y: auto;
+    }
+
+    .cmd-opp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 7px;
+      flex: 1;
+      max-height: 54px;
+    }
+
+    .cmd-opp-row.lethal {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .cmd-opp-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cmd-opp-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmd-opp-sub {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmd-opp-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .cmd-step-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .cmd-step-btn:active {
+      transform: scale(0.92);
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .cmd-opp-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .cmd-opp-row.lethal .cmd-opp-val {
+      color: var(--danger);
+    }
+
+    .ce-done-btn {
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ANIMAÇÃO DA CAVEIRA NO CENTRO */
+    @keyframes skullDrop {
+      0% { opacity: 0; transform: scale(0.35); }
+      70% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes skullPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.06); }
+    }
+
+    .dead-center-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      pointer-events: none;
+      animation: skullDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .death-skull {
+      font-size: clamp(2.1rem, 6vh, 3.2rem);
+      line-height: 1;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+      animation: skullPulse 2.2s ease-in-out infinite 0.35s;
+    }
+
+    .death-reason {
+      margin-top: 3px;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-bg-art {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 20%;
+      opacity: 0.22;
+      pointer-events: none;
+      transition: background-image 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    [data-theme="dark"] .card-bg-art {
+      opacity: 0.28;
+    }
+
+    .player-header {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .header-mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .monarch-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      height: 25px;
+      padding: 0 6px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.72rem;
+      opacity: 0.65;
+    }
+
+    .monarch-btn.active {
+      opacity: 1;
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .player-select {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-select option,
+    select option {
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    .commander-tag {
+      position: relative;
+      z-index: 4;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    /* ÁREA CENTRAL DE VIDA COM ZONAS DE TOQUE (ESQUERDA = -1/-10, DIREITA = +1/+10) */
+    .life-display-area {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+      flex: 1;
+      min-height: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .life-touch-zones {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 2;
+    }
+
+    .touch-zone {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background-color 0.12s;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .touch-zone.minus {
+      justify-content: flex-start;
+    }
+
+    .touch-zone.plus {
+      justify-content: flex-end;
+    }
+
+    .touch-zone:active,
+    .touch-zone.pressing {
+      background-color: rgba(128, 128, 128, 0.14);
+    }
+
+    .zone-sign {
+      font-size: clamp(1.3rem, 3.8vh, 1.9rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity 0.12s, transform 0.12s;
+    }
+
+    .touch-zone:active .zone-sign,
+    .touch-zone.pressing .zone-sign {
+      opacity: 0.95;
+      transform: scale(1.18);
+    }
+
+    .life-center-wrapper {
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .life-delta-badge {
+      position: absolute;
+      top: -18px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s, transform 0.18s;
+    }
+
+    .life-delta-badge.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .life-delta-badge.pos {
+      color: var(--success);
+    }
+
+    .life-delta-badge.neg {
+      color: var(--danger);
+    }
+
+    .life-total {
+      font-size: clamp(2.8rem, 9vh, 4.8rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* RODAPÉ COM 4 BOTÕES AMPLOS E LIMPÍSSIMOS */
+    .player-footer {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    .counter-trigger-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(128, 128, 128, 0.15);
+      backdrop-filter: blur(4px);
+      border: 1px solid transparent;
+      padding: 6px 4px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s, background-color 0.15s, border-color 0.15s;
+    }
+
+    .counter-trigger-btn:active {
+      transform: scale(0.94);
+    }
+
+    .counter-trigger-btn.has-value {
+      color: var(--text);
+      background: rgba(128, 128, 128, 0.28);
+      border-color: var(--border);
+    }
+
+    .counter-trigger-btn strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .player-card { padding: 5px 8px; }
+      .commander-tag { display: none; }
+      .life-total { font-size: 2.4rem; }
+      .player-footer { padding-top: 4px; gap: 4px; }
+      .counter-trigger-btn { padding: 4px 2px; font-size: 0.7rem; }
+      .cmd-step-btn { width: 32px; height: 28px; font-size: 1.1rem; }
+    }
+
+    /* CARDS & TABLES (LIGA / ADMIN) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 800px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* VITRINE VISUAL DE DECKS & COLLECTR */
+    .deck-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .deck-visual-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .deck-visual-art {
+      height: 115px;
+      background-size: cover;
+      background-position: center 22%;
+      background-color: #1f242d;
+      position: relative;
+    }
+
+    .deck-visual-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(13, 15, 18, 0.92), transparent 65%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px 10px;
+    }
+
+    .deck-visual-body {
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .collectr-cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .collectr-player-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .scryfall-results {
+      max-height: 240px;
+      overflow-y: auto;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scryfall-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    .scryfall-item:hover {
+      outline: 1px solid var(--accent);
+    }
+
+    .scryfall-item img {
+      width: 44px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .judge-answer-box {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      white-space: pre-line;
+      color: var(--text);
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<body class="in-table-mode">
 
-  <!-- CABEÇALHO SUPERIOR -->
-  <header class="sticky top-0 z-40 glass border-b border-zinc-800/80">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Marca -->
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('decks')">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 font-mtg font-extrabold text-zinc-950 text-lg">
-          40+
-        </div>
-        <div>
-          <h1 class="font-mtg text-lg sm:text-xl font-bold tracking-wider text-amber-400 leading-none">MTG 40+</h1>
-          <p class="text-[11px] text-zinc-400 tracking-wide uppercase mt-0.5">Liga Commander &amp; Hub</p>
-        </div>
-      </div>
-
-      <!-- LUPINHA UNIFICADA (Busca de Cartas + Juiz IA) -->
-      <div class="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-xl">
-        <div class="relative flex items-center bg-zinc-900/90 border border-zinc-700/80 rounded-full px-3.5 py-1.5 focus-within:border-amber-500 transition">
-          <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-          </svg>
-          <input
-            id="unifiedSearchInput"
-            type="text"
-            placeholder="Buscar carta ou perguntar regra ao Juiz..."
-            class="w-full bg-transparent text-sm text-zinc-100 placeholder-zinc-500 px-2.5 focus:outline-none"
-            onkeydown="if(event.key==='Enter') handleUnifiedSearch('card')"
-          />
-          <button
-            onclick="handleUnifiedSearch('card')"
-            title="Buscar Carta no Scryfall"
-            class="text-xs font-medium px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition mr-1 shrink-0"
-          >
-            Carta
-          </button>
-          <button
-            onclick="openJudgeModal()"
-            title="Consultar Juiz IA Nível 3 (Texto ou Foto da Mesa)"
-            class="flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 shadow-sm transition shrink-0"
-          >
-            <span>⚖️ Juiz IA</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- BOTÃO LOGIN GOOGLE / PERFIL -->
-      <div id="authArea" class="order-2 md:order-3 flex items-center gap-2">
-        <button
-          onclick="signInWithGoogle()"
-          class="flex items-center gap-2 bg-zinc-100 hover:bg-white text-zinc-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-full shadow transition"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
-            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
-            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-          </svg>
-          <span>Entrar com Google</span>
-        </button>
-      </div>
+  <header>
+    <div class="brand">
+      <h1 id="ui-league-title">MTG 40+</h1>
+      <span id="ui-league-subtitle">Pré-Con da Terceira Idade</span>
     </div>
 
-    <!-- NAVEGAÇÃO PRINCIPAL -->
-    <nav class="max-w-7xl mx-auto px-4 flex gap-1.5 overflow-x-auto pb-2 pt-1">
-      <button data-tab="decks" onclick="switchTab('decks')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 whitespace-nowrap">
-        🃏 Decks &amp; Comandantes
-      </button>
-      <button data-tab="players" onclick="switchTab('players')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 whitespace-nowrap">
-        🏆 Jogadores &amp; Collectr
-      </button>
-      <button data-tab="life" onclick="switchTab('life')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 whitespace-nowrap">
-        ❤️ Contador de Mesa (40)
-      </button>
-      <button data-tab="matches" onclick="switchTab('matches')" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 whitespace-nowrap">
-        ⚔️ Partidas &amp; Histórico
-      </button>
+    <div class="header-actions">
+      <!-- LUPINHA UNIFICADA (BUSCA DE CARTAS + JUIZ IA) -->
+      <button class="icon-btn" onclick="openOracleModal()" title="Lupinha: Buscar Carta ou Consultar Juiz IA">🔍</button>
+
+      <!-- BOTÃO LOGIN GOOGLE / USUÁRIO LOGADO -->
+      <div id="auth-header-slot">
+        <button class="auth-btn" onclick="signInWithGoogle()" title="Entrar com sua conta Google">
+          <span>G</span><span>Entrar</span>
+        </button>
+      </div>
+
+      <div class="sync-pill" onclick="loadFromCloud()" title="Clique para sincronizar agora com a nuvem">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span id="sync-label">...</span>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Alternar Dark/Light Mode" id="theme-btn">☀️</button>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('mesa', this)">Mesa</button>
+      <button class="nav-btn" onclick="switchTab('liga', this)">Liga & Decks</button>
+      <button class="nav-btn" onclick="switchTab('admin', this)">Comissário</button>
     </nav>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL -->
-  <main class="max-w-7xl mx-auto px-4 py-6">
+  <div class="banner-notice" id="ui-league-notice">
+    Sessões oficiais: Quarta e Sábado • Vida inicial: 40 • Respeitem a coluna dos colegas.
+  </div>
 
-    <!-- ABA 1: VITRINE VISUAL DE DECKS -->
-    <section id="tab-decks" class="tab-panel space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-mtg text-2xl font-bold text-zinc-100">Arsenal de Comandantes</h2>
-          <p class="text-sm text-zinc-400">Vitrine oficial dos decks da mesa. Faça login para adicionar ou editar seus próprios decks.</p>
+  <main>
+    <!-- ==================== ABA 1: MESA DE JOGO ==================== -->
+    <section id="view-mesa" class="view active">
+      <div class="table-controls">
+        <div class="btn-group">
+          <button class="btn btn-sm" onclick="setPlayerCount(3)">3P</button>
+          <button class="btn btn-sm" onclick="setPlayerCount(4)">4P</button>
+          <button class="btn btn-sm" onclick="setPlayerCount(5)">5P</button>
+          <button class="btn btn-sm" onclick="toggleFocusMode()" id="focus-btn" title="Ocultar cabeçalho para tela cheia">⛶</button>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="filterPlayerSelect" onchange="renderDecks()" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-amber-500">
-            <option value="all">Todos os Jogadores</option>
-          </select>
-          <button
-            id="btnNewDeck"
-            onclick="openDeckModal()"
-            class="hidden items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition"
-          >
-            <span>+ Novo Deck</span>
-          </button>
+
+        <div class="btn-group">
+          <button class="btn btn-sm" onclick="openOracleModal()" title="Consultar Juiz IA ou Carta na mesa">⚖️ Juiz</button>
+          <button class="btn btn-sm" onclick="rollD20()" title="Rola um d20 um por um para decidir quem começa">🎲 d20</button>
+          <button class="btn btn-sm" onclick="resetTable()">Zerar</button>
+          <button class="btn btn-sm btn-primary" onclick="openSaveMatchModal()">Salvar</button>
         </div>
       </div>
 
-      <div id="decksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        <!-- Cards dos Decks via JS -->
+      <div id="players-grid" class="players-grid count-4"></div>
+    </section>
+
+    <!-- ==================== ABA 2: LIGA & DECKS ==================== -->
+    <section id="view-liga" class="view">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Classificação Geral <span class="badge" id="total-matches-badge">0 partidas</span></h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jogador</th>
+                <th>Jogos</th>
+                <th>Vitórias</th>
+                <th>Winrate</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>Cadastrar Meu Deck / Pré-Con</h2>
+          <p id="deck-form-hint" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+            Entre com Google no topo para vincular automaticamente ao seu perfil (ou selecione seu nome abaixo).
+          </p>
+          <div class="form-row">
+            <select id="public-deck-player"></select>
+            <input type="text" id="public-deck-commander" placeholder="Nome do Comandante (ex: Atraxa)" />
+          </div>
+          <div class="form-row">
+            <input type="text" id="public-deck-name" placeholder="Nome do Pré-Con / Deck (opcional)" />
+            <input type="url" id="public-deck-link" placeholder="Link Moxfield / LigaMagic (opcional)" />
+            <button class="btn btn-primary" onclick="addDeckFromPublic()">Adicionar Deck</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLEÇÕES COLLECTR DOS JOGADORES -->
+      <div class="panel">
+        <h2>
+          <span>📦 Coleções &amp; Portfólios (Collectr)</span>
+          <button class="btn btn-sm btn-gold" onclick="openCollectrModal()">✏️ Meu Link Collectr</button>
+        </h2>
+        <div id="collectr-cards-container" class="collectr-cards-row"></div>
+      </div>
+
+      <!-- VITRINE VISUAL DE DECKS -->
+      <div class="panel">
+        <h2>Arsenal da Terceira Idade (Decks Cadastrados)</h2>
+        <div id="public-decks-gallery" class="deck-gallery-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Histórico de Partidas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Vencedor</th>
+              <th>Comandante Campeão</th>
+              <th>Participantes</th>
+              <th>Obs</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
       </div>
     </section>
 
-    <!-- ABA 2: JOGADORES, RANKING & COLEÇÕES COLLECTR -->
-    <section id="tab-players" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-mtg text-2xl font-bold text-zinc-100">Jogadores &amp; Coleções</h2>
-          <p class="text-sm text-zinc-400">Estatísticas da liga e acesso direto ao portfólio de cartas de cada integrante no Collectr.</p>
+    <!-- ==================== ABA 3: PAINEL DO COMISSÁRIO (ADMIN) ==================== -->
+    <section id="view-admin" class="view">
+      <div id="admin-lock-screen" class="panel" style="max-width:420px; margin:30px auto; text-align:center;">
+        <h2 style="justify-content:center;">Acesso do Comissário</h2>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
+          Área exclusiva para gerenciar jogadores, decks, partidas e regras da liga.
+        </p>
+        <div class="form-row">
+          <input type="password" id="admin-password-input" placeholder="Senha (padrão: 40mais)" onkeyup="if(event.key==='Enter') unlockAdmin()" />
+          <button class="btn btn-primary" onclick="unlockAdmin()">Entrar</button>
         </div>
-        <button
-          id="btnEditMyProfile"
-          onclick="openProfileModal()"
-          class="hidden items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-400 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl transition"
-        >
-          <span>✏️ Editar Meu Perfil / Collectr</span>
-        </button>
       </div>
 
-      <div id="playersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Cards dos Jogadores via JS -->
+      <div id="admin-dashboard" style="display:none;">
+        <div class="panel">
+          <h2>
+            Configurações Gerais da Liga
+            <button class="btn btn-sm" onclick="lockAdmin()">Bloquear Painel</button>
+          </h2>
+          <div class="form-row">
+            <input type="text" id="cfg-title" placeholder="Título da Liga" />
+            <input type="text" id="cfg-subtitle" placeholder="Subtítulo" />
+            <input type="number" id="cfg-life" placeholder="Vida Inicial (40)" style="max-width:120px;" />
+            <input type="number" id="cfg-win-pts" placeholder="Pts por Vitória (3)" style="max-width:130px;" />
+          </div>
+          <div class="form-row">
+            <input type="text" id="cfg-notice" placeholder="Aviso no topo da página" />
+            <input type="text" id="cfg-pass" placeholder="Nova senha do Comissário" style="max-width:200px;" />
+            <button class="btn btn-primary" onclick="saveLeagueSettings()">Salvar Configurações</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Gerenciar Jogadores</h2>
+            <div class="form-row">
+              <input type="text" id="admin-new-player" placeholder="Nome / Apelido do jogador" onkeyup="if(event.key==='Enter') adminAddPlayer()" />
+              <button class="btn btn-primary" onclick="adminAddPlayer()">Adicionar</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail / Collectr</th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="admin-players-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h2>Backup e Restauração (JSON)</h2>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+              Exporte todos os dados da liga para guardar ou compartilhar, ou restaure um arquivo anterior.
+            </p>
+            <div class="form-row">
+              <button class="btn btn-primary" onclick="exportBackup()">Baixar Backup (.json)</button>
+              <label class="btn" style="cursor:pointer;">
+                Importar Backup
+                <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Editar / Remover Decks Cadastrados</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Jogador</th>
+                <th>Comandante</th>
+                <th>Nome do Deck</th>
+                <th style="text-align:right;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="admin-decks-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>Editar / Excluir Partidas Registradas</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Vencedor</th>
+                <th>Comandante</th>
+                <th>Obs</th>
+                <th style="text-align:right;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="admin-matches-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
-
-    <!-- ABA 3: CONTADOR DE VIDA & DANO DE COMANDANTE -->
-    <section id="tab-life" class="tab-panel hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 glass p-4 rounded-2xl">
-        <div>
-          <h2 class="font-mtg text-xl font-bold text-zinc-100">Mesa Commander (40 Pontos de Vida)</h2>
-          <p class="text-xs text-zinc-400">Controle de vida, veneno, taxa de comandante e dano letal de comandante (21).</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="addLifePlayer()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold px-3 py-2 rounded-xl border border-zinc-700">
-            + Jogador
-          </button>
-          <button onclick="resetLifeTable()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold px-3 py-2 rounded-xl">
-            ↻ Reiniciar Mesa (40)
-          </button>
-        </div>
-      </div>
-
-      <div id="lifeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Contadores dos jogadores via JS -->
-      </div>
-    </section>
-
-    <!-- ABA 4: PARTIDAS & HISTÓRICO -->
-    <section id="tab-matches" class="tab-panel hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-mtg text-2xl font-bold text-zinc-100">Crônicas da Mesa</h2>
-          <p class="text-sm text-zinc-400">Histórico das partidas disputadas pelo grupo.</p>
-        </div>
-        <button
-          id="btnNewMatch"
-          onclick="openMatchModal()"
-          class="hidden items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition"
-        >
-          <span>⚔️ Registrar Vitória</span>
-        </button>
-      </div>
-
-      <div id="matchesList" class="space-y-3">
-        <!-- Lista de partidas via JS -->
-      </div>
-    </section>
-
   </main>
 
-  <!-- MODAL 1: LUPINHA UNIFICADA (CARTA SCRYFALL + JUIZ IA NÍVEL 3) -->
-  <div id="judgeModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-2xl rounded-2xl border border-zinc-700/80 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/80">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">⚖️</span>
-          <div>
-            <h3 class="font-mtg font-bold text-amber-400 text-base">Oráculo &amp; Juiz IA Nível 3</h3>
-            <p class="text-[11px] text-zinc-400">Consulte cartas em português/inglês ou tire dúvidas de regras e pilha</p>
-          </div>
-        </div>
-        <button onclick="closeModal('judgeModal')" class="text-zinc-400 hover:text-white text-xl leading-none px-2">&times;</button>
+  <!-- ==================== MODAL BUSCA SCRYFALL (ASSENTO DA MESA) ==================== -->
+  <div class="modal-backdrop" id="scryfall-modal">
+    <div class="modal">
+      <h3>Buscar Comandante (Scryfall)</h3>
+      <div class="form-row">
+        <input type="text" id="scryfall-query" placeholder="Digite o nome da carta..." onkeyup="if(event.key==='Enter') searchScryfall()" />
+        <button class="btn btn-primary" onclick="searchScryfall()">Buscar</button>
       </div>
-
-      <!-- Abas internas do Modal -->
-      <div class="flex border-b border-zinc-800 bg-zinc-900/40 px-5 pt-2 gap-2">
-        <button id="subtab-judge-btn" onclick="switchOracleTab('judge')" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg bg-amber-500/20 text-amber-300 border-b-2 border-amber-400">
-          ⚖️ Perguntar ao Juiz IA
-        </button>
-        <button id="subtab-card-btn" onclick="switchOracleTab('card')" class="px-3 py-1.5 text-xs font-semibold rounded-t-lg text-zinc-400 hover:text-zinc-200">
-          🔍 Resultado da Carta
-        </button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-4">
-        <!-- Painel Juiz IA -->
-        <div id="oracle-judge-panel" class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-zinc-300 mb-1.5">Descreva a jogada, interação ou pilha (stack):</label>
-            <textarea
-              id="judgePromptInput"
-              rows="3"
-              placeholder="Ex: Se eu conjurar Cyclonic Rift com Overload e meu oponente responder com Teferi's Protection, o que acontece com as permanentes dele?"
-              class="w-full bg-zinc-950/90 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500"
-            ></textarea>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <label class="flex items-center gap-2 cursor-pointer bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-medium px-3.5 py-2 rounded-xl transition">
-              <span>📸 Anexar / Tirar Foto da Mesa</span>
-              <input id="judgeImageInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewJudgeImage(event)" />
-            </label>
-
-            <button
-              id="btnAskJudge"
-              onclick="askMtgJudge()"
-              class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition"
-            >
-              Consultar Juiz
-            </button>
-          </div>
-
-          <div id="judgeImagePreviewWrap" class="hidden relative inline-block">
-            <img id="judgeImagePreview" class="max-h-36 rounded-xl border border-zinc-700" />
-            <button onclick="clearJudgeImage()" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold shadow">&times;</button>
-          </div>
-
-          <div id="judgeAnswerBox" class="hidden bg-zinc-950/90 border border-amber-500/30 rounded-xl p-4 text-sm text-zinc-200 leading-relaxed whitespace-pre-line"></div>
-        </div>
-
-        <!-- Painel Carta Scryfall -->
-        <div id="oracle-card-panel" class="hidden">
-          <div id="cardSearchResult" class="text-sm text-zinc-400 text-center py-6">
-            Digite o nome de uma carta na barra superior e clique em "Carta".
-          </div>
-        </div>
+      <div id="scryfall-results" class="scryfall-results"></div>
+      <div style="margin-top:12px; text-align:right;">
+        <button class="btn" onclick="closeModal('scryfall-modal')">Fechar</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: CRIAR / EDITAR DECK -->
-  <div id="deckModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-lg rounded-2xl border border-zinc-700/80 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
-        <h3 id="deckModalTitle" class="font-mtg font-bold text-amber-400 text-lg">Novo Deck Commander</h3>
-        <button onclick="closeModal('deckModal')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+  <!-- ==================== MODAL LUPINHA UNIFICADA (ORÁCULO + JUIZ IA) ==================== -->
+  <div class="modal-backdrop" id="oracle-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">🔍 Oráculo &amp; Juiz IA Nível 3</h3>
+        <button class="btn btn-sm" onclick="closeModal('oracle-modal')">✕</button>
       </div>
-      <input type="hidden" id="editDeckId" />
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Nome do Deck *</label>
-          <input id="deckNameInput" type="text" placeholder="Ex: Eldrazi Unbound, Atraxa Superfriends..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Comandante Principal (Nome oficial em inglês puxa a arte HD) *</label>
-          <input id="deckCommanderInput" type="text" placeholder="Ex: Atraxa, Praetors' Voice" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Parceiro / Background (opcional)</label>
-          <input id="deckPartnerInput" type="text" placeholder="Ex: Tymna the Weaver" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Link da Decklist (Moxfield, Archidekt, LigaMagic...)</label>
-          <input id="deckUrlInput" type="url" placeholder="https://www.moxfield.com/decks/..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Cartas-Chave / Combos do Deck (separadas por vírgula)</label>
-          <input id="deckFeaturedInput" type="text" placeholder="Ex: Sol Ring, Rhystic Study, Cyclonic Rift" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
+
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <button class="btn btn-sm btn-primary" id="oracle-tab-judge" onclick="switchOracleMode('judge')">⚖️ Perguntar ao Juiz IA</button>
+        <button class="btn btn-sm" id="oracle-tab-card" onclick="switchOracleMode('card')">🃏 Buscar Carta</button>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('deckModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300">Cancelar</button>
-        <button id="btnSaveDeck" onclick="saveDeck()" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950">Salvar Deck</button>
+
+      <!-- MODO 1: JUIZ IA NÍVEL 3 -->
+      <div id="oracle-mode-judge">
+        <div class="form-row">
+          <textarea id="judge-prompt-input" rows="3" placeholder="Descreva a dúvida de regras, pilha (stack) ou interação entre cartas..."></textarea>
+        </div>
+        <div class="form-row" style="align-items:center;">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            📸 Foto da Mesa
+            <input type="file" id="judge-image-input" accept="image/*" capture="environment" onchange="previewJudgePhoto(event)" style="display:none;" />
+          </label>
+          <button class="btn btn-primary" id="btn-ask-judge" onclick="askMtgJudge()">Consultar Juiz</button>
+        </div>
+        <div id="judge-photo-preview-box" style="display:none; margin-top:6px;">
+          <img id="judge-photo-preview" style="max-height:120px; border-radius:8px; border:1px solid var(--border);" />
+          <button class="btn btn-sm btn-danger" onclick="clearJudgePhoto()" style="margin-left:6px;">Remover foto</button>
+        </div>
+        <div id="judge-answer-box" class="judge-answer-box" style="display:none;"></div>
+      </div>
+
+      <!-- MODO 2: BUSCA RÁPIDA DE CARTA -->
+      <div id="oracle-mode-card" style="display:none;">
+        <div class="form-row">
+          <input type="text" id="oracle-card-query" placeholder="Nome da carta (ex: Rhystic Study, Sol Ring...)" onkeyup="if(event.key==='Enter') searchOracleCard()" />
+          <button class="btn btn-primary" onclick="searchOracleCard()">Buscar</button>
+        </div>
+        <div id="oracle-card-result" style="margin-top:8px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: EDITAR MEU PERFIL & LINK COLLECTR -->
-  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-md rounded-2xl border border-zinc-700/80 p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
-        <h3 class="font-mtg font-bold text-amber-400 text-lg">Meu Perfil &amp; Collectr</h3>
-        <button onclick="closeModal('profileModal')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+  <!-- ==================== MODAL LINK COLLECTR ==================== -->
+  <div class="modal-backdrop" id="collectr-modal">
+    <div class="modal">
+      <h3>📦 Vincular Coleção Collectr</h3>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+        Cole o link público do seu portfólio no Collectr (ou LigaMagic) para os amigos consultarem suas cartas para troca.
+      </p>
+      <div class="form-row">
+        <select id="collectr-player-select" onchange="loadSelectedPlayerCollectr()"></select>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Nome / Apelido na Mesa</label>
-          <input id="profileNameInput" type="text" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Link da Coleção no Collectr (ou LigaMagic)</label>
-          <input id="profileCollectrInput" type="url" placeholder="https://app.getcollectr.com/showcase/profile/..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
+      <div class="form-row">
+        <input type="url" id="collectr-url-input" placeholder="https://app.getcollectr.com/showcase/profile/..." />
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('profileModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300">Cancelar</button>
-        <button onclick="saveProfile()" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950">Guardar Perfil</button>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn" onclick="closeModal('collectr-modal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="savePlayerCollectr()">Salvar Link</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 4: REGISTRAR PARTIDA -->
-  <div id="matchModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-md rounded-2xl border border-zinc-700/80 p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
-        <h3 class="font-mtg font-bold text-amber-400 text-lg">Registrar Resultado da Mesa</h3>
-        <button onclick="closeModal('matchModal')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+  <!-- ==================== MODAL FINALIZAR PARTIDA ==================== -->
+  <div class="modal-backdrop" id="save-match-modal">
+    <div class="modal">
+      <h3>Registrar Partida na Liga</h3>
+      <div class="form-row">
+        <select id="match-winner-select"></select>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Data da Jogatina</label>
-          <input id="matchDateInput" type="date" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Vencedor da Partida *</label>
-          <select id="matchWinnerSelect" onchange="populateWinnerDecks()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100"></select>
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Deck Vencedor</label>
-          <select id="matchDeckSelect" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100"></select>
-        </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Resumo / Como acabou o jogo (opcional)</label>
-          <input id="matchNotesInput" type="text" placeholder="Ex: Combo infinito no turno 7, dano letal de comandante..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-zinc-100" />
-        </div>
+      <div class="form-row">
+        <input type="text" id="match-notes" placeholder="Observação (ex: Turno 9, combo de pré-con, etc.)" />
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('matchModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300">Cancelar</button>
-        <button onclick="saveMatch()" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950">Confirmar Vitória</button>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn" onclick="closeModal('save-match-modal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmSaveMatch()">Salvar no Ranking</button>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL 5: DETALHES VISUAIS DO DECK -->
-  <div id="deckDetailModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-3xl rounded-2xl border border-zinc-700/80 overflow-hidden max-h-[90vh] flex flex-col">
-      <div id="deckDetailBody" class="p-6 overflow-y-auto space-y-5"></div>
     </div>
   </div>
 
   <script>
-    // =========================================================
-    // CONFIGURAÇÃO SUPABASE (MTG 40+)
-    // =========================================================
     const SUPABASE_URL = "https://iunfdnlhnbjcenancpcr.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
+    const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentUser = null;
-    let currentProfile = null;
-    let allProfiles = [];
-    let allDecks = [];
-    let allMatches = [];
-    let judgeImageBase64 = null;
-    let judgeImageMime = "image/jpeg";
+    const STORAGE_KEY = "mtg40plus_league_data_v1";
 
-    const MANA_BADGES = {
-      W: { label: "W", cls: "bg-amber-100 text-zinc-900 border-amber-300" },
-      U: { label: "U", cls: "bg-blue-600 text-white border-blue-400" },
-      B: { label: "B", cls: "bg-zinc-900 text-purple-200 border-purple-500" },
-      R: { label: "R", cls: "bg-red-600 text-white border-red-400" },
-      G: { label: "G", cls: "bg-emerald-600 text-white border-emerald-400" },
-      C: { label: "C", cls: "bg-zinc-600 text-zinc-100 border-zinc-400" }
+    const defaultData = {
+      settings: {
+        title: "MTG 40+",
+        subtitle: "Pré-Con da Terceira Idade",
+        notice: "Sessões oficiais: Quarta e Sábado • Vida inicial: 40 • Respeitem a coluna dos colegas.",
+        startingLife: 40,
+        winPoints: 3,
+        adminPassword: "40mais",
+        theme: "dark"
+      },
+      players: [
+        { id: "p1", name: "Pablo (Comissário)", email: "pablodiegov@gmail.com", collectrUrl: "" },
+        { id: "p2", name: "Ítalo", email: "", collectrUrl: "" },
+        { id: "p3", name: "Ronie", email: "", collectrUrl: "" },
+        { id: "p4", name: "Rafael", email: "", collectrUrl: "" },
+        { id: "p5", name: "Gabriel", email: "", collectrUrl: "" }
+      ],
+      decks: [],
+      matches: []
     };
 
-    // =========================================================
-    // AUTENTICAÇÃO GOOGLE
-    // =========================================================
+    let league = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+    let currentUser = null;
+    let adminUnlocked = false;
+    let activeSeatForSearch = null;
+    let diceTimers = [];
+    let judgePhotoBase64 = null;
+
+    const holdTimers = {};
+    const repeatIntervals = {};
+    const didHoldTrigger = {};
+    const deltaAccumulators = {};
+    const deltaHideTimers = {};
+
+    let tableState = {
+      count: 4,
+      monarchSeat: null,
+      diceSequence: null,
+      activeCounterEditor: null,
+      seats: []
+    };
+
+    // ==================== AUTENTICAÇÃO GOOGLE ====================
     async function signInWithGoogle() {
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await sb.auth.signInWithOAuth({
@@ -417,485 +1580,671 @@
       if (error) alert("Erro ao iniciar login com Google: " + error.message);
     }
 
-    async function signOut() {
+    async function signOutGoogle() {
       await sb.auth.signOut();
       currentUser = null;
-      currentProfile = null;
-      updateAuthUI();
+      renderAuthHeader();
       renderAll();
     }
 
-    async function ensureUserProfile(user) {
-      if (!user) return null;
-      const { data: existing } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      if (existing) return existing;
-
-      const newProfile = {
-        id: user.id,
-        email: user.email,
-        display_name: user.user_metadata?.full_name || user.email.split("@")[0],
-        avatar_url: user.user_metadata?.avatar_url || null,
-        is_commissioner: user.email === "pablodiegov@gmail.com"
-      };
-      const { data: inserted } = await sb.from("profiles").insert(newProfile).select().single();
-      return inserted || newProfile;
+    function getLoggedLeaguePlayer() {
+      if (!currentUser || !currentUser.email) return null;
+      const emailLower = currentUser.email.toLowerCase();
+      return league.players.find(p => (p.email || "").toLowerCase() === emailLower) || null;
     }
 
-    function updateAuthUI() {
-      const authArea = document.getElementById("authArea");
-      const btnNewDeck = document.getElementById("btnNewDeck");
-      const btnEditProfile = document.getElementById("btnEditMyProfile");
-      const btnNewMatch = document.getElementById("btnNewMatch");
+    async function linkGoogleUserToPlayer(user) {
+      if (!user || !user.email) return;
+      const emailLower = user.email.toLowerCase();
+      let matched = league.players.find(p => (p.email || "").toLowerCase() === emailLower);
 
-      if (currentUser && currentProfile) {
-        const avatar = currentProfile.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentProfile.display_name)}&background=f59e0b&color=09090b`;
-        authArea.innerHTML = `
-          <div class="flex items-center gap-2 bg-zinc-900 border border-zinc-700/80 pl-1.5 pr-3 py-1 rounded-full">
-            <img src="${avatar}" alt="" class="w-7 h-7 rounded-full object-cover border border-amber-500/50" />
-            <span class="text-xs font-semibold text-zinc-100 max-w-[110px] truncate">${escapeHtml(currentProfile.display_name)}</span>
-            <button onclick="signOut()" title="Sair" class="text-[11px] text-zinc-400 hover:text-red-400 ml-1">Sair</button>
-          </div>
-        `;
-        btnNewDeck.classList.remove("hidden");
-        btnNewDeck.classList.add("flex");
-        btnEditProfile.classList.remove("hidden");
-        btnEditProfile.classList.add("flex");
-        btnNewMatch.classList.remove("hidden");
-        btnNewMatch.classList.add("flex");
-      } else {
-        authArea.innerHTML = `
-          <button onclick="signInWithGoogle()" class="flex items-center gap-2 bg-zinc-100 hover:bg-white text-zinc-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-full shadow transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
-              <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
-              <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-            <span>Entrar com Google</span>
+      if (!matched) {
+        const metaName = (user.user_metadata?.full_name || user.email.split("@")[0]).toLowerCase();
+        const firstWord = metaName.split(" ")[0];
+        matched = league.players.find(p => !p.email && p.name.toLowerCase().includes(firstWord));
+        if (matched) {
+          matched.email = user.email;
+          await saveData();
+        } else {
+          league.players.push({
+            id: "p_" + Date.now(),
+            name: user.user_metadata?.full_name || user.email.split("@")[0],
+            email: user.email,
+            collectrUrl: ""
+          });
+          await saveData();
+        }
+      }
+    }
+
+    function renderAuthHeader() {
+      const slot = document.getElementById("auth-header-slot");
+      if (!slot) return;
+      if (currentUser) {
+        const avatar = currentUser.user_metadata?.avatar_url || "";
+        const label = (currentUser.user_metadata?.full_name || currentUser.email || "Logado").split(" ")[0];
+        slot.innerHTML = `
+          <button class="auth-btn" onclick="signOutGoogle()" title="Logado como ${currentUser.email} (clique para sair)">
+            ${avatar ? `<img src="${avatar}" class="auth-avatar" alt="" />` : `<span>👤</span>`}
+            <span>${label}</span>
           </button>
         `;
-        btnNewDeck.classList.add("hidden");
-        btnEditProfile.classList.add("hidden");
-        btnNewMatch.classList.add("hidden");
+      } else {
+        slot.innerHTML = `
+          <button class="auth-btn" onclick="signInWithGoogle()" title="Entrar com sua conta Google">
+            <span style="color:#4285F4;font-weight:900;">G</span><span>Entrar</span>
+          </button>
+        `;
       }
     }
 
-    // =========================================================
-    // CARREGAMENTO DE DADOS DO SUPABASE
-    // =========================================================
-    async function loadAllData() {
-      const [{ data: profiles }, { data: decks }, { data: matches }] = await Promise.all([
-        sb.from("profiles").select("*").order("wins", { ascending: false }),
-        sb.from("decks").select("*").order("created_at", { ascending: false }),
-        sb.from("matches").select("*").order("played_at", { ascending: false })
-      ]);
-
-      allProfiles = profiles || [];
-      allDecks = decks || [];
-      allMatches = matches || [];
-
-      if (currentUser) {
-        currentProfile = allProfiles.find(p => p.id === currentUser.id) || currentProfile;
-      }
-
-      populatePlayerFilter();
-      renderAll();
+    // ==================== SINCRONIZAÇÃO NUVEM (SUPABASE) ====================
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-label");
+      dot.className = `sync-dot ${state}`;
+      label.textContent = text;
     }
 
-    function renderAll() {
-      renderDecks();
-      renderPlayers();
-      renderMatches();
-    }
-
-    function populatePlayerFilter() {
-      const sel = document.getElementById("filterPlayerSelect");
-      const currentVal = sel.value;
-      sel.innerHTML = `<option value="all">Todos os Jogadores (${allDecks.length} decks)</option>` +
-        allProfiles.map(p => `<option value="${p.id}">${escapeHtml(p.display_name)}</option>`).join("");
-      if ([...sel.options].some(o => o.value === currentVal)) sel.value = currentVal;
-    }
-
-    // =========================================================
-    // VITRINE VISUAL DE DECKS
-    // =========================================================
-    function renderColors(colors) {
-      const list = colors && colors.length ? colors : ["C"];
-      return list.map(c => {
-        const b = MANA_BADGES[c] || MANA_BADGES.C;
-        return `<span class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center border ${b.cls}">${b.label}</span>`;
-      }).join("");
-    }
-
-    function renderDecks() {
-      const grid = document.getElementById("decksGrid");
-      const filterId = document.getElementById("filterPlayerSelect").value;
-      const filtered = filterId === "all" ? allDecks : allDecks.filter(d => d.owner_id === filterId);
-
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="col-span-full glass rounded-2xl p-10 text-center space-y-2">
-            <p class="text-zinc-300 font-semibold">Nenhum deck cadastrado ainda nesta seleção.</p>
-            <p class="text-xs text-zinc-500">Entre com sua conta Google no topo para adicionar seu primeiro Comandante!</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(deck => {
-        const owner = allProfiles.find(p => p.id === deck.owner_id);
-        const isMine = currentUser && deck.owner_id === currentUser.id;
-        const art = deck.image_url || "https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg";
-
-        return `
-          <article class="glass rounded-2xl overflow-hidden card-hover flex flex-col justify-between">
-            <div class="cursor-pointer" onclick="openDeckDetail('${deck.id}')">
-              <div class="relative h-44 bg-zinc-900 overflow-hidden">
-                <img src="${art}" alt="${escapeHtml(deck.commander_name)}" class="w-full h-full object-cover object-top" />
-                <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent"></div>
-                <div class="absolute top-2.5 right-2.5 flex gap-1 bg-black/60 backdrop-blur-md px-2 py-1 rounded-full">
-                  ${renderColors(deck.colors)}
-                </div>
-                <div class="absolute bottom-2.5 left-3 right-3">
-                  <h3 class="font-mtg font-bold text-base text-white leading-tight truncate">${escapeHtml(deck.name)}</h3>
-                  <p class="text-xs text-amber-300 truncate">${escapeHtml(deck.commander_name)}${deck.partner_name ? " + " + escapeHtml(deck.partner_name) : ""}</p>
-                </div>
-              </div>
-              <div class="p-3.5 space-y-2">
-                <div class="flex items-center justify-between text-xs text-zinc-400">
-                  <span>Piloto: <strong class="text-zinc-200">${escapeHtml(owner?.display_name || "Jogador")}</strong></span>
-                  <span class="text-amber-400 font-semibold">🏆 ${deck.wins || 0} vitórias</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="px-3.5 pb-3.5 pt-1 flex items-center justify-between gap-2 border-t border-zinc-800/70">
-              <button onclick="openDeckDetail('${deck.id}')" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
-                Ver Galeria &rarr;
-              </button>
-              <div class="flex items-center gap-1.5">
-                ${deck.decklist_url ? `<a href="${escapeHtml(deck.decklist_url)}" target="_blank" rel="noopener" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-2.5 py-1 rounded-lg">Lista</a>` : ""}
-                ${isMine ? `
-                  <button onclick="openDeckModal('${deck.id}')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-amber-300 px-2 py-1 rounded-lg">Editar</button>
-                  <button onclick="deleteDeck('${deck.id}')" class="text-[11px] bg-red-950/60 hover:bg-red-900/70 text-red-300 px-2 py-1 rounded-lg">Excluir</button>
-                ` : ""}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    async function openDeckDetail(deckId) {
-      const deck = allDecks.find(d => d.id === deckId);
-      if (!deck) return;
-      const owner = allProfiles.find(p => p.id === deck.owner_id);
-      const modal = document.getElementById("deckDetailModal");
-      const body = document.getElementById("deckDetailBody");
-
-      const cardsToShow = [deck.commander_name, ...(deck.partner_name ? [deck.partner_name] : []), ...(deck.featured_cards || [])].filter(Boolean);
-
-      body.innerHTML = `
-        <div class="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
-          <div>
-            <div class="flex items-center gap-2 mb-1">${renderColors(deck.colors)}</div>
-            <h3 class="font-mtg text-2xl font-bold text-amber-400">${escapeHtml(deck.name)}</h3>
-            <p class="text-xs text-zinc-400">Comandante: <strong class="text-zinc-200">${escapeHtml(deck.commander_name)}</strong> • Piloto: <strong class="text-zinc-200">${escapeHtml(owner?.display_name || "Jogador")}</strong></p>
-          </div>
-          <button onclick="closeModal('deckDetailModal')" class="text-zinc-400 hover:text-white text-2xl leading-none">&times;</button>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          ${deck.decklist_url ? `<a href="${escapeHtml(deck.decklist_url)}" target="_blank" rel="noopener" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-4 py-2 rounded-xl">🔗 Abrir Decklist Completa</a>` : ""}
-          ${owner?.collectr_url ? `<a href="${escapeHtml(owner.collectr_url)}" target="_blank" rel="noopener" class="bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-amber-500/30 font-semibold text-xs px-4 py-2 rounded-xl">📦 Coleção Collectr de ${escapeHtml(owner.display_name)}</a>` : ""}
-        </div>
-        <div>
-          <h4 class="text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-3">Galeria Visual de Cartas em Destaque</h4>
-          <div id="deckVisualCards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            <div class="col-span-full text-xs text-zinc-400 py-4">Carregando imagens das cartas em alta definição...</div>
-          </div>
-        </div>
-      `;
-      modal.classList.remove("hidden");
-
-      const cardHTMLs = await Promise.all(cardsToShow.map(async (name) => {
-        const card = await fetchScryfallCard(name);
-        if (!card || !card.img) {
-          return `<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-300 text-center flex items-center justify-center min-h-[160px]">${escapeHtml(name)}</div>`;
-        }
-        return `
-          <div class="group relative rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950">
-            <img src="${card.img}" alt="${escapeHtml(card.name)}" class="w-full h-auto object-cover group-hover:scale-105 transition duration-200" />
-          </div>
-        `;
-      }));
-      document.getElementById("deckVisualCards").innerHTML = cardHTMLs.join("");
-    }
-
-    // =========================================================
-    // SCRYFALL API (BUSCA DE CARTAS + ARTES)
-    // =========================================================
-    async function fetchScryfallCard(query) {
+    async function loadFromCloud() {
       try {
-        const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(query)}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const img = data.image_uris?.normal || data.card_faces?.[0]?.image_uris?.normal || null;
-        const artCrop = data.image_uris?.art_crop || data.card_faces?.[0]?.image_uris?.art_crop || img;
-        return {
-          name: data.name,
-          mana_cost: data.mana_cost || "",
-          type_line: data.type_line || "",
-          oracle_text: data.oracle_text || data.card_faces?.map(f => f.oracle_text).join("\n---\n") || "",
-          colors: data.color_identity || [],
-          price_usd: data.prices?.usd || null,
-          img,
-          artCrop,
-          scryfall_uri: data.scryfall_uri
-        };
-      } catch {
-        return null;
+        setSyncStatus("", "...");
+        const res = await fetch(`${REST_ENDPOINT}?id=eq.main&select=data`, {
+          method: "GET",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Accept": "application/json"
+          }
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const rows = await res.json();
+        if (rows.length > 0 && rows[0].data && rows[0].data.settings) {
+          league = rows[0].data;
+          if (!league.players[0].hasOwnProperty("email") && league.players[0].id === "p1") {
+            league.players[0].email = "pablodiegov@gmail.com";
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+          setSyncStatus("online", "Online");
+          if (currentUser) await linkGoogleUserToPlayer(currentUser);
+          initTableSeats(tableState.count, true);
+          renderAll();
+        } else {
+          await saveData();
+        }
+      } catch (err) {
+        setSyncStatus("error", "Offline");
       }
     }
 
-    async function handleUnifiedSearch(mode) {
-      const q = document.getElementById("unifiedSearchInput").value.trim();
-      if (!q) {
-        openJudgeModal();
+    async function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+      renderAll();
+      try {
+        setSyncStatus("", "...");
+        const res = await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify({ id: "main", data: league })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus("online", "Online");
+      } catch (err) {
+        setSyncStatus("error", "Erro");
+      }
+    }
+
+    function initTableSeats(count, preserveCurrent = false) {
+      tableState.count = count;
+      if (tableState.monarchSeat !== null && tableState.monarchSeat >= count) {
+        tableState.monarchSeat = null;
+      }
+      clearDiceTimers();
+      tableState.diceSequence = null;
+      tableState.activeCounterEditor = null;
+
+      const oldSeats = tableState.seats;
+      tableState.seats = Array.from({ length: count }, (_, i) => {
+        if (preserveCurrent && oldSeats[i]) {
+          oldSeats[i].cmdDamageBySeat = oldSeats[i].cmdDamageBySeat || {};
+          return oldSeats[i];
+        }
+        const defaultPlayer = league.players[i] || league.players[0] || { id: "", name: `Assento ${i + 1}` };
+        const playerDeck = league.decks.find(d => d.playerId === defaultPlayer.id);
+        return {
+          playerId: defaultPlayer.id,
+          playerName: defaultPlayer.name,
+          life: league.settings.startingLife,
+          cmdDamageBySeat: {},
+          cmdTax: 0,
+          treasures: 0,
+          poison: 0,
+          commanderName: playerDeck ? playerDeck.commander : "Comandante...",
+          commanderArt: playerDeck ? (playerDeck.art || "") : "",
+          rotated: i < Math.floor(count / 2)
+        };
+      });
+      renderTable();
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`view-${tabName}`).classList.add("active");
+      btnEl.classList.add("active");
+
+      if (tabName === "mesa") {
+        document.body.classList.add("in-table-mode");
+      } else {
+        document.body.classList.remove("in-table-mode");
+        document.body.classList.remove("focus-mode");
+      }
+
+      if (tabName === "liga") loadFromCloud();
+    }
+
+    function toggleFocusMode() {
+      document.body.classList.toggle("focus-mode");
+      const isFocus = document.body.classList.contains("focus-mode");
+      document.getElementById("focus-btn").textContent = isFocus ? "✕" : "⛶";
+    }
+
+    function toggleTheme() {
+      league.settings.theme = league.settings.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", league.settings.theme);
+      document.getElementById("theme-btn").textContent = league.settings.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function setPlayerCount(n) {
+      initTableSeats(n, true);
+    }
+
+    // ==================== SORTEIO D20 SEQUENCIAL ====================
+    function clearDiceTimers() {
+      diceTimers.forEach(t => clearTimeout(t));
+      diceTimers = [];
+    }
+
+    function dismissDiceOverlay() {
+      clearDiceTimers();
+      tableState.diceSequence = null;
+      renderTable();
+    }
+
+    function rollD20() {
+      clearDiceTimers();
+      tableState.activeCounterEditor = null;
+      const count = tableState.count;
+
+      const pool = Array.from({ length: 20 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const values = pool.slice(0, count);
+
+      tableState.diceSequence = {
+        values,
+        revealedCount: 0,
+        finished: false
+      };
+      renderTable();
+
+      for (let step = 1; step <= count; step++) {
+        const t = setTimeout(() => {
+          if (!tableState.diceSequence) return;
+          tableState.diceSequence.revealedCount = step;
+          if (step === count) {
+            tableState.diceSequence.finished = true;
+          }
+          renderTable();
+        }, step * 500);
+        diceTimers.push(t);
+      }
+
+      const endTimer = setTimeout(() => {
+        tableState.diceSequence = null;
+        renderTable();
+      }, count * 500 + 5500);
+      diceTimers.push(endTimer);
+    }
+
+    function toggleMonarch(seatIndex) {
+      tableState.monarchSeat = tableState.monarchSeat === seatIndex ? null : seatIndex;
+      renderTable();
+    }
+
+    function resetTable() {
+      clearDiceTimers();
+      tableState.monarchSeat = null;
+      tableState.diceSequence = null;
+      tableState.activeCounterEditor = null;
+      tableState.seats.forEach(s => {
+        s.life = league.settings.startingLife;
+        s.cmdDamageBySeat = {};
+        s.cmdTax = 0;
+        s.treasures = 0;
+        s.poison = 0;
+      });
+      Object.keys(deltaAccumulators).forEach(k => delete deltaAccumulators[k]);
+      renderTable();
+    }
+
+    // ==================== EDITOR AMPLIADO DE MARCADORES ====================
+    function openCounterEditor(seatIndex, field) {
+      tableState.activeCounterEditor = { seatIndex, field };
+      renderTable();
+    }
+
+    function closeCounterEditor() {
+      tableState.activeCounterEditor = null;
+      renderTable();
+    }
+
+    function changeCounter(seatIndex, field, delta) {
+      const current = tableState.seats[seatIndex][field] || 0;
+      const nextVal = Math.max(0, current + delta);
+      tableState.seats[seatIndex][field] = nextVal;
+      renderTable();
+    }
+
+    function changeCommanderDamage(targetSeatIdx, sourceSeatIdx, delta) {
+      const targetSeat = tableState.seats[targetSeatIdx];
+      targetSeat.cmdDamageBySeat = targetSeat.cmdDamageBySeat || {};
+      const current = targetSeat.cmdDamageBySeat[sourceSeatIdx] || 0;
+      const nextVal = Math.max(0, current + delta);
+      const actualDiff = nextVal - current;
+
+      if (actualDiff !== 0) {
+        targetSeat.cmdDamageBySeat[sourceSeatIdx] = nextVal;
+        targetSeat.life -= actualDiff;
+      }
+      renderTable();
+    }
+
+    // ==================== TOQUE RÁPIDO (+1/-1) E SEGURAR (+10/-10) ====================
+    function applyLifeDelta(seatIndex, delta) {
+      tableState.seats[seatIndex].life += delta;
+
+      deltaAccumulators[seatIndex] = (deltaAccumulators[seatIndex] || 0) + delta;
+      clearTimeout(deltaHideTimers[seatIndex]);
+
+      const lifeEl = document.getElementById(`life-val-${seatIndex}`);
+      const deltaEl = document.getElementById(`life-delta-${seatIndex}`);
+      const cardEl = document.getElementById(`seat-card-${seatIndex}`);
+
+      const seat = tableState.seats[seatIndex];
+      const deathReason = getDeathReason(seat);
+
+      const wasDead = cardEl && cardEl.classList.contains("dead");
+      if (Boolean(deathReason) !== wasDead) {
+        renderTable();
         return;
       }
-      openJudgeModal();
-      switchOracleTab("card");
-      const box = document.getElementById("cardSearchResult");
-      box.innerHTML = `<p class="text-amber-400 animate-pulse py-6">Consultando oráculo de cartas para "${escapeHtml(q)}"...</p>`;
 
-      const card = await fetchScryfallCard(q);
-      if (!card) {
-        box.innerHTML = `
-          <div class="space-y-3 py-4">
-            <p class="text-zinc-300">Não encontrei uma carta exata com o nome <strong>"${escapeHtml(q)}"</strong>.</p>
-            <button onclick="transferSearchToJudge()" class="bg-amber-500 text-zinc-950 font-bold text-xs px-4 py-2 rounded-xl">
-              ⚖️ Perguntar isso ao Juiz IA em Português
+      if (lifeEl) lifeEl.textContent = seat.life;
+
+      if (deltaEl) {
+        const acc = deltaAccumulators[seatIndex];
+        if (acc !== 0) {
+          deltaEl.textContent = acc > 0 ? `+${acc}` : `${acc}`;
+          deltaEl.className = `life-delta-badge visible ${acc > 0 ? "pos" : "neg"}`;
+        } else {
+          deltaEl.className = "life-delta-badge";
+        }
+      }
+
+      deltaHideTimers[seatIndex] = setTimeout(() => {
+        deltaAccumulators[seatIndex] = 0;
+        const el = document.getElementById(`life-delta-${seatIndex}`);
+        if (el) el.className = "life-delta-badge";
+      }, 1800);
+    }
+
+    function startLifePress(seatIndex, direction, zoneEl) {
+      const key = `${seatIndex}_${direction}`;
+      clearTimeout(holdTimers[key]);
+      clearInterval(repeatIntervals[key]);
+      didHoldTrigger[key] = false;
+      if (zoneEl) zoneEl.classList.add("pressing");
+
+      holdTimers[key] = setTimeout(() => {
+        didHoldTrigger[key] = true;
+        applyLifeDelta(seatIndex, direction * 10);
+        repeatIntervals[key] = setInterval(() => {
+          applyLifeDelta(seatIndex, direction * 10);
+        }, 550);
+      }, 450);
+    }
+
+    function endLifePress(seatIndex, direction, zoneEl, shouldApplyTap) {
+      const key = `${seatIndex}_${direction}`;
+      clearTimeout(holdTimers[key]);
+      clearInterval(repeatIntervals[key]);
+      if (zoneEl) zoneEl.classList.remove("pressing");
+
+      if (shouldApplyTap && !didHoldTrigger[key]) {
+        applyLifeDelta(seatIndex, direction * 1);
+      }
+      didHoldTrigger[key] = false;
+    }
+
+    function toggleSeatRotation(seatIndex) {
+      tableState.seats[seatIndex].rotated = !tableState.seats[seatIndex].rotated;
+      renderTable();
+    }
+
+    function changeSeatPlayer(seatIndex, playerId) {
+      const p = league.players.find(x => x.id === playerId);
+      if (p) {
+        tableState.seats[seatIndex].playerId = p.id;
+        tableState.seats[seatIndex].playerName = p.name;
+        const playerDeck = league.decks.find(d => d.playerId === p.id);
+        if (playerDeck) {
+          tableState.seats[seatIndex].commanderName = playerDeck.commander;
+          tableState.seats[seatIndex].commanderArt = playerDeck.art || "";
+        } else {
+          tableState.seats[seatIndex].commanderName = "Comandante...";
+          tableState.seats[seatIndex].commanderArt = "";
+        }
+      }
+      renderTable();
+    }
+
+    function getDeathReason(seat) {
+      const map = seat.cmdDamageBySeat || {};
+      for (let oppIdx = 0; oppIdx < tableState.count; oppIdx++) {
+        if ((map[oppIdx] || 0) >= 21) {
+          const oppName = (tableState.seats[oppIdx]?.playerName || `J${oppIdx + 1}`).split(" ")[0];
+          return `21 CMD (${oppName})`;
+        }
+      }
+      if (seat.poison >= 10) return "10 Veneno";
+      if (seat.life <= 0) return "Eliminado";
+      return "";
+    }
+
+    function getCmdDamageSummary(seat, seatIdx) {
+      const map = seat.cmdDamageBySeat || {};
+      const activeDamages = [];
+      for (let i = 0; i < tableState.count; i++) {
+        if (i === seatIdx) continue;
+        const val = map[i] || 0;
+        if (val > 0) activeDamages.push(val);
+      }
+      if (activeDamages.length === 0) return { hasValue: false, text: "0" };
+      activeDamages.sort((a, b) => b - a);
+      return {
+        hasValue: true,
+        text: activeDamages.slice(0, 2).join("/")
+      };
+    }
+
+    const treasureChestSvg = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+        <path d="M4 9C4 6.8 5.8 5 8 5h8c2.2 0 4 1.8 4 4v2H4V9z" fill="#D97706" stroke="#92400E" stroke-width="1.6"/>
+        <rect x="4" y="11" width="16" height="8" rx="1.5" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/>
+        <rect x="10.2" y="9.5" width="3.6" height="4.5" rx="0.8" fill="#FEF3C7" stroke="#92400E" stroke-width="1.3"/>
+      </svg>
+    `;
+
+    const COUNTER_META = {
+      cmdTax:    { title: "✨ Taxa de Comandante", step: 2, format: v => `+${v}` },
+      treasures: { title: "🪙 Fichas de Tesouro",  step: 1, format: v => `${v}` },
+      poison:    { title: "☠️ Marcadores Veneno",  step: 1, format: v => `${v}` }
+    };
+
+    function renderTable() {
+      const grid = document.getElementById("players-grid");
+      grid.className = `players-grid count-${tableState.count}`;
+      grid.innerHTML = "";
+
+      const seq = tableState.diceSequence;
+      const maxDiceVal = seq ? Math.max(...seq.values) : -1;
+
+      tableState.seats.forEach((seat, idx) => {
+        const deathReason = getDeathReason(seat);
+        const isDead = Boolean(deathReason);
+        const isMonarch = tableState.monarchSeat === idx;
+
+        const isRevealed = seq && idx < seq.revealedCount;
+        const diceVal = isRevealed ? seq.values[idx] : null;
+        const isDiceWinner = Boolean(seq && seq.finished && diceVal === maxDiceVal);
+
+        const playerOptions = league.players.map(p =>
+          `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`
+        ).join("");
+
+        const cmdSummary = getCmdDamageSummary(seat, idx);
+        const cmdTax = seat.cmdTax || 0;
+        const treasures = seat.treasures || 0;
+
+        let diceOverlayHtml = "";
+        if (seq) {
+          if (isRevealed) {
+            diceOverlayHtml = `
+              <div class="dice-overlay" onclick="dismissDiceOverlay()" title="Toque para fechar">
+                <div class="dice-die-box ${isDiceWinner ? 'winner' : ''}">
+                  <div class="dice-die-value">🎲 ${diceVal}</div>
+                  <div class="dice-die-sub">${isDiceWinner ? '👑 COMEÇA!' : seat.playerName.split(' ')[0]}</div>
+                </div>
+              </div>
+            `;
+          } else {
+            diceOverlayHtml = `
+              <div class="dice-overlay" onclick="dismissDiceOverlay()">
+                <div class="dice-waiting-dots">🎲 ...</div>
+              </div>
+            `;
+          }
+        }
+
+        let counterEditorHtml = "";
+        const ed = tableState.activeCounterEditor;
+        if (ed && ed.seatIndex === idx) {
+          if (ed.field === "cmdDamage") {
+            const map = seat.cmdDamageBySeat || {};
+            const oppRows = tableState.seats
+              .map((opp, oppIdx) => {
+                if (oppIdx === idx) return "";
+                const dmg = map[oppIdx] || 0;
+                const oppShortName = opp.playerName.split(" ")[0];
+                const oppCmd = opp.commanderName === "Comandante..." ? "Comandante" : opp.commanderName;
+                return `
+                  <div class="cmd-opp-row ${dmg >= 21 ? 'lethal' : ''}">
+                    <div class="cmd-opp-info">
+                      <span class="cmd-opp-name">${oppShortName}</span>
+                      <span class="cmd-opp-sub">⚔️ ${oppCmd}</span>
+                    </div>
+                    <div class="cmd-opp-actions">
+                      <button class="cmd-step-btn" onclick="changeCommanderDamage(${idx}, ${oppIdx}, -1)">−</button>
+                      <span class="cmd-opp-val">${dmg}</span>
+                      <button class="cmd-step-btn" onclick="changeCommanderDamage(${idx}, ${oppIdx}, 1)">+</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            counterEditorHtml = `
+              <div class="counter-editor-overlay">
+                <div class="ce-header">
+                  <span>⚔️ Dano Cmd Sofrido</span>
+                  <span style="font-size:0.68rem;color:var(--text-muted);">21 elimina</span>
+                </div>
+                <div class="cmd-opp-list">
+                  ${oppRows}
+                </div>
+                <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
+              </div>
+            `;
+          } else {
+            const meta = COUNTER_META[ed.field];
+            const curVal = seat[ed.field] || 0;
+            counterEditorHtml = `
+              <div class="counter-editor-overlay">
+                <div class="ce-header">
+                  <span>${meta.title}</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted);">${seat.playerName.split(' ')[0]}</span>
+                </div>
+                <div class="ce-controls">
+                  <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', -${meta.step})">−</button>
+                  <div class="ce-value">${meta.format(curVal)}</div>
+                  <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', ${meta.step})">+</button>
+                </div>
+                <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
+              </div>
+            `;
+          }
+        }
+
+        const centerDisplayHtml = isDead
+          ? `<div class="dead-center-box">
+               <div class="death-skull">💀</div>
+               <div class="death-reason">${deathReason}</div>
+             </div>`
+          : `<div class="life-center-wrapper">
+               <div class="life-delta-badge" id="life-delta-${idx}"></div>
+               <div class="life-total" id="life-val-${idx}">${seat.life}</div>
+             </div>`;
+
+        const card = document.createElement("div");
+        card.id = `seat-card-${idx}`;
+        card.className = `player-card ${seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${isDiceWinner ? "dice-winner" : ""}`;
+        card.innerHTML = `
+          <div class="card-bg-art" style="background-image:url('${seat.commanderArt}')"></div>
+          ${diceOverlayHtml}
+          ${counterEditorHtml}
+          <div>
+            <div class="player-header">
+              <select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">
+                ${playerOptions}
+              </select>
+              <div class="header-mini-actions">
+                <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">
+                  👑
+                </button>
+                <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
+              </div>
+            </div>
+            <div class="commander-tag" onclick="openCommanderSearch(${idx})">
+              ⚔️ ${seat.commanderName}
+            </div>
+          </div>
+
+          <div class="life-display-area">
+            <div class="life-touch-zones">
+              <div class="touch-zone minus"
+                onpointerdown="startLifePress(${idx}, -1, this)"
+                onpointerup="endLifePress(${idx}, -1, this, true)"
+                onpointerleave="endLifePress(${idx}, -1, this, false)"
+                onpointercancel="endLifePress(${idx}, -1, this, false)">
+                <span class="zone-sign">−</span>
+              </div>
+              <div class="touch-zone plus"
+                onpointerdown="startLifePress(${idx}, 1, this)"
+                onpointerup="endLifePress(${idx}, 1, this, true)"
+                onpointerleave="endLifePress(${idx}, 1, this, false)"
+                onpointercancel="endLifePress(${idx}, 1, this, false)">
+                <span class="zone-sign">+</span>
+              </div>
+            </div>
+            ${centerDisplayHtml}
+          </div>
+
+          <div class="player-footer">
+            <button class="counter-trigger-btn ${cmdSummary.hasValue ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdDamage')" title="Dano de Comandante por oponente">
+              ⚔️ <strong>${cmdSummary.text}</strong>
+            </button>
+
+            <button class="counter-trigger-btn ${cmdTax > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdTax')" title="Taxa de Comandante">
+              Tax <strong>+${cmdTax}</strong>
+            </button>
+
+            <button class="counter-trigger-btn ${treasures > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'treasures')" title="Tesouros">
+              ${treasureChestSvg} <strong>${treasures}</strong>
+            </button>
+
+            <button class="counter-trigger-btn ${seat.poison > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'poison')" title="Veneno">
+              ☠️ <strong>${seat.poison}</strong>
             </button>
           </div>
         `;
-        return;
-      }
+        grid.appendChild(card);
+      });
+    }
 
-      box.innerHTML = `
-        <div class="flex flex-col sm:flex-row gap-5 text-left">
-          ${card.img ? `<img src="${card.img}" alt="${escapeHtml(card.name)}" class="w-52 mx-auto sm:mx-0 rounded-xl shadow-lg border border-zinc-700 shrink-0" />` : ""}
-          <div class="space-y-2.5 flex-1">
+    async function openCommanderSearch(seatIndex) {
+      activeSeatForSearch = seatIndex;
+      document.getElementById("scryfall-query").value = "";
+      document.getElementById("scryfall-results").innerHTML = "";
+      document.getElementById("scryfall-modal").classList.add("open");
+      setTimeout(() => document.getElementById("scryfall-query").focus(), 100);
+    }
+
+    async function searchScryfall() {
+      const q = document.getElementById("scryfall-query").value.trim();
+      if (!q) return;
+      const resultsBox = document.getElementById("scryfall-results");
+      resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">Buscando no Scryfall...</span>`;
+
+      try {
+        const res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(q + " is:commander")}`);
+        const data = await res.json();
+        if (!data.data || data.data.length === 0) {
+          resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Nenhum comandante encontrado.</span>`;
+          return;
+        }
+        resultsBox.innerHTML = "";
+        data.data.slice(0, 8).forEach(card => {
+          const art = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || "";
+          const item = document.createElement("div");
+          item.className = "scryfall-item";
+          item.innerHTML = `
+            <img src="${art}" alt="" />
             <div>
-              <h4 class="font-mtg text-lg font-bold text-amber-400">${escapeHtml(card.name)}</h4>
-              <p class="text-xs text-zinc-400">${escapeHtml(card.type_line)} ${card.mana_cost ? "• " + escapeHtml(card.mana_cost) : ""}</p>
+              <div style="font-size:0.85rem;font-weight:700;">${card.name}</div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">${card.type_line}</div>
             </div>
-            <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-200 whitespace-pre-line leading-relaxed">
-              ${escapeHtml(card.oracle_text)}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span class="text-xs text-emerald-400 font-semibold">${card.price_usd ? `Ref. Mercado: US$ ${card.price_usd}` : ""}</span>
-              <div class="flex gap-2">
-                <button onclick="askJudgeAboutCard('${escapeHtml(card.name).replace(/'/g, "\\'")}')" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold px-3 py-1.5 rounded-lg">
-                  ⚖️ Tirar Dúvida desta Carta
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function transferSearchToJudge() {
-      const q = document.getElementById("unifiedSearchInput").value.trim();
-      document.getElementById("judgePromptInput").value = q;
-      switchOracleTab("judge");
-    }
-
-    function askJudgeAboutCard(cardName) {
-      document.getElementById("judgePromptInput").value = `Como funcionam as regras e interações principais da carta "${cardName}" no Commander?`;
-      switchOracleTab("judge");
-    }
-
-    // =========================================================
-    // CRUD DECKS & PERFIL (SOMENTE DO PRÓPRIO USUÁRIO)
-    // =========================================================
-    function openDeckModal(deckId = null) {
-      if (!currentUser) return signInWithGoogle();
-      const title = document.getElementById("deckModalTitle");
-      document.getElementById("editDeckId").value = deckId || "";
-
-      if (deckId) {
-        const d = allDecks.find(x => x.id === deckId);
-        title.textContent = "Editar Deck Commander";
-        document.getElementById("deckNameInput").value = d.name || "";
-        document.getElementById("deckCommanderInput").value = d.commander_name || "";
-        document.getElementById("deckPartnerInput").value = d.partner_name || "";
-        document.getElementById("deckUrlInput").value = d.decklist_url || "";
-        document.getElementById("deckFeaturedInput").value = (d.featured_cards || []).join(", ");
-      } else {
-        title.textContent = "Novo Deck Commander";
-        document.getElementById("deckNameInput").value = "";
-        document.getElementById("deckCommanderInput").value = "";
-        document.getElementById("deckPartnerInput").value = "";
-        document.getElementById("deckUrlInput").value = "";
-        document.getElementById("deckFeaturedInput").value = "";
+          `;
+          item.onclick = () => {
+            tableState.seats[activeSeatForSearch].commanderName = card.name;
+            tableState.seats[activeSeatForSearch].commanderArt = art;
+            closeModal("scryfall-modal");
+            renderTable();
+          };
+          resultsBox.appendChild(item);
+        });
+      } catch (err) {
+        resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Erro ao consultar Scryfall.</span>`;
       }
-      document.getElementById("deckModal").classList.remove("hidden");
     }
 
-    async function saveDeck() {
-      if (!currentUser) return;
-      const btn = document.getElementById("btnSaveDeck");
-      const id = document.getElementById("editDeckId").value;
-      const name = document.getElementById("deckNameInput").value.trim();
-      const commander_name = document.getElementById("deckCommanderInput").value.trim();
-      const partner_name = document.getElementById("deckPartnerInput").value.trim() || null;
-      const decklist_url = document.getElementById("deckUrlInput").value.trim() || null;
-      const featuredRaw = document.getElementById("deckFeaturedInput").value.trim();
-      const featured_cards = featuredRaw ? featuredRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
-
-      if (!name || !commander_name) {
-        alert("Preencha o nome do deck e o nome do comandante.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Buscando arte...";
-
-      const cardData = await fetchScryfallCard(commander_name);
-      const partnerData = partner_name ? await fetchScryfallCard(partner_name) : null;
-      const colors = Array.from(new Set([...(cardData?.colors || []), ...(partnerData?.colors || [])]));
-      const image_url = cardData?.artCrop || null;
-
-      const payload = {
-        owner_id: currentUser.id,
-        name,
-        commander_name: cardData?.name || commander_name,
-        partner_name: partnerData?.name || partner_name,
-        colors,
-        image_url,
-        decklist_url,
-        featured_cards
-      };
-
-      const { error } = id
-        ? await sb.from("decks").update(payload).eq("id", id).eq("owner_id", currentUser.id)
-        : await sb.from("decks").insert(payload);
-
-      btn.disabled = false;
-      btn.textContent = "Salvar Deck";
-
-      if (error) {
-        alert("Erro ao salvar deck: " + error.message);
-        return;
-      }
-      closeModal("deckModal");
-      await loadAllData();
+    // ==================== LUPINHA UNIFICADA (ORÁCULO + JUIZ IA) ====================
+    function openOracleModal() {
+      document.getElementById("oracle-modal").classList.add("open");
     }
 
-    async function deleteDeck(id) {
-      if (!confirm("Remover este deck da sua vitrine?")) return;
-      await sb.from("decks").delete().eq("id", id).eq("owner_id", currentUser.id);
-      await loadAllData();
+    function switchOracleMode(mode) {
+      const isJudge = mode === "judge";
+      document.getElementById("oracle-mode-judge").style.display = isJudge ? "block" : "none";
+      document.getElementById("oracle-mode-card").style.display = isJudge ? "none" : "block";
+      document.getElementById("oracle-tab-judge").className = isJudge ? "btn btn-sm btn-primary" : "btn btn-sm";
+      document.getElementById("oracle-tab-card").className = !isJudge ? "btn btn-sm btn-primary" : "btn btn-sm";
     }
 
-    // =========================================================
-    // JOGADORES & COLLECTR
-    // =========================================================
-    function renderPlayers() {
-      const grid = document.getElementById("playersGrid");
-      if (!allProfiles.length) {
-        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-8 text-center text-sm text-zinc-400">Assim que os jogadores entrarem com Google, os perfis e coleções Collectr aparecerão aqui.</div>`;
-        return;
-      }
-
-      grid.innerHTML = allProfiles.map((p, idx) => {
-        const playerDecks = allDecks.filter(d => d.owner_id === p.id);
-        const avatar = p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.display_name)}&background=f59e0b&color=09090b`;
-        const winRate = p.games_played > 0 ? Math.round((p.wins / p.games_played) * 100) : 0;
-
-        return `
-          <div class="glass rounded-2xl p-5 card-hover flex flex-col justify-between space-y-4">
-            <div class="flex items-center gap-3.5">
-              <div class="relative">
-                <img src="${avatar}" alt="" class="w-14 h-14 rounded-full object-cover border-2 border-amber-500/60" />
-                <span class="absolute -bottom-1 -right-1 bg-zinc-900 border border-amber-500/50 text-amber-400 text-[10px] font-bold px-1.5 py-0.5 rounded-full">#${idx + 1}</span>
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-mtg font-bold text-lg text-zinc-100 truncate">${escapeHtml(p.display_name)}</h3>
-                <p class="text-xs text-zinc-400">${playerDecks.length} deck(s) • ${p.wins || 0} vitória(s) (${winRate}%)</p>
-              </div>
-            </div>
-
-            <div class="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2">
-              <button onclick="filterByPlayer('${p.id}')" class="text-xs font-semibold text-zinc-300 hover:text-amber-400">
-                Ver Decks &rarr;
-              </button>
-              ${p.collectr_url
-                ? `<a href="${escapeHtml(p.collectr_url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition">
-                    📦 Coleção Collectr
-                  </a>`
-                : `<span class="text-[11px] text-zinc-500 italic">Collectr não vinculado</span>`
-              }
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function filterByPlayer(playerId) {
-      document.getElementById("filterPlayerSelect").value = playerId;
-      switchTab("decks");
-      renderDecks();
-    }
-
-    function openProfileModal() {
-      if (!currentProfile) return;
-      document.getElementById("profileNameInput").value = currentProfile.display_name || "";
-      document.getElementById("profileCollectrInput").value = currentProfile.collectr_url || "";
-      document.getElementById("profileModal").classList.remove("hidden");
-    }
-
-    async function saveProfile() {
-      if (!currentUser) return;
-      const display_name = document.getElementById("profileNameInput").value.trim();
-      const collectr_url = document.getElementById("profileCollectrInput").value.trim() || null;
-      if (!display_name) return alert("Informe seu nome.");
-
-      const { error } = await sb.from("profiles").update({ display_name, collectr_url }).eq("id", currentUser.id);
-      if (error) return alert("Erro ao salvar perfil: " + error.message);
-
-      closeModal("profileModal");
-      await loadAllData();
-      updateAuthUI();
-    }
-
-    // =========================================================
-    // JUIZ IA NÍVEL 3 (EDGE FUNCTION mtg-judge)
-    // =========================================================
-    function openJudgeModal() {
-      const topSearch = document.getElementById("unifiedSearchInput").value.trim();
-      if (topSearch && !document.getElementById("judgePromptInput").value) {
-        document.getElementById("judgePromptInput").value = topSearch;
-      }
-      document.getElementById("judgeModal").classList.remove("hidden");
-    }
-
-    function switchOracleTab(tab) {
-      const isJudge = tab === "judge";
-      document.getElementById("oracle-judge-panel").classList.toggle("hidden", !isJudge);
-      document.getElementById("oracle-card-panel").classList.toggle("hidden", isJudge);
-
-      document.getElementById("subtab-judge-btn").className = isJudge
-        ? "px-3 py-1.5 text-xs font-semibold rounded-t-lg bg-amber-500/20 text-amber-300 border-b-2 border-amber-400"
-        : "px-3 py-1.5 text-xs font-semibold rounded-t-lg text-zinc-400 hover:text-zinc-200";
-
-      document.getElementById("subtab-card-btn").className = !isJudge
-        ? "px-3 py-1.5 text-xs font-semibold rounded-t-lg bg-amber-500/20 text-amber-300 border-b-2 border-amber-400"
-        : "px-3 py-1.5 text-xs font-semibold rounded-t-lg text-zinc-400 hover:text-zinc-200";
-    }
-
-    function previewJudgeImage(event) {
+    function previewJudgePhoto(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -909,47 +2258,46 @@
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
-          judgeImageBase64 = dataUrl.split(",")[1];
-          judgeImageMime = "image/jpeg";
-          document.getElementById("judgeImagePreview").src = dataUrl;
-          document.getElementById("judgeImagePreviewWrap").classList.remove("hidden");
+          judgePhotoBase64 = dataUrl.split(",")[1];
+          document.getElementById("judge-photo-preview").src = dataUrl;
+          document.getElementById("judge-photo-preview-box").style.display = "block";
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function clearJudgeImage() {
-      judgeImageBase64 = null;
-      document.getElementById("judgeImageInput").value = "";
-      document.getElementById("judgeImagePreviewWrap").classList.add("hidden");
+    function clearJudgePhoto() {
+      judgePhotoBase64 = null;
+      document.getElementById("judge-image-input").value = "";
+      document.getElementById("judge-photo-preview-box").style.display = "none";
     }
 
     async function askMtgJudge() {
-      const prompt = document.getElementById("judgePromptInput").value.trim();
-      if (!prompt && !judgeImageBase64) {
-        alert("Escreva sua dúvida de regras ou tire uma foto das cartas na mesa.");
+      const promptText = document.getElementById("judge-prompt-input").value.trim();
+      if (!promptText && !judgePhotoBase64) {
+        alert("Digite sua dúvida de regras ou tire uma foto das cartas na mesa.");
         return;
       }
 
-      const btn = document.getElementById("btnAskJudge");
-      const box = document.getElementById("judgeAnswerBox");
+      const btn = document.getElementById("btn-ask-judge");
+      const box = document.getElementById("judge-answer-box");
       btn.disabled = true;
-      btn.textContent = "Analisando pilha...";
-      box.classList.remove("hidden");
-      box.innerHTML = `<span class="text-amber-400 animate-pulse">⚖️ O Juiz Nível 3 está analisando as regras oficiais...</span>`;
+      btn.textContent = "Analisando...";
+      box.style.display = "block";
+      box.textContent = "⚖️ O Juiz Nível 3 está analisando a pilha e as regras oficiais...";
 
       try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/mtg-judge`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY
+            "apikey": SUPABASE_KEY
           },
           body: JSON.stringify({
-            prompt: prompt || "Analise as cartas desta foto na mesa e explique como elas interagem.",
-            imageBase64: judgeImageBase64,
-            mimeType: judgeImageMime
+            prompt: promptText || "Identifique as cartas desta foto na mesa e explique como elas interagem.",
+            imageBase64: judgePhotoBase64,
+            mimeType: "image/jpeg"
           })
         });
 
@@ -957,236 +2305,399 @@
         if (data.error) throw new Error(data.error);
         box.textContent = data.answer;
       } catch (err) {
-        box.innerHTML = `<span class="text-red-400">Erro ao consultar o Juiz IA: ${escapeHtml(err.message)}</span>`;
+        box.textContent = "Erro ao consultar o Juiz IA: " + err.message;
       } finally {
         btn.disabled = false;
         btn.textContent = "Consultar Juiz";
       }
     }
 
-    // =========================================================
-    // CONTADOR DE VIDA & DANO DE COMANDANTE (40 PONTOS)
-    // =========================================================
-    let lifePlayers = [
-      { id: 1, name: "Jogador 1", life: 40, poison: 0, tax: 0, cmdDmg: {} },
-      { id: 2, name: "Jogador 2", life: 40, poison: 0, tax: 0, cmdDmg: {} },
-      { id: 3, name: "Jogador 3", life: 40, poison: 0, tax: 0, cmdDmg: {} },
-      { id: 4, name: "Jogador 4", life: 40, poison: 0, tax: 0, cmdDmg: {} }
-    ];
+    async function searchOracleCard() {
+      const q = document.getElementById("oracle-card-query").value.trim();
+      if (!q) return;
+      const box = document.getElementById("oracle-card-result");
+      box.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">Buscando carta no Scryfall...</span>`;
 
-    function renderLifeTable() {
-      const grid = document.getElementById("lifeGrid");
-      grid.innerHTML = lifePlayers.map((p, idx) => {
-        const opponents = lifePlayers.filter(o => o.id !== p.id);
-        const isDead = p.life <= 0 || p.poison >= 10 || Object.values(p.cmdDmg).some(v => v >= 21);
-
-        return `
-          <div class="glass rounded-2xl p-4 border ${isDead ? "border-red-500/60 bg-red-950/20" : "border-zinc-800"} space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <input
-                type="text"
-                value="${escapeHtml(p.name)}"
-                onchange="lifePlayers[${idx}].name = this.value; renderLifeTable()"
-                class="bg-transparent font-mtg font-bold text-base text-amber-400 focus:outline-none border-b border-transparent focus:border-amber-500 w-44"
-              />
-              <div class="flex items-center gap-2 text-xs">
-                <button onclick="changeLife(${idx}, 'poison', 1)" oncontextmenu="event.preventDefault(); changeLife(${idx}, 'poison', -1)" class="px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-700/50 text-emerald-300" title="Clique +1 / Botão direito -1">
-                  ☠️ ${p.poison}
-                </button>
-                <button onclick="changeLife(${idx}, 'tax', 2)" oncontextmenu="event.preventDefault(); changeLife(${idx}, 'tax', -2)" class="px-2 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-300" title="Taxa de Comandante (+2)">
-                  👑 +${p.tax}
-                </button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between bg-zinc-950/80 rounded-xl px-4 py-3 border border-zinc-800/80">
-              <div class="flex gap-1.5">
-                <button onclick="changeLife(${idx}, 'life', -5)" class="w-10 h-10 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-300 font-bold text-sm">-5</button>
-                <button onclick="changeLife(${idx}, 'life', -1)" class="w-10 h-10 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-lg">-1</button>
-              </div>
-
-              <div class="text-center">
-                <span class="font-mtg text-4xl font-extrabold ${p.life <= 10 ? "text-red-400" : "text-white"}">${p.life}</span>
-              </div>
-
-              <div class="flex gap-1.5">
-                <button onclick="changeLife(${idx}, 'life', 1)" class="w-10 h-10 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-lg">+1</button>
-                <button onclick="changeLife(${idx}, 'life', 5)" class="w-10 h-10 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-300 font-bold text-sm">+5</button>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              <span class="text-[11px] text-zinc-500 mr-1">Dano Cmd:</span>
-              ${opponents.map(opp => {
-                const dmg = p.cmdDmg[opp.id] || 0;
-                return `
-                  <button
-                    onclick="changeCmdDmg(${idx}, ${opp.id}, 1)"
-                    oncontextmenu="event.preventDefault(); changeCmdDmg(${idx}, ${opp.id}, -1)"
-                    class="text-[11px] px-2 py-1 rounded-lg border ${dmg >= 21 ? "bg-red-600 text-white border-red-400 font-bold" : "bg-zinc-900 border-zinc-700 text-zinc-300"}"
-                  >
-                    ${escapeHtml(opp.name)}: <strong>${dmg}</strong>
-                  </button>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function changeLife(idx, field, delta) {
-      lifePlayers[idx][field] = Math.max(0, (lifePlayers[idx][field] || 0) + delta);
-      renderLifeTable();
-    }
-
-    function changeCmdDmg(targetIdx, sourceId, delta) {
-      const cur = lifePlayers[targetIdx].cmdDmg[sourceId] || 0;
-      const next = Math.max(0, cur + delta);
-      const diff = next - cur;
-      lifePlayers[targetIdx].cmdDmg[sourceId] = next;
-      lifePlayers[targetIdx].life = Math.max(0, lifePlayers[targetIdx].life - diff);
-      renderLifeTable();
-    }
-
-    function addLifePlayer() {
-      if (lifePlayers.length >= 6) return;
-      const nextId = Date.now();
-      lifePlayers.push({ id: nextId, name: `Jogador ${lifePlayers.length + 1}`, life: 40, poison: 0, tax: 0, cmdDmg: {} });
-      renderLifeTable();
-    }
-
-    function resetLifeTable() {
-      lifePlayers = lifePlayers.map(p => ({ ...p, life: 40, poison: 0, tax: 0, cmdDmg: {} }));
-      renderLifeTable();
-    }
-
-    // =========================================================
-    // PARTIDAS & HISTÓRICO
-    // =========================================================
-    function renderMatches() {
-      const list = document.getElementById("matchesList");
-      if (!allMatches.length) {
-        list.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-sm text-zinc-400">Nenhuma partida registrada ainda. Após a próxima mesa, clique em "Registrar Vitória"!</div>`;
-        return;
-      }
-
-      list.innerHTML = allMatches.map(m => {
-        const winner = allProfiles.find(p => p.id === m.winner_id);
-        const deck = allDecks.find(d => d.id === m.winner_deck_id);
-        return `
-          <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="text-amber-400 font-bold text-sm">🏆 ${escapeHtml(winner?.display_name || "Vencedor")}</span>
-                ${deck ? `<span class="text-xs bg-zinc-800 text-amber-300 px-2.5 py-0.5 rounded-full border border-zinc-700">${escapeHtml(deck.name)}</span>` : ""}
-              </div>
-              ${m.notes ? `<p class="text-xs text-zinc-400">${escapeHtml(m.notes)}</p>` : ""}
-            </div>
-            <span class="text-xs text-zinc-500 font-mono">${escapeHtml(m.played_at || "")}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openMatchModal() {
-      if (!currentUser) return signInWithGoogle();
-      document.getElementById("matchDateInput").value = new Date().toISOString().split("T")[0];
-      const sel = document.getElementById("matchWinnerSelect");
-      sel.innerHTML = allProfiles.map(p => `<option value="${p.id}" ${p.id === currentUser.id ? "selected" : ""}>${escapeHtml(p.display_name)}</option>`).join("");
-      populateWinnerDecks();
-      document.getElementById("matchModal").classList.remove("hidden");
-    }
-
-    function populateWinnerDecks() {
-      const winnerId = document.getElementById("matchWinnerSelect").value;
-      const decks = allDecks.filter(d => d.owner_id === winnerId);
-      const sel = document.getElementById("matchDeckSelect");
-      sel.innerHTML = `<option value="">-- Deck não especificado --</option>` +
-        decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.commander_name)})</option>`).join("");
-    }
-
-    async function saveMatch() {
-      const played_at = document.getElementById("matchDateInput").value;
-      const winner_id = document.getElementById("matchWinnerSelect").value;
-      const winner_deck_id = document.getElementById("matchDeckSelect").value || null;
-      const notes = document.getElementById("matchNotesInput").value.trim() || null;
-
-      const { error } = await sb.from("matches").insert({ played_at, winner_id, winner_deck_id, notes });
-      if (error) return alert("Erro ao registrar partida: " + error.message);
-
-      const winnerProfile = allProfiles.find(p => p.id === winner_id);
-      if (winnerProfile) {
-        await sb.from("profiles").update({
-          wins: (winnerProfile.wins || 0) + 1,
-          games_played: (winnerProfile.games_played || 0) + 1
-        }).eq("id", winner_id);
-      }
-
-      if (winner_deck_id) {
-        const winDeck = allDecks.find(d => d.id === winner_deck_id);
-        if (winDeck) {
-          await sb.from("decks").update({
-            wins: (winDeck.wins || 0) + 1,
-            games_played: (winDeck.games_played || 0) + 1
-          }).eq("id", winner_deck_id);
+      try {
+        const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(q)}`);
+        if (!res.ok) {
+          box.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Carta não encontrada. Tente em inglês ou pergunte ao Juiz IA.</span>`;
+          return;
         }
-      }
+        const c = await res.json();
+        const img = c.image_uris?.normal || c.card_faces?.[0]?.image_uris?.normal || "";
+        const text = c.oracle_text || c.card_faces?.map(f => f.oracle_text).join("\n---\n") || "";
+        const usd = c.prices?.usd ? `US$ ${c.prices.usd}` : "";
 
-      closeModal("matchModal");
-      await loadAllData();
+        box.innerHTML = `
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; background:var(--surface-2); padding:10px; border-radius:10px;">
+            ${img ? `<img src="${img}" style="width:155px; border-radius:8px;" />` : ""}
+            <div style="flex:1; min-width:180px;">
+              <div style="font-weight:800; font-size:0.95rem;">${c.name}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:6px;">${c.type_line} ${c.mana_cost ? "• " + c.mana_cost : ""}</div>
+              <div style="font-size:0.8rem; white-space:pre-line; line-height:1.4;">${text}</div>
+              ${usd ? `<div style="margin-top:8px; font-size:0.76rem; color:var(--success); font-weight:700;">Preço Ref.: ${usd}</div>` : ""}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Erro ao buscar carta.</span>`;
+      }
     }
 
-    // =========================================================
-    // NAVEGAÇÃO & UTILITÁRIOS
-    // =========================================================
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
-      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+    // ==================== PORTFÓLIO COLLECTR POR JOGADOR ====================
+    function openCollectrModal() {
+      const sel = document.getElementById("collectr-player-select");
+      const loggedPlayer = getLoggedLeaguePlayer();
 
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = active
-          ? "nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 whitespace-nowrap"
-          : "nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 whitespace-nowrap";
-      });
+      sel.innerHTML = league.players.map(p =>
+        `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
+      ).join("");
+
+      loadSelectedPlayerCollectr();
+      document.getElementById("collectr-modal").classList.add("open");
+    }
+
+    function loadSelectedPlayerCollectr() {
+      const pid = document.getElementById("collectr-player-select").value;
+      const p = league.players.find(x => x.id === pid);
+      document.getElementById("collectr-url-input").value = p?.collectrUrl || "";
+    }
+
+    async function savePlayerCollectr() {
+      const pid = document.getElementById("collectr-player-select").value;
+      const url = document.getElementById("collectr-url-input").value.trim();
+      const p = league.players.find(x => x.id === pid);
+      if (!p) return;
+      p.collectrUrl = url;
+      closeModal("collectr-modal");
+      await saveData();
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
+      document.getElementById(id).classList.remove("open");
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function openSaveMatchModal() {
+      const select = document.getElementById("match-winner-select");
+      select.innerHTML = tableState.seats.map((s, idx) =>
+        `<option value="${idx}" ${!getDeathReason(s) ? "selected" : ""}>Vencedor: ${s.playerName} (${s.commanderName})</option>`
+      ).join("");
+      document.getElementById("save-match-modal").classList.add("open");
     }
 
-    // =========================================================
-    // INICIALIZAÇÃO
-    // =========================================================
-    (async function init() {
-      renderLifeTable();
+    async function confirmSaveMatch() {
+      const winnerIdx = parseInt(document.getElementById("match-winner-select").value, 10);
+      const winnerSeat = tableState.seats[winnerIdx];
+      const notes = document.getElementById("match-notes").value.trim();
+
+      league.matches.unshift({
+        id: "m_" + Date.now(),
+        date: new Date().toLocaleDateString("pt-BR"),
+        winnerId: winnerSeat.playerId,
+        winnerName: winnerSeat.playerName,
+        commander: winnerSeat.commanderName,
+        participants: tableState.seats.map(s => s.playerName),
+        notes
+      });
+
+      document.getElementById("match-notes").value = "";
+      closeModal("save-match-modal");
+      await saveData();
+      alert(`Partida registrada na nuvem! Vitória de ${winnerSeat.playerName}.`);
+    }
+
+    async function addDeckFromPublic() {
+      const playerId = document.getElementById("public-deck-player").value;
+      const commanderInput = document.getElementById("public-deck-commander").value.trim();
+      const deckName = document.getElementById("public-deck-name").value.trim();
+      const link = document.getElementById("public-deck-link").value.trim();
+
+      if (!playerId || !commanderInput) {
+        alert("Selecione o jogador e digite o nome do Comandante.");
+        return;
+      }
+
+      let resolvedName = commanderInput;
+      let artUrl = "";
+
+      try {
+        const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(commanderInput)}`);
+        if (res.ok) {
+          const card = await res.json();
+          resolvedName = card.name;
+          artUrl = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || "";
+        }
+      } catch (e) {}
+
+      league.decks.push({
+        id: "d_" + Date.now(),
+        playerId,
+        commander: resolvedName,
+        deckName: deckName || "Pré-Con / Lista Custom",
+        link,
+        art: artUrl
+      });
+
+      document.getElementById("public-deck-commander").value = "";
+      document.getElementById("public-deck-name").value = "";
+      document.getElementById("public-deck-link").value = "";
+      await saveData();
+    }
+
+    function unlockAdmin() {
+      const pass = document.getElementById("admin-password-input").value;
+      if (pass === league.settings.adminPassword) {
+        adminUnlocked = true;
+        document.getElementById("admin-lock-screen").style.display = "none";
+        document.getElementById("admin-dashboard").style.display = "block";
+        loadAdminSettingsForm();
+        renderAll();
+      } else {
+        alert("Senha incorreta!");
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      document.getElementById("admin-password-input").value = "";
+      document.getElementById("admin-lock-screen").style.display = "block";
+      document.getElementById("admin-dashboard").style.display = "none";
+    }
+
+    function loadAdminSettingsForm() {
+      document.getElementById("cfg-title").value = league.settings.title;
+      document.getElementById("cfg-subtitle").value = league.settings.subtitle;
+      document.getElementById("cfg-life").value = league.settings.startingLife;
+      document.getElementById("cfg-win-pts").value = league.settings.winPoints;
+      document.getElementById("cfg-notice").value = league.settings.notice;
+      document.getElementById("cfg-pass").value = league.settings.adminPassword;
+    }
+
+    async function saveLeagueSettings() {
+      league.settings.title = document.getElementById("cfg-title").value || "MTG 40+";
+      league.settings.subtitle = document.getElementById("cfg-subtitle").value || "";
+      league.settings.startingLife = parseInt(document.getElementById("cfg-life").value, 10) || 40;
+      league.settings.winPoints = parseInt(document.getElementById("cfg-win-pts").value, 10) || 3;
+      league.settings.notice = document.getElementById("cfg-notice").value;
+      const newPass = document.getElementById("cfg-pass").value.trim();
+      if (newPass) league.settings.adminPassword = newPass;
+      await saveData();
+      alert("Configurações da liga salvas na nuvem!");
+    }
+
+    async function adminAddPlayer() {
+      const input = document.getElementById("admin-new-player");
+      const name = input.value.trim();
+      if (!name) return;
+      league.players.push({ id: "p_" + Date.now(), name, email: "", collectrUrl: "" });
+      input.value = "";
+      await saveData();
+    }
+
+    async function adminRenamePlayer(id) {
+      const p = league.players.find(x => x.id === id);
+      const novo = prompt("Novo nome para o jogador:", p.name);
+      if (novo && novo.trim()) {
+        p.name = novo.trim();
+        await saveData();
+      }
+    }
+
+    async function adminDeletePlayer(id) {
+      if (league.players.length <= 2) {
+        alert("Mantenha pelo menos 2 jogadores cadastrados.");
+        return;
+      }
+      if (confirm("Remover este jogador da liga?")) {
+        league.players = league.players.filter(x => x.id !== id);
+        await saveData();
+      }
+    }
+
+    async function adminDeleteDeck(id) {
+      if (confirm("Remover este deck?")) {
+        league.decks = league.decks.filter(d => d.id !== id);
+        await saveData();
+      }
+    }
+
+    async function adminDeleteMatch(id) {
+      if (confirm("Excluir esta partida do histórico e recalcular ranking?")) {
+        league.matches = league.matches.filter(m => m.id !== id);
+        await saveData();
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(league, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-mtg40plus-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.players && imported.settings) {
+            league = imported;
+            await saveData();
+            alert("Backup restaurado e sincronizado na nuvem!");
+          }
+        } catch (err) {
+          alert("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderAuthHeader();
+      document.getElementById("ui-league-title").textContent = league.settings.title;
+      document.getElementById("ui-league-subtitle").textContent = league.settings.subtitle;
+      document.getElementById("ui-league-notice").textContent = league.settings.notice;
+      document.getElementById("total-matches-badge").textContent = `${league.matches.length} partidas`;
+
+      const loggedPlayer = getLoggedLeaguePlayer();
+      document.getElementById("public-deck-player").innerHTML = league.players.map(p =>
+        `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
+      ).join("");
+
+      const stats = league.players.map(p => {
+        const played = league.matches.filter(m => m.participants.includes(p.name)).length;
+        const wins = league.matches.filter(m => m.winnerId === p.id || m.winnerName === p.name).length;
+        const winrate = played > 0 ? Math.round((wins / played) * 100) : 0;
+        const pts = wins * league.settings.winPoints;
+        return { name: p.name, played, wins, winrate, pts };
+      }).sort((a, b) => b.pts - a.pts || b.winrate - a.winrate);
+
+      document.getElementById("ranking-tbody").innerHTML = stats.map((s, i) => `
+        <tr>
+          <td><strong>${i + 1}º</strong></td>
+          <td>${s.name}</td>
+          <td>${s.played}</td>
+          <td>${s.wins}</td>
+          <td>${s.winrate}%</td>
+          <td><strong>${s.pts}</strong></td>
+        </tr>
+      `).join("");
+
+      // Renderiza Cartões de Coleção Collectr por Jogador
+      document.getElementById("collectr-cards-container").innerHTML = league.players.map(p => {
+        const deckCount = league.decks.filter(d => d.playerId === p.id).length;
+        return `
+          <div class="collectr-player-box">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">${p.name}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${deckCount} deck(s) cadastrado(s)</div>
+            </div>
+            ${p.collectrUrl
+              ? `<a href="${p.collectrUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-gold" style="justify-content:center;">📦 Abrir Collectr</a>`
+              : `<span style="font-size:0.72rem; color:var(--text-muted); font-style:italic;">Collectr ainda não vinculado</span>`
+            }
+          </div>
+        `;
+      }).join("");
+
+      // Renderiza Vitrine Visual de Decks
+      document.getElementById("public-decks-gallery").innerHTML = league.decks.map(d => {
+        const owner = league.players.find(p => p.id === d.playerId)?.name || "Desconhecido";
+        const bgStyle = d.art ? `background-image:url('${d.art}')` : "";
+        return `
+          <div class="deck-visual-card">
+            <div class="deck-visual-art" style="${bgStyle}">
+              <div class="deck-visual-overlay">
+                <div style="font-weight:800; font-size:0.86rem; color:#fff; line-height:1.2;">${d.commander}</div>
+                <div style="font-size:0.72rem; color:#fbbf24;">${d.deckName}</div>
+              </div>
+            </div>
+            <div class="deck-visual-body">
+              <span style="color:var(--text-muted);">Piloto: <strong style="color:var(--text);">${owner.split(" ")[0]}</strong></span>
+              ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") || `<p style="font-size:0.82rem; color:var(--text-muted);">Nenhum deck cadastrado ainda.</p>`;
+
+      document.getElementById("history-tbody").innerHTML = league.matches.map(m => `
+        <tr>
+          <td>${m.date}</td>
+          <td><strong>${m.winnerName}</strong></td>
+          <td>${m.commander}</td>
+          <td>${m.participants.join(", ")}</td>
+          <td>${m.notes || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">Nenhuma partida registrada ainda.</td></tr>`;
+
+      if (adminUnlocked) {
+        document.getElementById("admin-players-tbody").innerHTML = league.players.map(p => `
+          <tr>
+            <td>${p.name}</td>
+            <td style="font-size:0.74rem; color:var(--text-muted);">${p.email || "-"} ${p.collectrUrl ? "• 📦" : ""}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-sm" onclick="adminRenamePlayer('${p.id}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="adminDeletePlayer('${p.id}')">X</button>
+            </td>
+          </tr>
+        `).join("");
+
+        document.getElementById("admin-decks-tbody").innerHTML = league.decks.map(d => {
+          const owner = league.players.find(p => p.id === d.playerId)?.name || "?";
+          return `
+            <tr>
+              <td>${owner}</td>
+              <td>${d.commander}</td>
+              <td>${d.deckName}</td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-danger" onclick="adminDeleteDeck('${d.id}')">Remover</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("admin-matches-tbody").innerHTML = league.matches.map(m => `
+          <tr>
+            <td>${m.date}</td>
+            <td>${m.winnerName}</td>
+            <td>${m.commander}</td>
+            <td>${m.notes || "-"}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-sm btn-danger" onclick="adminDeleteMatch('${m.id}')">Excluir</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      renderTable();
+    }
+
+    // ==================== INICIALIZAÇÃO ====================
+    (async function bootstrap() {
+      initTableSeats(4);
+      renderAll();
 
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
         currentUser = session.user;
-        currentProfile = await ensureUserProfile(currentUser);
+        renderAuthHeader();
       }
-      updateAuthUI();
-      await loadAllData();
+
+      await loadFromCloud();
 
       sb.auth.onAuthStateChange(async (_event, session) => {
         currentUser = session?.user || null;
+        renderAuthHeader();
         if (currentUser) {
-          currentProfile = await ensureUserProfile(currentUser);
-        } else {
-          currentProfile = null;
+          await linkGoogleUserToPlayer(currentUser);
         }
-        updateAuthUI();
-        await loadAllData();
+        renderAll();
       });
     })();
   </script>
