@@ -883,6 +883,11 @@
       color: var(--text);
     }
 
+    select:disabled {
+      opacity: 0.85;
+      cursor: not-allowed;
+    }
+
     .commander-tag {
       position: relative;
       z-index: 4;
@@ -1375,7 +1380,7 @@
         <div class="panel">
           <h2>Cadastrar Meu Deck / Pré-Con</h2>
           <p id="deck-form-hint" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
-            Entre com Google no topo para vincular automaticamente ao seu perfil (ou selecione seu nome abaixo).
+            Entre com sua conta Google no topo para cadastrar seus decks.
           </p>
           <div class="form-row">
             <select id="public-deck-player"></select>
@@ -1384,7 +1389,7 @@
           <div class="form-row">
             <input type="text" id="public-deck-name" placeholder="Nome do Pré-Con / Deck (opcional)" />
             <input type="url" id="public-deck-link" placeholder="Link Moxfield / LigaMagic (opcional)" />
-            <button class="btn btn-primary" onclick="addDeckFromPublic()">Adicionar Deck</button>
+            <button class="btn btn-primary" id="btn-add-public-deck" onclick="addDeckFromPublic()">Adicionar Deck</button>
           </div>
         </div>
       </div>
@@ -1621,7 +1626,7 @@
   <div class="modal-backdrop" id="collectr-modal">
     <div class="modal">
       <h3>📦 Vincular Coleção Collectr</h3>
-      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+      <p id="collectr-modal-hint" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
         Cole o link público do seu portfólio no Collectr (ou LigaMagic) para os amigos consultarem suas cartas para troca.
       </p>
       <div class="form-row">
@@ -1657,6 +1662,7 @@
     const SUPABASE_URL = "https://iunfdnlhnbjcenancpcr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
     const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
+    const COMMISSIONER_EMAIL = "pablodiegov@gmail.com";
 
     const IS_TV_MODE = new URLSearchParams(window.location.search).get("tv") === "1";
 
@@ -1720,6 +1726,14 @@
       activeCounterEditor: null,
       seats: []
     };
+
+    function isCommissionerUser() {
+      if (adminUnlocked) return true;
+      if (currentUser && currentUser.email && currentUser.email.toLowerCase() === COMMISSIONER_EMAIL) {
+        return true;
+      }
+      return false;
+    }
 
     function copyTvLink() {
       const tvUrl = `${window.location.origin}${window.location.pathname}?tv=1`;
@@ -2824,11 +2838,29 @@
 
     function openCollectrModal() {
       const sel = document.getElementById("collectr-player-select");
+      const hint = document.getElementById("collectr-modal-hint");
       const loggedPlayer = getLoggedLeaguePlayer();
+      const canManageAll = isCommissionerUser();
 
-      sel.innerHTML = league.players.map(p =>
-        `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
-      ).join("");
+      if (!currentUser && !canManageAll) {
+        alert("Entre com sua conta Google no topo da tela para vincular o seu link Collectr!");
+        signInWithGoogle();
+        return;
+      }
+
+      if (canManageAll) {
+        sel.disabled = false;
+        sel.innerHTML = league.players.map(p =>
+          `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
+        ).join("");
+        hint.textContent = "Modo Comissário: você pode editar o link Collectr de qualquer jogador da liga.";
+      } else {
+        sel.disabled = true;
+        sel.innerHTML = loggedPlayer
+          ? `<option value="${loggedPlayer.id}" selected>${loggedPlayer.name}</option>`
+          : "";
+        hint.textContent = "Vinculando portfólio diretamente ao seu perfil logado.";
+      }
 
       loadSelectedPlayerCollectr();
       document.getElementById("collectr-modal").classList.add("open");
@@ -2842,6 +2874,11 @@
 
     async function savePlayerCollectr() {
       const pid = document.getElementById("collectr-player-select").value;
+      const loggedPlayer = getLoggedLeaguePlayer();
+      if (!isCommissionerUser() && (!loggedPlayer || loggedPlayer.id !== pid)) {
+        alert("Você só pode editar o link da sua própria conta.");
+        return;
+      }
       const url = document.getElementById("collectr-url-input").value.trim();
       const p = league.players.find(x => x.id === pid);
       if (!p) return;
@@ -2888,13 +2925,25 @@
     }
 
     async function addDeckFromPublic() {
-      const playerId = document.getElementById("public-deck-player").value;
+      const loggedPlayer = getLoggedLeaguePlayer();
+      const canManageAll = isCommissionerUser();
+
+      if (!currentUser && !canManageAll) {
+        alert("Faça login com sua conta Google no topo para cadastrar seu deck!");
+        signInWithGoogle();
+        return;
+      }
+
+      const playerId = canManageAll
+        ? document.getElementById("public-deck-player").value
+        : loggedPlayer?.id;
+
       const commanderInput = document.getElementById("public-deck-commander").value.trim();
       const deckName = document.getElementById("public-deck-name").value.trim();
       const link = document.getElementById("public-deck-link").value.trim();
 
       if (!playerId || !commanderInput) {
-        alert("Selecione o jogador e digite o nome do Comandante.");
+        alert("Digite o nome do Comandante.");
         return;
       }
 
@@ -2943,6 +2992,7 @@
       document.getElementById("admin-password-input").value = "";
       document.getElementById("admin-lock-screen").style.display = "block";
       document.getElementById("admin-dashboard").style.display = "none";
+      renderAll();
     }
 
     function loadAdminSettingsForm() {
@@ -3046,9 +3096,29 @@
       document.getElementById("total-matches-badge").textContent = `${league.matches.length} partidas`;
 
       const loggedPlayer = getLoggedLeaguePlayer();
-      document.getElementById("public-deck-player").innerHTML = league.players.map(p =>
-        `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
-      ).join("");
+      const canManageAll = isCommissionerUser();
+      const deckPlayerSel = document.getElementById("public-deck-player");
+      const deckHint = document.getElementById("deck-form-hint");
+      const addDeckBtn = document.getElementById("btn-add-public-deck");
+
+      if (canManageAll) {
+        deckPlayerSel.disabled = false;
+        deckPlayerSel.innerHTML = league.players.map(p =>
+          `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
+        ).join("");
+        deckHint.textContent = "👑 Modo Comissário: você pode cadastrar decks para qualquer jogador da liga.";
+        addDeckBtn.textContent = "Adicionar Deck";
+      } else if (loggedPlayer) {
+        deckPlayerSel.disabled = true;
+        deckPlayerSel.innerHTML = `<option value="${loggedPlayer.id}" selected>${loggedPlayer.name}</option>`;
+        deckHint.textContent = `Cadastrando deck vinculado ao seu perfil (${loggedPlayer.name}).`;
+        addDeckBtn.textContent = "Adicionar Meu Deck";
+      } else {
+        deckPlayerSel.disabled = true;
+        deckPlayerSel.innerHTML = `<option value="">Faça login com Google para cadastrar</option>`;
+        deckHint.textContent = "Cada jogador gerencia seus próprios decks. Clique em 'G Entrar' no topo para liberar.";
+        addDeckBtn.textContent = "Entrar para Cadastrar";
+      }
 
       const stats = league.players.map(p => {
         const played = league.matches.filter(m => m.participants.includes(p.name)).length;
@@ -3088,6 +3158,7 @@
       document.getElementById("public-decks-gallery").innerHTML = league.decks.map(d => {
         const owner = league.players.find(p => p.id === d.playerId)?.name || "Desconhecido";
         const bgStyle = d.art ? `background-image:url('${d.art}')` : "";
+        const canDeleteThisDeck = canManageAll || (loggedPlayer && d.playerId === loggedPlayer.id);
         return `
           <div class="deck-visual-card">
             <div class="deck-visual-art" style="${bgStyle}">
@@ -3098,7 +3169,10 @@
             </div>
             <div class="deck-visual-body">
               <span style="color:var(--text-muted);">Piloto: <strong style="color:var(--text);">${owner.split(" ")[0]}</strong></span>
-              ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
+              <div style="display:flex; gap:4px; align-items:center;">
+                ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
+                ${canDeleteThisDeck ? `<button class="btn btn-sm btn-danger" onclick="deleteDeckFromProfile('${d.id}')" title="Remover deck">✕</button>` : ""}
+              </div>
             </div>
           </div>
         `;
