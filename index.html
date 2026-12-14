@@ -81,6 +81,84 @@
       display: none !important;
     }
 
+    /* MODO TV ESPECTADOR */
+    body.tv-mode .nav-tabs,
+    body.tv-mode #auth-header-slot,
+    body.tv-mode .banner-notice,
+    body.tv-mode .table-controls,
+    body.tv-mode .header-mini-actions,
+    body.tv-mode .life-touch-zones {
+      display: none !important;
+    }
+
+    body.tv-mode header {
+      padding: 10px 18px;
+    }
+
+    body.tv-mode .brand h1 {
+      font-size: 1.35rem;
+    }
+
+    body.tv-mode .brand span {
+      font-size: 0.9rem;
+    }
+
+    body.tv-mode main {
+      max-width: 100%;
+      padding: 12px 18px;
+    }
+
+    body.tv-mode .player-card {
+      transform: none !important;
+      padding: 14px 18px;
+      border-width: 2px;
+    }
+
+    body.tv-mode .player-name-tv {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    body.tv-mode .commander-tag {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--gold);
+      cursor: default;
+    }
+
+    body.tv-mode .life-total {
+      font-size: clamp(4.2rem, 14vh, 7.5rem);
+    }
+
+    body.tv-mode .counter-trigger-btn {
+      font-size: 1.05rem;
+      padding: 10px 8px;
+      cursor: default;
+    }
+
+    .tv-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .tv-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: micPulse 1.2s infinite;
+    }
+
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -286,6 +364,7 @@
       gap: 6px;
       margin-bottom: 7px;
       flex-shrink: 0;
+      overflow-x: auto;
     }
 
     .btn-group {
@@ -1222,6 +1301,10 @@
     </div>
 
     <div class="header-actions">
+      <span id="tv-live-indicator" style="display:none;" class="tv-live-badge">
+        <span class="tv-live-dot"></span> AO VIVO NA LOJA
+      </span>
+
       <button class="icon-btn" onclick="openOracleModal()" title="Lupinha: Buscar Carta ou Consultar Juiz IA">🔍</button>
 
       <div id="auth-header-slot">
@@ -1256,6 +1339,7 @@
           <button class="btn btn-sm" onclick="setPlayerCount(4)">4P</button>
           <button class="btn btn-sm" onclick="setPlayerCount(5)">5P</button>
           <button class="btn btn-sm" onclick="toggleFocusMode()" id="focus-btn" title="Ocultar cabeçalho para tela cheia">⛶</button>
+          <button class="btn btn-sm btn-gold" onclick="copyTvLink()" id="btn-copy-tv" title="Copiar link para espelhar esta partida ao vivo na TV da loja">📺 TV</button>
         </div>
 
         <div class="btn-group">
@@ -1504,7 +1588,7 @@
 
       <div id="oracle-mode-judge">
         <div class="form-row">
-          <textarea id="judge-prompt-input" rows="3" placeholder="Toque em '🎙️ Falar Dúvida' ou digite a jogada / pilha (stack)..."></textarea>
+          <textarea id="judge-prompt-input" rows="3" placeholder="Toque em '🎙️ Falar Dúvida', fale com calma e toque em '⏹️ Parar e Enviar'..."></textarea>
         </div>
         <div class="form-row" style="align-items:center;">
           <button type="button" class="btn btn-gold" id="btn-voice-judge" onclick="toggleJudgeVoice()">
@@ -1574,6 +1658,8 @@
     const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
     const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
 
+    const IS_TV_MODE = new URLSearchParams(window.location.search).get("tv") === "1";
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: {
         flowType: "pkce",
@@ -1614,6 +1700,8 @@
     let judgePhotoBase64 = null;
     let speechRecognition = null;
     let isRecordingVoice = false;
+    let manualStopRequested = false;
+    let liveBroadcastTimer = null;
 
     const holdTimers = {};
     const repeatIntervals = {};
@@ -1632,6 +1720,48 @@
       activeCounterEditor: null,
       seats: []
     };
+
+    function copyTvLink() {
+      const tvUrl = `${window.location.origin}${window.location.pathname}?tv=1`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tvUrl).then(() => {
+          const btn = document.getElementById("btn-copy-tv");
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = "✅ Link TV copiado!";
+            setTimeout(() => { btn.textContent = orig; }, 2500);
+          }
+        }).catch(() => prompt("Copie e envie este link para a TV da loja:", tvUrl));
+      } else {
+        prompt("Copie e envie este link para a TV da loja:", tvUrl);
+      }
+    }
+
+    function scheduleLiveTableBroadcast() {
+      if (IS_TV_MODE) return;
+      clearTimeout(liveBroadcastTimer);
+      liveBroadcastTimer = setTimeout(async () => {
+        try {
+          league.liveTable = {
+            updatedAt: Date.now(),
+            count: tableState.count,
+            monarchSeat: tableState.monarchSeat,
+            diceSequence: tableState.diceSequence,
+            seats: tableState.seats
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+          await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Content-Type": "application/json",
+              "Prefer": "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify({ id: "main", data: league })
+          });
+        } catch (e) {}
+      }, 800);
+    }
 
     async function signInWithGoogle() {
       const redirectTo = window.location.origin + window.location.pathname;
@@ -1795,9 +1925,9 @@
       label.textContent = text;
     }
 
-    async function loadFromCloud() {
+    async function loadFromCloud(silent = false) {
       try {
-        setSyncStatus("", "...");
+        if (!silent) setSyncStatus("", "...");
         const res = await fetch(`${REST_ENDPOINT}?id=eq.main&select=data`, {
           method: "GET",
           headers: {
@@ -1816,6 +1946,16 @@
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
           setSyncStatus("online", "Online");
+
+          if (IS_TV_MODE && league.liveTable && Array.isArray(league.liveTable.seats)) {
+            tableState.count = league.liveTable.count || 4;
+            tableState.monarchSeat = league.liveTable.monarchSeat ?? null;
+            tableState.diceSequence = league.liveTable.diceSequence || null;
+            tableState.seats = league.liveTable.seats;
+            renderTable();
+            return;
+          }
+
           if (currentUser) await linkGoogleUserToPlayer(currentUser);
           initTableSeats(tableState.count, true);
           renderAll();
@@ -1828,6 +1968,13 @@
     }
 
     async function saveData() {
+      league.liveTable = {
+        updatedAt: Date.now(),
+        count: tableState.count,
+        monarchSeat: tableState.monarchSeat,
+        diceSequence: tableState.diceSequence,
+        seats: tableState.seats
+      };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
       renderAll();
       try {
@@ -1880,9 +2027,11 @@
         };
       });
       renderTable();
+      if (!preserveCurrent) scheduleLiveTableBroadcast();
     }
 
     function switchTab(tabName, btnEl) {
+      if (IS_TV_MODE) return;
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tabName}`).classList.add("active");
@@ -1917,6 +2066,7 @@
 
     function setPlayerCount(n) {
       initTableSeats(n, true);
+      scheduleLiveTableBroadcast();
     }
 
     function clearDiceTimers() {
@@ -1928,6 +2078,7 @@
       clearDiceTimers();
       tableState.diceSequence = null;
       renderTable();
+      scheduleLiveTableBroadcast();
     }
 
     function rollD20() {
@@ -1955,6 +2106,7 @@
           tableState.diceSequence.revealedCount = step;
           if (step === count) {
             tableState.diceSequence.finished = true;
+            scheduleLiveTableBroadcast();
           }
           renderTable();
         }, step * 500);
@@ -1964,6 +2116,7 @@
       const endTimer = setTimeout(() => {
         tableState.diceSequence = null;
         renderTable();
+        scheduleLiveTableBroadcast();
       }, count * 500 + 5500);
       diceTimers.push(endTimer);
     }
@@ -1971,6 +2124,7 @@
     function toggleMonarch(seatIndex) {
       tableState.monarchSeat = tableState.monarchSeat === seatIndex ? null : seatIndex;
       renderTable();
+      scheduleLiveTableBroadcast();
     }
 
     function resetTable() {
@@ -1987,9 +2141,11 @@
       });
       Object.keys(deltaAccumulators).forEach(k => delete deltaAccumulators[k]);
       renderTable();
+      scheduleLiveTableBroadcast();
     }
 
     function openCounterEditor(seatIndex, field) {
+      if (IS_TV_MODE) return;
       tableState.activeCounterEditor = { seatIndex, field };
       renderTable();
     }
@@ -1999,6 +2155,7 @@
       Object.keys(counterRepeatIntervals).forEach(k => clearInterval(counterRepeatIntervals[k]));
       tableState.activeCounterEditor = null;
       renderTable();
+      scheduleLiveTableBroadcast();
     }
 
     function changeCounter(seatIndex, field, delta) {
@@ -2010,6 +2167,7 @@
       if (valEl && meta) {
         valEl.textContent = meta.format(nextVal);
       }
+      scheduleLiveTableBroadcast();
     }
 
     function startCounterPress(seatIndex, field, tapStep, holdStep, btnEl) {
@@ -2055,6 +2213,7 @@
       const cardEl = document.getElementById(`cmd-quad-${targetSeatIdx}-${sourceSeatIdx}`);
       if (valEl) valEl.textContent = nextVal;
       if (cardEl) cardEl.classList.toggle("lethal", nextVal >= 21);
+      scheduleLiveTableBroadcast();
     }
 
     function startCmdPress(targetSeatIdx, sourceSeatIdx, direction, btnEl) {
@@ -2087,6 +2246,7 @@
 
     function applyLifeDelta(seatIndex, delta) {
       tableState.seats[seatIndex].life += delta;
+      scheduleLiveTableBroadcast();
 
       deltaAccumulators[seatIndex] = (deltaAccumulators[seatIndex] || 0) + delta;
       clearTimeout(deltaHideTimers[seatIndex]);
@@ -2124,6 +2284,7 @@
     }
 
     function startLifePress(seatIndex, direction, zoneEl) {
+      if (IS_TV_MODE) return;
       const key = `${seatIndex}_${direction}`;
       clearTimeout(holdTimers[key]);
       clearInterval(repeatIntervals[key]);
@@ -2140,6 +2301,7 @@
     }
 
     function endLifePress(seatIndex, direction, zoneEl, shouldApplyTap) {
+      if (IS_TV_MODE) return;
       const key = `${seatIndex}_${direction}`;
       clearTimeout(holdTimers[key]);
       clearInterval(repeatIntervals[key]);
@@ -2171,6 +2333,7 @@
         }
       }
       renderTable();
+      scheduleLiveTableBroadcast();
     }
 
     function getDeathReason(seat) {
@@ -2263,7 +2426,7 @@
 
         let counterEditorHtml = "";
         const ed = tableState.activeCounterEditor;
-        if (ed && ed.seatIndex === idx) {
+        if (!IS_TV_MODE && ed && ed.seatIndex === idx) {
           if (ed.field === "cmdDamage") {
             const map = seat.cmdDamageBySeat || {};
             const oppQuads = tableState.seats
@@ -2342,24 +2505,28 @@
                <div class="life-total" id="life-val-${idx}">${seat.life}</div>
              </div>`;
 
+        const headerTitleHtml = IS_TV_MODE
+          ? `<div class="player-name-tv">${seat.playerName} ${isMonarch ? '👑' : ''}</div>`
+          : `<select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">
+               ${playerOptions}
+             </select>
+             <div class="header-mini-actions">
+               <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">
+                 👑
+               </button>
+               <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
+             </div>`;
+
         const card = document.createElement("div");
         card.id = `seat-card-${idx}`;
-        card.className = `player-card ${seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${isDiceWinner ? "dice-winner" : ""}`;
+        card.className = `player-card ${!IS_TV_MODE && seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${isDiceWinner ? "dice-winner" : ""}`;
         card.innerHTML = `
           <div class="card-bg-art" style="background-image:url('${seat.commanderArt}')"></div>
           ${diceOverlayHtml}
           ${counterEditorHtml}
           <div>
             <div class="player-header">
-              <select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">
-                ${playerOptions}
-              </select>
-              <div class="header-mini-actions">
-                <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">
-                  👑
-                </button>
-                <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
-              </div>
+              ${headerTitleHtml}
             </div>
             <div class="commander-tag" onclick="openCommanderSearch(${idx})">
               ⚔️ ${seat.commanderName}
@@ -2409,6 +2576,7 @@
     }
 
     async function openCommanderSearch(seatIndex) {
+      if (IS_TV_MODE) return;
       activeSeatForSearch = seatIndex;
       document.getElementById("scryfall-query").value = "";
       document.getElementById("scryfall-results").innerHTML = "";
@@ -2446,6 +2614,7 @@
             tableState.seats[activeSeatForSearch].commanderArt = art;
             closeModal("scryfall-modal");
             renderTable();
+            scheduleLiveTableBroadcast();
           };
           resultsBox.appendChild(item);
         });
@@ -2478,23 +2647,26 @@
       const input = document.getElementById("judge-prompt-input");
 
       if (isRecordingVoice && speechRecognition) {
+        manualStopRequested = true;
         speechRecognition.stop();
         return;
       }
 
+      manualStopRequested = false;
       speechRecognition = new SpeechRec();
       speechRecognition.lang = "pt-BR";
       speechRecognition.interimResults = true;
-      speechRecognition.continuous = false;
+      speechRecognition.continuous = true;
 
-      let finalTranscript = "";
+      const baseText = input.value.trim();
+      let finalTranscript = baseText ? baseText + " " : "";
 
       speechRecognition.onstart = () => {
         isRecordingVoice = true;
         btn.classList.add("btn-mic-recording");
-        btn.textContent = "⏹️ Ouvindo...";
+        btn.textContent = "⏹️ Parar e Enviar";
         hint.style.display = "block";
-        hint.textContent = "🎙️ Pode falar a sua dúvida sobre a jogada...";
+        hint.textContent = "🎙️ Gravando... Fale com calma e toque em 'Parar e Enviar' quando terminar.";
       };
 
       speechRecognition.onresult = (event) => {
@@ -2511,15 +2683,25 @@
       };
 
       speechRecognition.onerror = (event) => {
-        hint.textContent = "Não consegui captar o áudio (" + event.error + "). Tente novamente.";
+        if (event.error !== "no-speech") {
+          hint.textContent = "Aviso no microfone (" + event.error + ").";
+        }
       };
 
       speechRecognition.onend = () => {
+        if (isRecordingVoice && !manualStopRequested) {
+          try {
+            speechRecognition.start();
+            return;
+          } catch (e) {}
+        }
+
         isRecordingVoice = false;
         btn.classList.remove("btn-mic-recording");
         btn.textContent = "🎙️ Falar Dúvida";
+
         if (input.value.trim()) {
-          hint.textContent = "✅ Transcrito! Consultando o Juiz IA...";
+          hint.textContent = "✅ Enviando dúvida ao Juiz IA...";
           askMtgJudge();
         } else {
           hint.style.display = "none";
@@ -2559,6 +2741,12 @@
     }
 
     async function askMtgJudge() {
+      if (isRecordingVoice && speechRecognition) {
+        manualStopRequested = true;
+        speechRecognition.stop();
+        return;
+      }
+
       const promptText = document.getElementById("judge-prompt-input").value.trim();
       if (!promptText && !judgePhotoBase64) {
         alert("Fale ou digite sua dúvida de regras, ou tire uma foto das cartas na mesa.");
@@ -2664,6 +2852,7 @@
 
     function closeModal(id) {
       if (id === "oracle-modal" && isRecordingVoice && speechRecognition) {
+        manualStopRequested = true;
         speechRecognition.stop();
       }
       document.getElementById(id).classList.remove("open");
@@ -2968,6 +3157,12 @@
     }
 
     (async function bootstrap() {
+      if (IS_TV_MODE) {
+        document.body.classList.add("tv-mode");
+        const tvBadge = document.getElementById("tv-live-indicator");
+        if (tvBadge) tvBadge.style.display = "inline-flex";
+      }
+
       initTableSeats(4);
       renderAll();
 
@@ -2988,6 +3183,10 @@
       renderAuthHeader();
 
       await loadFromCloud();
+
+      if (IS_TV_MODE) {
+        setInterval(() => loadFromCloud(true), 2500);
+      }
 
       sb.auth.onAuthStateChange(async (_event, session) => {
         currentUser = session?.user || null;
