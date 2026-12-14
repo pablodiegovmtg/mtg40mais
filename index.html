@@ -81,7 +81,6 @@
       display: none !important;
     }
 
-    /* TOPBAR RESPONSIVA */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -248,7 +247,6 @@
       line-height: 1.25;
     }
 
-    /* VIEWS */
     main {
       flex: 1;
       padding: 8px 10px;
@@ -281,7 +279,6 @@
       height: 100%;
     }
 
-    /* CONTROLS BAR (MESA) */
     .table-controls {
       display: flex;
       justify-content: space-between;
@@ -353,7 +350,6 @@
       font-size: 0.72rem;
     }
 
-    /* LIFE COUNTER GRID */
     .players-grid {
       flex: 1;
       min-height: 0;
@@ -461,7 +457,6 @@
       opacity: 0.1;
     }
 
-    /* OVERLAY CENTRAL DO DADO D20 */
     @keyframes diceReveal {
       0% { transform: scale(0.35) rotate(-25deg); opacity: 0; }
       65% { transform: scale(1.12) rotate(6deg); opacity: 1; }
@@ -531,7 +526,6 @@
       letter-spacing: 0.15em;
     }
 
-    /* OVERLAY DE EDIÇÃO AMPLIADA PARA MARCADORES (DEDOS GRANDES + SEGURAR +10/-10) */
     .counter-editor-overlay {
       position: absolute;
       inset: 0;
@@ -598,7 +592,6 @@
       line-height: 1;
     }
 
-    /* GRADE 2x2 ESPAÇOSA PARA DANO DE COMANDANTE (QUADRANTES GRANDES) */
     .cmd-quad-grid {
       flex: 1;
       min-height: 0;
@@ -696,7 +689,6 @@
       flex-shrink: 0;
     }
 
-    /* ANIMAÇÃO DA CAVEIRA NO CENTRO */
     @keyframes skullDrop {
       0% { opacity: 0; transform: scale(0.35); }
       70% { opacity: 1; transform: scale(1.15); }
@@ -824,7 +816,6 @@
       cursor: pointer;
     }
 
-    /* ÁREA CENTRAL DE VIDA */
     .life-display-area {
       position: relative;
       z-index: 4;
@@ -918,7 +909,6 @@
       user-select: none;
     }
 
-    /* RODAPÉ COM 4 BOTÕES */
     .player-footer {
       position: relative;
       z-index: 4;
@@ -969,7 +959,6 @@
       .cmd-quad-btn { height: 28px; font-size: 1.1rem; }
     }
 
-    /* CARDS & TABLES (LIGA / ADMIN) */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
@@ -1037,7 +1026,6 @@
       min-width: 140px;
     }
 
-    /* VITRINE VISUAL DE DECKS & COLLECTR */
     .deck-gallery-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -1098,7 +1086,6 @@
       gap: 8px;
     }
 
-    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1221,7 +1208,6 @@
   </div>
 
   <main>
-    <!-- ==================== ABA 1: MESA DE JOGO ==================== -->
     <section id="view-mesa" class="view active">
       <div class="table-controls">
         <div class="btn-group">
@@ -1242,7 +1228,6 @@
       <div id="players-grid" class="players-grid count-4"></div>
     </section>
 
-    <!-- ==================== ABA 2: LIGA & DECKS ==================== -->
     <section id="view-liga" class="view">
       <div class="grid-2">
         <div class="panel">
@@ -1309,7 +1294,6 @@
       </div>
     </section>
 
-    <!-- ==================== ABA 3: PAINEL DO COMISSÁRIO (ADMIN) ==================== -->
     <section id="view-admin" class="view">
       <div id="admin-lock-screen" class="panel" style="max-width:420px; margin:30px auto; text-align:center;">
         <h2 style="justify-content:center;">Acesso do Comissário</h2>
@@ -1409,7 +1393,6 @@
     </section>
   </main>
 
-  <!-- ==================== MODAL BUSCA SCRYFALL (ASSENTO DA MESA) ==================== -->
   <div class="modal-backdrop" id="scryfall-modal">
     <div class="modal">
       <h3>Buscar Comandante (Scryfall)</h3>
@@ -1424,7 +1407,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL LUPINHA UNIFICADA (ORÁCULO + JUIZ IA COM VOZ) ==================== -->
   <div class="modal-backdrop" id="oracle-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1469,7 +1451,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL LINK COLLECTR ==================== -->
   <div class="modal-backdrop" id="collectr-modal">
     <div class="modal">
       <h3>📦 Vincular Coleção Collectr</h3>
@@ -1489,7 +1470,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL FINALIZAR PARTIDA ==================== -->
   <div class="modal-backdrop" id="save-match-modal">
     <div class="modal">
       <h3>Registrar Partida na Liga</h3>
@@ -1558,7 +1538,6 @@
     const deltaAccumulators = {};
     const deltaHideTimers = {};
 
-    // Timers para segurar +10 / -10 nos marcadores (Tesouros, Veneno, Taxa, Dano Cmd)
     const counterHoldTimers = {};
     const counterRepeatIntervals = {};
     const counterDidHold = {};
@@ -1571,7 +1550,6 @@
       seats: []
     };
 
-    // ==================== AUTENTICAÇÃO GOOGLE ====================
     async function signInWithGoogle() {
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await sb.auth.signInWithOAuth({
@@ -1642,7 +1620,6 @@
       }
     }
 
-    // ==================== SINCRONIZAÇÃO NUVEM (SUPABASE) ====================
     function setSyncStatus(state, text) {
       const dot = document.getElementById("sync-dot");
       const label = document.getElementById("sync-label");
@@ -1774,7 +1751,6 @@
       initTableSeats(n, true);
     }
 
-    // ==================== SORTEIO D20 SEQUENCIAL ====================
     function clearDiceTimers() {
       diceTimers.forEach(t => clearTimeout(t));
       diceTimers = [];
@@ -1845,7 +1821,6 @@
       renderTable();
     }
 
-    // ==================== EDITOR AMPLIADO DE MARCADORES (TOQUE RÁPIDO VS SEGURAR +10/-10) ====================
     function openCounterEditor(seatIndex, field) {
       tableState.activeCounterEditor = { seatIndex, field };
       renderTable();
@@ -1942,7 +1917,6 @@
       counterDidHold[key] = false;
     }
 
-    // ==================== TOQUE RÁPIDO (+1/-1) E SEGURAR (+10/-10) NA VIDA ====================
     function applyLifeDelta(seatIndex, delta) {
       tableState.seats[seatIndex].life += delta;
 
@@ -2312,7 +2286,6 @@
       }
     }
 
-    // ==================== LUPINHA UNIFICADA (ORÁCULO + JUIZ IA COM VOZ) ====================
     function openOracleModal() {
       document.getElementById("oracle-modal").classList.add("open");
     }
@@ -2440,6 +2413,9 @@
           },
           body: JSON.stringify({
             prompt: promptText || "Identifique as cartas desta foto na mesa e explique como elas interagem.",
+            tableContext: tableState.seats
+              .map(s => `${s.playerName}: ${s.commanderName} (Vida: ${s.life}, Veneno: ${s.poison})`)
+              .join(" | "),
             imageBase64: judgePhotoBase64,
             mimeType: "image/jpeg"
           })
@@ -2490,7 +2466,6 @@
       }
     }
 
-    // ==================== PORTFÓLIO COLLECTR POR JOGADOR ====================
     function openCollectrModal() {
       const sel = document.getElementById("collectr-player-select");
       const loggedPlayer = getLoggedLeaguePlayer();
@@ -2824,7 +2799,6 @@
       renderTable();
     }
 
-    // ==================== INICIALIZAÇÃO ====================
     (async function bootstrap() {
       initTableSeats(4);
       renderAll();
