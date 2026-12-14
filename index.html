@@ -225,8 +225,9 @@
       white-space: nowrap;
     }
 
-    .auth-btn:hover {
-      border-color: var(--accent);
+    .auth-btn.logged {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.12);
     }
 
     .auth-avatar {
@@ -335,6 +336,18 @@
       color: #fff;
     }
 
+    .btn-mic-recording {
+      background: var(--danger) !important;
+      border-color: #fca5a5 !important;
+      color: #fff !important;
+      animation: micPulse 1s infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+
     .btn-sm {
       padding: 4px 8px;
       font-size: 0.72rem;
@@ -369,7 +382,6 @@
       grid-column: span 2;
     }
 
-    /* MODO PAISAGEM (CELULAR DEITADO NA MESA) */
     @media (orientation: landscape) and (max-height: 520px) {
       header { padding: 4px 10px; flex-wrap: nowrap; }
       .brand span, .banner-notice { display: none; }
@@ -449,7 +461,7 @@
       opacity: 0.1;
     }
 
-    /* OVERLAY CENTRAL DO DADO D20 (GRANDE E SEQUENCIAL) */
+    /* OVERLAY CENTRAL DO DADO D20 */
     @keyframes diceReveal {
       0% { transform: scale(0.35) rotate(-25deg); opacity: 0; }
       65% { transform: scale(1.12) rotate(6deg); opacity: 1; }
@@ -519,7 +531,7 @@
       letter-spacing: 0.15em;
     }
 
-    /* OVERLAY DE EDIÇÃO AMPLIADA PARA MARCADORES (DEDOS GRANDES) */
+    /* OVERLAY DE EDIÇÃO AMPLIADA PARA MARCADORES (DEDOS GRANDES + SEGURAR +10/-10) */
     .counter-editor-overlay {
       position: absolute;
       inset: 0;
@@ -528,7 +540,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 10px 11px;
+      padding: 8px 9px;
       animation: diceReveal 0.18s ease-out forwards;
     }
 
@@ -536,7 +548,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: var(--text);
       flex-shrink: 0;
@@ -566,9 +578,12 @@
       align-items: center;
       justify-content: center;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
-    .ce-big-btn:active {
+    .ce-big-btn:active,
+    .ce-big-btn.pressing {
       transform: scale(0.95);
       background: var(--accent);
       color: #fff;
@@ -583,99 +598,88 @@
       line-height: 1;
     }
 
-    /* LISTA POR OPONENTE NO EDITOR DE DANO DE COMANDANTE */
-    .cmd-opp-list {
+    /* GRADE 2x2 ESPAÇOSA PARA DANO DE COMANDANTE (QUADRANTES GRANDES) */
+    .cmd-quad-grid {
       flex: 1;
       min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       margin: 6px 0;
-      overflow-y: auto;
     }
 
-    .cmd-opp-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+    .cmd-quad-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px 7px;
-      flex: 1;
-      max-height: 54px;
-    }
-
-    .cmd-opp-row.lethal {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.14);
-    }
-
-    .cmd-opp-info {
-      min-width: 0;
-      flex: 1;
+      border-radius: 11px;
+      padding: 6px 7px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 0;
     }
 
-    .cmd-opp-name {
-      font-size: 0.78rem;
+    .cmd-quad-card.lethal {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .cmd-quad-name {
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
+      text-align: center;
     }
 
-    .cmd-opp-sub {
-      font-size: 0.62rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cmd-opp-actions {
+    .cmd-quad-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
+      justify-content: space-between;
+      width: 100%;
+      gap: 4px;
+      margin-top: 2px;
     }
 
-    .cmd-step-btn {
-      width: 38px;
+    .cmd-quad-btn {
+      flex: 1;
       height: 36px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-size: 1.35rem;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
-    .cmd-step-btn:active {
+    .cmd-quad-btn:active,
+    .cmd-quad-btn.pressing {
       transform: scale(0.92);
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
     }
 
-    .cmd-opp-val {
+    .cmd-quad-val {
       min-width: 28px;
       text-align: center;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 900;
       color: var(--text);
     }
 
-    .cmd-opp-row.lethal .cmd-opp-val {
+    .cmd-quad-card.lethal .cmd-quad-val {
       color: var(--danger);
     }
 
@@ -820,7 +824,7 @@
       cursor: pointer;
     }
 
-    /* ÁREA CENTRAL DE VIDA COM ZONAS DE TOQUE (ESQUERDA = -1/-10, DIREITA = +1/+10) */
+    /* ÁREA CENTRAL DE VIDA */
     .life-display-area {
       position: relative;
       z-index: 4;
@@ -855,13 +859,8 @@
       -webkit-touch-callout: none;
     }
 
-    .touch-zone.minus {
-      justify-content: flex-start;
-    }
-
-    .touch-zone.plus {
-      justify-content: flex-end;
-    }
+    .touch-zone.minus { justify-content: flex-start; }
+    .touch-zone.plus { justify-content: flex-end; }
 
     .touch-zone:active,
     .touch-zone.pressing {
@@ -907,18 +906,9 @@
       transition: opacity 0.18s, transform 0.18s;
     }
 
-    .life-delta-badge.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .life-delta-badge.pos {
-      color: var(--success);
-    }
-
-    .life-delta-badge.neg {
-      color: var(--danger);
-    }
+    .life-delta-badge.visible { opacity: 1; transform: translateY(0); }
+    .life-delta-badge.pos { color: var(--success); }
+    .life-delta-badge.neg { color: var(--danger); }
 
     .life-total {
       font-size: clamp(2.8rem, 9vh, 4.8rem);
@@ -928,7 +918,7 @@
       user-select: none;
     }
 
-    /* RODAPÉ COM 4 BOTÕES AMPLOS E LIMPÍSSIMOS */
+    /* RODAPÉ COM 4 BOTÕES */
     .player-footer {
       position: relative;
       z-index: 4;
@@ -957,9 +947,7 @@
       transition: transform 0.1s, background-color 0.15s, border-color 0.15s;
     }
 
-    .counter-trigger-btn:active {
-      transform: scale(0.94);
-    }
+    .counter-trigger-btn:active { transform: scale(0.94); }
 
     .counter-trigger-btn.has-value {
       color: var(--text);
@@ -978,7 +966,7 @@
       .life-total { font-size: 2.4rem; }
       .player-footer { padding-top: 4px; gap: 4px; }
       .counter-trigger-btn { padding: 4px 2px; font-size: 0.7rem; }
-      .cmd-step-btn { width: 32px; height: 28px; font-size: 1.1rem; }
+      .cmd-quad-btn { height: 28px; font-size: 1.1rem; }
     }
 
     /* CARDS & TABLES (LIGA / ADMIN) */
@@ -1206,13 +1194,11 @@
     </div>
 
     <div class="header-actions">
-      <!-- LUPINHA UNIFICADA (BUSCA DE CARTAS + JUIZ IA) -->
       <button class="icon-btn" onclick="openOracleModal()" title="Lupinha: Buscar Carta ou Consultar Juiz IA">🔍</button>
 
-      <!-- BOTÃO LOGIN GOOGLE / USUÁRIO LOGADO -->
       <div id="auth-header-slot">
         <button class="auth-btn" onclick="signInWithGoogle()" title="Entrar com sua conta Google">
-          <span>G</span><span>Entrar</span>
+          <span style="color:#4285F4;font-weight:900;">G</span><span>Entrar</span>
         </button>
       </div>
 
@@ -1293,7 +1279,6 @@
         </div>
       </div>
 
-      <!-- COLEÇÕES COLLECTR DOS JOGADORES -->
       <div class="panel">
         <h2>
           <span>📦 Coleções &amp; Portfólios (Collectr)</span>
@@ -1302,7 +1287,6 @@
         <div id="collectr-cards-container" class="collectr-cards-row"></div>
       </div>
 
-      <!-- VITRINE VISUAL DE DECKS -->
       <div class="panel">
         <h2>Arsenal da Terceira Idade (Decks Cadastrados)</h2>
         <div id="public-decks-gallery" class="deck-gallery-grid"></div>
@@ -1440,7 +1424,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL LUPINHA UNIFICADA (ORÁCULO + JUIZ IA) ==================== -->
+  <!-- ==================== MODAL LUPINHA UNIFICADA (ORÁCULO + JUIZ IA COM VOZ) ==================== -->
   <div class="modal-backdrop" id="oracle-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1453,18 +1437,21 @@
         <button class="btn btn-sm" id="oracle-tab-card" onclick="switchOracleMode('card')">🃏 Buscar Carta</button>
       </div>
 
-      <!-- MODO 1: JUIZ IA NÍVEL 3 -->
       <div id="oracle-mode-judge">
         <div class="form-row">
-          <textarea id="judge-prompt-input" rows="3" placeholder="Descreva a dúvida de regras, pilha (stack) ou interação entre cartas..."></textarea>
+          <textarea id="judge-prompt-input" rows="3" placeholder="Toque em '🎙️ Falar Dúvida' ou digite a jogada / pilha (stack)..."></textarea>
         </div>
         <div class="form-row" style="align-items:center;">
-          <label class="btn btn-sm" style="cursor:pointer;">
-            📸 Foto da Mesa
+          <button type="button" class="btn btn-gold" id="btn-voice-judge" onclick="toggleJudgeVoice()">
+            🎙️ Falar Dúvida
+          </button>
+          <label class="btn" style="cursor:pointer;">
+            📸 Foto
             <input type="file" id="judge-image-input" accept="image/*" capture="environment" onchange="previewJudgePhoto(event)" style="display:none;" />
           </label>
-          <button class="btn btn-primary" id="btn-ask-judge" onclick="askMtgJudge()">Consultar Juiz</button>
+          <button class="btn btn-primary" id="btn-ask-judge" onclick="askMtgJudge()">Consultar</button>
         </div>
+        <div id="voice-status-hint" style="display:none; font-size:0.74rem; color:var(--gold); margin-bottom:6px;"></div>
         <div id="judge-photo-preview-box" style="display:none; margin-top:6px;">
           <img id="judge-photo-preview" style="max-height:120px; border-radius:8px; border:1px solid var(--border);" />
           <button class="btn btn-sm btn-danger" onclick="clearJudgePhoto()" style="margin-left:6px;">Remover foto</button>
@@ -1472,7 +1459,6 @@
         <div id="judge-answer-box" class="judge-answer-box" style="display:none;"></div>
       </div>
 
-      <!-- MODO 2: BUSCA RÁPIDA DE CARTA -->
       <div id="oracle-mode-card" style="display:none;">
         <div class="form-row">
           <input type="text" id="oracle-card-query" placeholder="Nome da carta (ex: Rhystic Study, Sol Ring...)" onkeyup="if(event.key==='Enter') searchOracleCard()" />
@@ -1524,7 +1510,15 @@
     const SUPABASE_URL = "https://iunfdnlhnbjcenancpcr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
     const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        flowType: "pkce",
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    });
 
     const STORAGE_KEY = "mtg40plus_league_data_v1";
 
@@ -1555,12 +1549,19 @@
     let activeSeatForSearch = null;
     let diceTimers = [];
     let judgePhotoBase64 = null;
+    let speechRecognition = null;
+    let isRecordingVoice = false;
 
     const holdTimers = {};
     const repeatIntervals = {};
     const didHoldTrigger = {};
     const deltaAccumulators = {};
     const deltaHideTimers = {};
+
+    // Timers para segurar +10 / -10 nos marcadores (Tesouros, Veneno, Taxa, Dano Cmd)
+    const counterHoldTimers = {};
+    const counterRepeatIntervals = {};
+    const counterDidHold = {};
 
     let tableState = {
       count: 4,
@@ -1575,7 +1576,10 @@
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await sb.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo }
+        options: {
+          redirectTo,
+          queryParams: { prompt: "select_account" }
+        }
       });
       if (error) alert("Erro ao iniciar login com Google: " + error.message);
     }
@@ -1624,7 +1628,7 @@
         const avatar = currentUser.user_metadata?.avatar_url || "";
         const label = (currentUser.user_metadata?.full_name || currentUser.email || "Logado").split(" ")[0];
         slot.innerHTML = `
-          <button class="auth-btn" onclick="signOutGoogle()" title="Logado como ${currentUser.email} (clique para sair)">
+          <button class="auth-btn logged" onclick="signOutGoogle()" title="Logado como ${currentUser.email} (clique para sair)">
             ${avatar ? `<img src="${avatar}" class="auth-avatar" alt="" />` : `<span>👤</span>`}
             <span>${label}</span>
           </button>
@@ -1662,7 +1666,7 @@
         const rows = await res.json();
         if (rows.length > 0 && rows[0].data && rows[0].data.settings) {
           league = rows[0].data;
-          if (!league.players[0].hasOwnProperty("email") && league.players[0].id === "p1") {
+          if (league.players[0] && !league.players[0].hasOwnProperty("email") && league.players[0].id === "p1") {
             league.players[0].email = "pablodiegov@gmail.com";
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
@@ -1841,13 +1845,15 @@
       renderTable();
     }
 
-    // ==================== EDITOR AMPLIADO DE MARCADORES ====================
+    // ==================== EDITOR AMPLIADO DE MARCADORES (TOQUE RÁPIDO VS SEGURAR +10/-10) ====================
     function openCounterEditor(seatIndex, field) {
       tableState.activeCounterEditor = { seatIndex, field };
       renderTable();
     }
 
     function closeCounterEditor() {
+      Object.keys(counterHoldTimers).forEach(k => clearTimeout(counterHoldTimers[k]));
+      Object.keys(counterRepeatIntervals).forEach(k => clearInterval(counterRepeatIntervals[k]));
       tableState.activeCounterEditor = null;
       renderTable();
     }
@@ -1856,7 +1862,39 @@
       const current = tableState.seats[seatIndex][field] || 0;
       const nextVal = Math.max(0, current + delta);
       tableState.seats[seatIndex][field] = nextVal;
-      renderTable();
+      const valEl = document.getElementById(`ce-val-${seatIndex}`);
+      const meta = COUNTER_META[field];
+      if (valEl && meta) {
+        valEl.textContent = meta.format(nextVal);
+      }
+    }
+
+    function startCounterPress(seatIndex, field, tapStep, holdStep, btnEl) {
+      const key = `ce_${seatIndex}_${field}_${tapStep}`;
+      clearTimeout(counterHoldTimers[key]);
+      clearInterval(counterRepeatIntervals[key]);
+      counterDidHold[key] = false;
+      if (btnEl) btnEl.classList.add("pressing");
+
+      counterHoldTimers[key] = setTimeout(() => {
+        counterDidHold[key] = true;
+        changeCounter(seatIndex, field, holdStep);
+        counterRepeatIntervals[key] = setInterval(() => {
+          changeCounter(seatIndex, field, holdStep);
+        }, 550);
+      }, 450);
+    }
+
+    function endCounterPress(seatIndex, field, tapStep, btnEl, shouldApplyTap) {
+      const key = `ce_${seatIndex}_${field}_${tapStep}`;
+      clearTimeout(counterHoldTimers[key]);
+      clearInterval(counterRepeatIntervals[key]);
+      if (btnEl) btnEl.classList.remove("pressing");
+
+      if (shouldApplyTap && !counterDidHold[key]) {
+        changeCounter(seatIndex, field, tapStep);
+      }
+      counterDidHold[key] = false;
     }
 
     function changeCommanderDamage(targetSeatIdx, sourceSeatIdx, delta) {
@@ -1870,10 +1908,41 @@
         targetSeat.cmdDamageBySeat[sourceSeatIdx] = nextVal;
         targetSeat.life -= actualDiff;
       }
-      renderTable();
+      const valEl = document.getElementById(`cmd-val-${targetSeatIdx}-${sourceSeatIdx}`);
+      const cardEl = document.getElementById(`cmd-quad-${targetSeatIdx}-${sourceSeatIdx}`);
+      if (valEl) valEl.textContent = nextVal;
+      if (cardEl) cardEl.classList.toggle("lethal", nextVal >= 21);
     }
 
-    // ==================== TOQUE RÁPIDO (+1/-1) E SEGURAR (+10/-10) ====================
+    function startCmdPress(targetSeatIdx, sourceSeatIdx, direction, btnEl) {
+      const key = `cmd_${targetSeatIdx}_${sourceSeatIdx}_${direction}`;
+      clearTimeout(counterHoldTimers[key]);
+      clearInterval(counterRepeatIntervals[key]);
+      counterDidHold[key] = false;
+      if (btnEl) btnEl.classList.add("pressing");
+
+      counterHoldTimers[key] = setTimeout(() => {
+        counterDidHold[key] = true;
+        changeCommanderDamage(targetSeatIdx, sourceSeatIdx, direction * 10);
+        counterRepeatIntervals[key] = setInterval(() => {
+          changeCommanderDamage(targetSeatIdx, sourceSeatIdx, direction * 10);
+        }, 550);
+      }, 450);
+    }
+
+    function endCmdPress(targetSeatIdx, sourceSeatIdx, direction, btnEl, shouldApplyTap) {
+      const key = `cmd_${targetSeatIdx}_${sourceSeatIdx}_${direction}`;
+      clearTimeout(counterHoldTimers[key]);
+      clearInterval(counterRepeatIntervals[key]);
+      if (btnEl) btnEl.classList.remove("pressing");
+
+      if (shouldApplyTap && !counterDidHold[key]) {
+        changeCommanderDamage(targetSeatIdx, sourceSeatIdx, direction * 1);
+      }
+      counterDidHold[key] = false;
+    }
+
+    // ==================== TOQUE RÁPIDO (+1/-1) E SEGURAR (+10/-10) NA VIDA ====================
     function applyLifeDelta(seatIndex, delta) {
       tableState.seats[seatIndex].life += delta;
 
@@ -2000,9 +2069,9 @@
     `;
 
     const COUNTER_META = {
-      cmdTax:    { title: "✨ Taxa de Comandante", step: 2, format: v => `+${v}` },
-      treasures: { title: "🪙 Fichas de Tesouro",  step: 1, format: v => `${v}` },
-      poison:    { title: "☠️ Marcadores Veneno",  step: 1, format: v => `${v}` }
+      cmdTax:    { title: "✨ Taxa de Comandante", step: 2, holdStep: 10, format: v => `+${v}` },
+      treasures: { title: "🪙 Fichas de Tesouro",  step: 1, holdStep: 10, format: v => `${v}` },
+      poison:    { title: "☠️ Marcadores Veneno",  step: 1, holdStep: 10, format: v => `${v}` }
     };
 
     function renderTable() {
@@ -2055,22 +2124,26 @@
         if (ed && ed.seatIndex === idx) {
           if (ed.field === "cmdDamage") {
             const map = seat.cmdDamageBySeat || {};
-            const oppRows = tableState.seats
+            const oppQuads = tableState.seats
               .map((opp, oppIdx) => {
                 if (oppIdx === idx) return "";
                 const dmg = map[oppIdx] || 0;
                 const oppShortName = opp.playerName.split(" ")[0];
-                const oppCmd = opp.commanderName === "Comandante..." ? "Comandante" : opp.commanderName;
                 return `
-                  <div class="cmd-opp-row ${dmg >= 21 ? 'lethal' : ''}">
-                    <div class="cmd-opp-info">
-                      <span class="cmd-opp-name">${oppShortName}</span>
-                      <span class="cmd-opp-sub">⚔️ ${oppCmd}</span>
-                    </div>
-                    <div class="cmd-opp-actions">
-                      <button class="cmd-step-btn" onclick="changeCommanderDamage(${idx}, ${oppIdx}, -1)">−</button>
-                      <span class="cmd-opp-val">${dmg}</span>
-                      <button class="cmd-step-btn" onclick="changeCommanderDamage(${idx}, ${oppIdx}, 1)">+</button>
+                  <div id="cmd-quad-${idx}-${oppIdx}" class="cmd-quad-card ${dmg >= 21 ? 'lethal' : ''}">
+                    <div class="cmd-quad-name" title="${opp.playerName}">${oppShortName}</div>
+                    <div class="cmd-quad-controls">
+                      <button class="cmd-quad-btn"
+                        onpointerdown="startCmdPress(${idx}, ${oppIdx}, -1, this)"
+                        onpointerup="endCmdPress(${idx}, ${oppIdx}, -1, this, true)"
+                        onpointerleave="endCmdPress(${idx}, ${oppIdx}, -1, this, false)"
+                        onpointercancel="endCmdPress(${idx}, ${oppIdx}, -1, this, false)">−</button>
+                      <span id="cmd-val-${idx}-${oppIdx}" class="cmd-quad-val">${dmg}</span>
+                      <button class="cmd-quad-btn"
+                        onpointerdown="startCmdPress(${idx}, ${oppIdx}, 1, this)"
+                        onpointerup="endCmdPress(${idx}, ${oppIdx}, 1, this, true)"
+                        onpointerleave="endCmdPress(${idx}, ${oppIdx}, 1, this, false)"
+                        onpointercancel="endCmdPress(${idx}, ${oppIdx}, 1, this, false)">+</button>
                     </div>
                   </div>
                 `;
@@ -2081,10 +2154,10 @@
               <div class="counter-editor-overlay">
                 <div class="ce-header">
                   <span>⚔️ Dano Cmd Sofrido</span>
-                  <span style="font-size:0.68rem;color:var(--text-muted);">21 elimina</span>
+                  <span style="font-size:0.65rem;color:var(--text-muted);">segure = ±10</span>
                 </div>
-                <div class="cmd-opp-list">
-                  ${oppRows}
+                <div class="cmd-quad-grid">
+                  ${oppQuads}
                 </div>
                 <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
               </div>
@@ -2096,12 +2169,20 @@
               <div class="counter-editor-overlay">
                 <div class="ce-header">
                   <span>${meta.title}</span>
-                  <span style="font-size:0.7rem;color:var(--text-muted);">${seat.playerName.split(' ')[0]}</span>
+                  <span style="font-size:0.65rem;color:var(--text-muted);">segure = ±10</span>
                 </div>
                 <div class="ce-controls">
-                  <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', -${meta.step})">−</button>
-                  <div class="ce-value">${meta.format(curVal)}</div>
-                  <button class="ce-big-btn" onclick="changeCounter(${idx}, '${ed.field}', ${meta.step})">+</button>
+                  <button class="ce-big-btn"
+                    onpointerdown="startCounterPress(${idx}, '${ed.field}', -${meta.step}, -${meta.holdStep}, this)"
+                    onpointerup="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, true)"
+                    onpointerleave="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)"
+                    onpointercancel="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)">−</button>
+                  <div id="ce-val-${idx}" class="ce-value">${meta.format(curVal)}</div>
+                  <button class="ce-big-btn"
+                    onpointerdown="startCounterPress(${idx}, '${ed.field}', ${meta.step}, ${meta.holdStep}, this)"
+                    onpointerup="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, true)"
+                    onpointerleave="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)"
+                    onpointercancel="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)">+</button>
                 </div>
                 <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
               </div>
@@ -2231,7 +2312,7 @@
       }
     }
 
-    // ==================== LUPINHA UNIFICADA (ORÁCULO + JUIZ IA) ====================
+    // ==================== LUPINHA UNIFICADA (ORÁCULO + JUIZ IA COM VOZ) ====================
     function openOracleModal() {
       document.getElementById("oracle-modal").classList.add("open");
     }
@@ -2242,6 +2323,69 @@
       document.getElementById("oracle-mode-card").style.display = isJudge ? "none" : "block";
       document.getElementById("oracle-tab-judge").className = isJudge ? "btn btn-sm btn-primary" : "btn btn-sm";
       document.getElementById("oracle-tab-card").className = !isJudge ? "btn btn-sm btn-primary" : "btn btn-sm";
+    }
+
+    function toggleJudgeVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("Seu navegador não suporta reconhecimento de voz direto. Use o teclado do celular (ícone de microfone no teclado) para ditar!");
+        return;
+      }
+
+      const btn = document.getElementById("btn-voice-judge");
+      const hint = document.getElementById("voice-status-hint");
+      const input = document.getElementById("judge-prompt-input");
+
+      if (isRecordingVoice && speechRecognition) {
+        speechRecognition.stop();
+        return;
+      }
+
+      speechRecognition = new SpeechRec();
+      speechRecognition.lang = "pt-BR";
+      speechRecognition.interimResults = true;
+      speechRecognition.continuous = false;
+
+      let finalTranscript = "";
+
+      speechRecognition.onstart = () => {
+        isRecordingVoice = true;
+        btn.classList.add("btn-mic-recording");
+        btn.textContent = "⏹️ Ouvindo...";
+        hint.style.display = "block";
+        hint.textContent = "🎙️ Pode falar a sua dúvida sobre a jogada...";
+      };
+
+      speechRecognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + " ";
+          } else {
+            interim += transcript;
+          }
+        }
+        input.value = (finalTranscript + interim).trim();
+      };
+
+      speechRecognition.onerror = (event) => {
+        hint.textContent = "Não consegui captar o áudio (" + event.error + "). Tente novamente.";
+      };
+
+      speechRecognition.onend = () => {
+        isRecordingVoice = false;
+        btn.classList.remove("btn-mic-recording");
+        btn.textContent = "🎙️ Falar Dúvida";
+        if (input.value.trim()) {
+          hint.textContent = "✅ Transcrito! Consultando o Juiz IA...";
+          askMtgJudge();
+        } else {
+          hint.style.display = "none";
+        }
+      };
+
+      speechRecognition.start();
     }
 
     function previewJudgePhoto(event) {
@@ -2276,7 +2420,7 @@
     async function askMtgJudge() {
       const promptText = document.getElementById("judge-prompt-input").value.trim();
       if (!promptText && !judgePhotoBase64) {
-        alert("Digite sua dúvida de regras ou tire uma foto das cartas na mesa.");
+        alert("Fale ou digite sua dúvida de regras, ou tire uma foto das cartas na mesa.");
         return;
       }
 
@@ -2304,11 +2448,12 @@
         const data = await res.json();
         if (data.error) throw new Error(data.error);
         box.textContent = data.answer;
+        document.getElementById("voice-status-hint").style.display = "none";
       } catch (err) {
         box.textContent = "Erro ao consultar o Juiz IA: " + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Consultar Juiz";
+        btn.textContent = "Consultar";
       }
     }
 
@@ -2375,6 +2520,9 @@
     }
 
     function closeModal(id) {
+      if (id === "oracle-modal" && isRecordingVoice && speechRecognition) {
+        speechRecognition.stop();
+      }
       document.getElementById(id).classList.remove("open");
     }
 
@@ -2589,7 +2737,6 @@
         </tr>
       `).join("");
 
-      // Renderiza Cartões de Coleção Collectr por Jogador
       document.getElementById("collectr-cards-container").innerHTML = league.players.map(p => {
         const deckCount = league.decks.filter(d => d.playerId === p.id).length;
         return `
@@ -2606,7 +2753,6 @@
         `;
       }).join("");
 
-      // Renderiza Vitrine Visual de Decks
       document.getElementById("public-decks-gallery").innerHTML = league.decks.map(d => {
         const owner = league.players.find(p => p.id === d.playerId)?.name || "Desconhecido";
         const bgStyle = d.art ? `background-image:url('${d.art}')` : "";
@@ -2683,11 +2829,21 @@
       initTableSeats(4);
       renderAll();
 
+      const params = new URLSearchParams(window.location.search);
+      const authCode = params.get("code");
+      if (authCode) {
+        const { data: exchanged } = await sb.auth.exchangeCodeForSession(authCode);
+        if (exchanged?.session?.user) {
+          currentUser = exchanged.session.user;
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
         currentUser = session.user;
-        renderAuthHeader();
       }
+      renderAuthHeader();
 
       await loadFromCloud();
 
