@@ -1170,6 +1170,47 @@
       white-space: pre-line;
       color: var(--text);
     }
+
+    .profile-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .profile-stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .profile-stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .profile-stat-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .profile-deck-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body class="in-table-mode">
@@ -1197,9 +1238,9 @@
     </div>
 
     <nav class="nav-tabs">
-      <button class="nav-btn active" onclick="switchTab('mesa', this)">Mesa</button>
-      <button class="nav-btn" onclick="switchTab('liga', this)">Liga & Decks</button>
-      <button class="nav-btn" onclick="switchTab('admin', this)">Comissário</button>
+      <button class="nav-btn active" id="nav-tab-mesa" onclick="switchTab('mesa', this)">Mesa</button>
+      <button class="nav-btn" id="nav-tab-liga" onclick="switchTab('liga', this)">Liga & Decks</button>
+      <button class="nav-btn" id="nav-tab-admin" onclick="switchTab('admin', this)">Comissário</button>
     </nav>
   </header>
 
@@ -1393,6 +1434,48 @@
     </section>
   </main>
 
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">👤 Meu Perfil na Liga</h3>
+        <button class="btn btn-sm" onclick="closeModal('profile-modal')">✕</button>
+      </div>
+
+      <div id="profile-user-header" style="display:flex; align-items:center; gap:10px; background:var(--surface-2); padding:10px; border-radius:10px; border:1px solid var(--border);"></div>
+
+      <div class="profile-stat-grid" id="profile-stats-grid"></div>
+
+      <div style="margin-top:12px;">
+        <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Nome / Apelido na Mesa</label>
+        <div class="form-row" style="margin-bottom:10px;">
+          <input type="text" id="profile-name-input" placeholder="Seu nome na liga" />
+          <button class="btn btn-primary" onclick="saveProfileName()">Salvar Nome</button>
+        </div>
+      </div>
+
+      <div>
+        <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">📦 Link da Coleção (Collectr / LigaMagic)</label>
+        <div class="form-row" style="margin-bottom:12px;">
+          <input type="url" id="profile-collectr-input" placeholder="https://app.getcollectr.com/showcase/profile/..." />
+          <button class="btn btn-gold" onclick="saveProfileCollectr()">Salvar Link</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">⚔️ Meus Decks Cadastrados</label>
+          <button class="btn btn-sm btn-primary" onclick="goToAddDeckFromProfile()">+ Novo Deck</button>
+        </div>
+        <div id="profile-decks-list"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <button class="btn btn-sm btn-danger" onclick="confirmSignOut()">Sair da conta Google</button>
+        <button class="btn btn-sm" onclick="closeModal('profile-modal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="scryfall-modal">
     <div class="modal">
       <h3>Buscar Comandante (Scryfall)</h3>
@@ -1562,9 +1645,11 @@
       if (error) alert("Erro ao iniciar login com Google: " + error.message);
     }
 
-    async function signOutGoogle() {
+    async function confirmSignOut() {
+      if (!confirm("Deseja realmente sair da sua conta Google?")) return;
       await sb.auth.signOut();
       currentUser = null;
+      closeModal("profile-modal");
       renderAuthHeader();
       renderAll();
     }
@@ -1599,14 +1684,97 @@
       }
     }
 
+    function openProfileModal() {
+      if (!currentUser) {
+        signInWithGoogle();
+        return;
+      }
+      const player = getLoggedLeaguePlayer();
+      const avatar = currentUser.user_metadata?.avatar_url || "";
+      const fullName = currentUser.user_metadata?.full_name || player?.name || currentUser.email;
+
+      document.getElementById("profile-user-header").innerHTML = `
+        ${avatar ? `<img src="${avatar}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;" alt="" />` : `<div style="width:42px;height:42px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">👤</div>`}
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:800; font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${fullName}</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${currentUser.email}</div>
+        </div>
+      `;
+
+      const played = player ? league.matches.filter(m => m.participants.includes(player.name)).length : 0;
+      const wins = player ? league.matches.filter(m => m.winnerId === player.id || m.winnerName === player.name).length : 0;
+      const winrate = played > 0 ? Math.round((wins / played) * 100) : 0;
+      const pts = wins * league.settings.winPoints;
+
+      document.getElementById("profile-stats-grid").innerHTML = `
+        <div class="profile-stat-box"><div class="profile-stat-val">${played}</div><div class="profile-stat-lbl">Jogos</div></div>
+        <div class="profile-stat-box"><div class="profile-stat-val">${wins}</div><div class="profile-stat-lbl">Vitórias</div></div>
+        <div class="profile-stat-box"><div class="profile-stat-val">${winrate}%</div><div class="profile-stat-lbl">Winrate</div></div>
+        <div class="profile-stat-box"><div class="profile-stat-val">${pts}</div><div class="profile-stat-lbl">Pontos</div></div>
+      `;
+
+      document.getElementById("profile-name-input").value = player?.name || "";
+      document.getElementById("profile-collectr-input").value = player?.collectrUrl || "";
+
+      const myDecks = player ? league.decks.filter(d => d.playerId === player.id) : [];
+      document.getElementById("profile-decks-list").innerHTML = myDecks.length > 0
+        ? myDecks.map(d => `
+            <div class="profile-deck-item">
+              <div style="min-width:0;">
+                <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.commander}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">${d.deckName}</div>
+              </div>
+              <button class="btn btn-sm btn-danger" onclick="deleteDeckFromProfile('${d.id}')">Excluir</button>
+            </div>
+          `).join("")
+        : `<p style="font-size:0.78rem; color:var(--text-muted);">Você ainda não cadastrou nenhum deck.</p>`;
+
+      document.getElementById("profile-modal").classList.add("open");
+    }
+
+    async function saveProfileName() {
+      const player = getLoggedLeaguePlayer();
+      const newName = document.getElementById("profile-name-input").value.trim();
+      if (!player || !newName) return;
+      player.name = newName;
+      tableState.seats.forEach(s => {
+        if (s.playerId === player.id) s.playerName = newName;
+      });
+      await saveData();
+      openProfileModal();
+    }
+
+    async function saveProfileCollectr() {
+      const player = getLoggedLeaguePlayer();
+      if (!player) return;
+      player.collectrUrl = document.getElementById("profile-collectr-input").value.trim();
+      await saveData();
+      alert("Link do Collectr salvo!");
+    }
+
+    async function deleteDeckFromProfile(deckId) {
+      if (!confirm("Remover este deck da sua lista?")) return;
+      league.decks = league.decks.filter(d => d.id !== deckId);
+      await saveData();
+      openProfileModal();
+    }
+
+    function goToAddDeckFromProfile() {
+      closeModal("profile-modal");
+      const ligaBtn = document.getElementById("nav-tab-liga");
+      switchTab("liga", ligaBtn);
+      setTimeout(() => document.getElementById("public-deck-commander").focus(), 120);
+    }
+
     function renderAuthHeader() {
       const slot = document.getElementById("auth-header-slot");
       if (!slot) return;
       if (currentUser) {
+        const player = getLoggedLeaguePlayer();
         const avatar = currentUser.user_metadata?.avatar_url || "";
-        const label = (currentUser.user_metadata?.full_name || currentUser.email || "Logado").split(" ")[0];
+        const label = (player?.name || currentUser.user_metadata?.full_name || currentUser.email || "Perfil").split(" ")[0];
         slot.innerHTML = `
-          <button class="auth-btn logged" onclick="signOutGoogle()" title="Logado como ${currentUser.email} (clique para sair)">
+          <button class="auth-btn logged" onclick="openProfileModal()" title="Abrir Meu Perfil, Decks e Estatísticas (${currentUser.email})">
             ${avatar ? `<img src="${avatar}" class="auth-avatar" alt="" />` : `<span>👤</span>`}
             <span>${label}</span>
           </button>
