@@ -116,7 +116,7 @@
       100% { background: transparent; box-shadow: none; }
     }
     @keyframes tvBoxFlashGold {
-      0% { background: rgba(251, 191, 36, 0.42); box-shadow: inset 0 0 44px rgba(251, 191, 36, 0.95); }
+      0% { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 48px rgba(251, 191, 36, 0.95); }
       100% { background: transparent; box-shadow: none; }
     }
     @keyframes tvBoxFlashGreen {
@@ -124,7 +124,7 @@
       100% { background: transparent; box-shadow: none; }
     }
     @keyframes tvBoxFlashPurple {
-      0% { background: rgba(168, 85, 247, 0.48); box-shadow: inset 0 0 46px rgba(192, 132, 252, 0.95); }
+      0% { background: rgba(168, 85, 247, 0.52); box-shadow: inset 0 0 48px rgba(192, 132, 252, 0.95); }
       100% { background: transparent; box-shadow: none; }
     }
     @keyframes tvPoisonPulse {
@@ -188,9 +188,9 @@
     .tv-slot-shake-massive { animation: tvMegaShake 0.82s ease-out, tvBoxFlashRed 1.3s ease-out; }
     .tv-slot-shake-cmd { animation: tvShakeNormal 0.62s ease-out, tvBoxFlashCmd 1.1s ease-out; }
     .tv-slot-shake-cmd-massive { animation: tvMegaShake 0.88s ease-out, tvBoxFlashCmd 1.35s ease-out; }
-    .tv-slot-flash-treasure { animation: tvBoxFlashGold 1.35s ease-out; }
+    .tv-slot-flash-treasure { animation: tvBoxFlashGold 1.4s ease-out; }
     .tv-slot-flash-heal { animation: tvBoxFlashGreen 1.1s ease-out; }
-    .tv-slot-flash-tax { animation: tvBoxFlashPurple 1.2s ease-out; }
+    .tv-slot-flash-tax { animation: tvBoxFlashPurple 1.25s ease-out; }
 
     .tv-fx-badge {
       position: relative; z-index: 5; padding: 8px 18px; border-radius: 16px; font-weight: 900;
@@ -212,19 +212,24 @@
     .tv-slash-beam { position: absolute; width: 180%; height: 14px; background: linear-gradient(90deg, transparent, #fde047, #ef4444, transparent); box-shadow: 0 0 24px #ef4444; animation: tvSlashSweep 0.68s ease-out forwards; }
     .tv-slash-beam.reverse { animation: tvSlashCrossReverse 0.68s ease-out forwards; }
     .tv-heal-beam { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(74, 222, 128, 0.45), transparent 70%); animation: tvHealRise 1.1s ease-out forwards; }
-    .tv-arcane-beam { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(192, 132, 252, 0.55), transparent 70%); animation: tvArcaneRise 1.2s ease-out forwards; }
+    .tv-arcane-beam { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(192, 132, 252, 0.65), transparent 72%); animation: tvArcaneRise 1.25s ease-out forwards; }
     .tv-poison-ooze {
       position: absolute; inset: 0; width: 100%; height: 100%;
       background: linear-gradient(to bottom, rgba(132, 204, 22, 0.88), rgba(34, 197, 94, 0.68) 55%, rgba(20, 83, 45, 0.88));
       border-top: 4px solid #bef264; border-bottom: 4px solid #bef264;
       box-shadow: inset 0 0 40px rgba(190, 242, 100, 0.65); animation: tvPoisonDripFull 1.95s ease-in-out forwards;
     }
-    .tv-coin-particle { position: absolute; top: -30px; font-size: 1.7rem; z-index: 3; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55)); animation: tvCoinDrop linear forwards; }
+    .tv-coin-particle { position: absolute; top: -30px; font-size: 1.75rem; z-index: 3; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55)); animation: tvCoinDrop linear forwards; }
     .tv-global-aoe-banner {
       position: fixed; top: 50%; left: 50%; z-index: 95; background: linear-gradient(135deg, #b91c1c, #7f1d1d);
       color: #fef08a; border: 4px solid #fbbf24; padding: 16px 32px; border-radius: 20px;
       font-size: clamp(1.4rem, 3.5vw, 2.4rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85); pointer-events: none; animation: tvGlobalBanner 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tv-global-aoe-banner.toxic {
+      background: linear-gradient(135deg, #3f6212, #14532d);
+      color: #ecfccb;
+      border-color: #a3e635;
     }
 
     .tv-live-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; }
@@ -280,6 +285,7 @@
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-gold { background: rgba(245, 158, 11, 0.16); border-color: var(--gold); color: var(--gold); }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-toxic { background: #4d7c0f; border-color: #84cc16; color: #fff; }
     .btn-mic-recording { background: var(--danger) !important; border-color: #fca5a5 !important; color: #fff !important; animation: micPulse 1s infinite; }
 
     @keyframes micPulse {
@@ -355,12 +361,18 @@
     .ce-value { min-width: 72px; text-align: center; font-size: clamp(2.4rem, 7vh, 3.4rem); font-weight: 900; line-height: 1; }
     .ce-done-btn { width: 100%; padding: 8px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-size: 0.84rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
-    /* MODAL DE DANO EM ÁREA (MESA INTEIRA) */
+    /* MODAL DE EFEITO EM ÁREA (DANO OU VENENO/RADIAÇÃO) */
+    .aoe-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .aoe-mode-btn { padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .aoe-mode-btn.active-dmg { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .aoe-mode-btn.active-poison { background: #4d7c0f; border-color: #84cc16; color: #fff; }
+
     .aoe-preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
     .aoe-preset-btn { padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 0.92rem; cursor: pointer; }
-    .aoe-preset-btn.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .aoe-preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .aoe-target-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 6px; cursor: pointer; }
-    .aoe-target-item.selected { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); }
+    .aoe-target-item.selected-dmg { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); }
+    .aoe-target-item.selected-poison { border-color: #84cc16; background: rgba(132, 204, 22, 0.16); }
 
     /* MODAL AMPLO DE DANO DE COMANDANTE */
     .cmd-modal-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
@@ -531,7 +543,7 @@
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-sm btn-danger" onclick="openAoeModal()" title="Aplicar dano ou dreno em vários jogadores ao mesmo tempo (Wrath, Terremoto, etc.)">🌋 Área</button>
+          <button class="btn btn-sm btn-danger" onclick="openAoeModal()" title="Aplicar dano na vida ou veneno/radiação em vários jogadores ao mesmo tempo">🌋 Área</button>
           <button class="btn btn-sm" onclick="openOracleModal()" title="Consultar Juiz IA ou Carta na mesa">⚖️ Juiz</button>
           <button class="btn btn-sm" onclick="rollD20()" title="Rola um d20 um por um para decidir quem começa">🎲 d20</button>
           <button class="btn btn-sm" onclick="resetTable()">Zerar</button>
@@ -716,26 +728,32 @@
 
   <div class="modal-backdrop" id="aoe-modal">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h3 style="margin:0;">🌋 Dano / Dreno em Área na Mesa</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">🌋 Efeito em Área na Mesa</h3>
         <button class="btn btn-sm" onclick="closeModal('aoe-modal')">✕</button>
       </div>
-      <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px;">
-        Aplica o mesmo dano simultaneamente em todos os jogadores marcados e dispara o alerta global na TV.
-      </p>
-      <div class="aoe-preset-row">
+
+      <div class="aoe-mode-row">
+        <button class="aoe-mode-btn active-dmg" id="aoe-mode-dmg" onclick="setAoeMode('damage')">💥 Dano na Vida (-X)</button>
+        <button class="aoe-mode-btn" id="aoe-mode-poison" onclick="setAoeMode('poison')">☣️ Veneno / Radiação (+X)</button>
+      </div>
+
+      <div class="aoe-preset-row" id="aoe-presets-container">
         <button class="aoe-preset-btn" onclick="selectAoePreset(2, this)">-2</button>
         <button class="aoe-preset-btn active" onclick="selectAoePreset(3, this)">-3</button>
         <button class="aoe-preset-btn" onclick="selectAoePreset(5, this)">-5</button>
         <button class="aoe-preset-btn" onclick="selectAoePreset(10, this)">-10</button>
       </div>
+
       <div class="form-row">
-        <input type="number" id="aoe-custom-amount" value="3" min="1" placeholder="Valor do dano" />
+        <input type="number" id="aoe-custom-amount" value="3" min="1" placeholder="Quantidade" />
       </div>
+
       <div id="aoe-targets-list" style="margin-bottom:12px;"></div>
+
       <div style="display:flex; gap:8px;">
         <button class="btn" style="flex:1; justify-content:center;" onclick="closeModal('aoe-modal')">Cancelar</button>
-        <button class="btn btn-danger" style="flex:2; justify-content:center; padding:10px;" onclick="confirmAoeDamage()">💥 Aplicar Dano em Área</button>
+        <button class="btn btn-danger" id="aoe-confirm-btn" style="flex:2; justify-content:center; padding:10px;" onclick="confirmAoeEffect()">💥 Aplicar Dano em Área</button>
       </div>
     </div>
   </div>
@@ -959,6 +977,7 @@
     let activeSeatForSearch = null;
     let activeCmdDamageTargetSeat = null;
     let aoeSelectedSeats = new Set();
+    let aoeCurrentMode = "damage";
     let diceTimers = [];
     let judgePhotoBase64 = null;
     let speechRecognition = null;
@@ -968,7 +987,8 @@
     let lastLocalEditAt = 0;
     let hasUnsyncedGuestEdits = false;
     let recordedLoginSessionEmail = "";
-    let lastProcessedLiveTableJson = "";
+    let lastProcessedFxBatchId = "";
+    let pendingExplicitFx = null;
 
     const holdTimers = {};
     const repeatIntervals = {};
@@ -1029,7 +1049,21 @@
       }
     }
 
-    function scheduleLiveTableBroadcast(delayMs = 650) {
+    function queueExplicitFx(seatIndex, type, label, amount = 1, globalBanner = "") {
+      if (!pendingExplicitFx) {
+        pendingExplicitFx = {
+          batchId: "fx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          items: [],
+          globalBanner: ""
+        };
+      }
+      // Substitui item anterior do mesmo assento no mesmo lote para acumular o total final
+      pendingExplicitFx.items = pendingExplicitFx.items.filter(x => x.idx !== seatIndex);
+      pendingExplicitFx.items.push({ idx: seatIndex, type, label, amount });
+      if (globalBanner) pendingExplicitFx.globalBanner = globalBanner;
+    }
+
+    function scheduleLiveTableBroadcast(delayMs = 550) {
       if (IS_TV_MODE) return;
       lastLocalEditAt = Date.now();
       if (!canWriteLeagueData()) {
@@ -1044,11 +1078,15 @@
       liveBroadcastTimer = setTimeout(async () => {
         try {
           lastLocalEditAt = Date.now();
+          const fxPayload = pendingExplicitFx;
+          pendingExplicitFx = null;
+
           league.liveTable = {
             updatedAt: Date.now(),
             count: tableState.count,
             monarchSeat: tableState.monarchSeat,
             diceSequence: tableState.diceSequence,
+            lastFx: fxPayload,
             seats: tableState.seats
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
@@ -1371,7 +1409,7 @@
       } else if (type === "poison") {
         extraBgHtml = `<div class="tv-poison-ooze"></div>`;
       } else if (type === "treasure") {
-        const coinTotal = amount >= 10 ? 28 : Math.min(16, Math.max(8, amount * 5));
+        const coinTotal = amount >= 10 ? 28 : Math.min(18, Math.max(8, amount * 5));
         extraBgHtml = buildCoinRainHtml(coinTotal);
       }
 
@@ -1384,12 +1422,12 @@
       }, 2050);
     }
 
-    function triggerTvGlobalAoeBanner(text) {
+    function triggerTvGlobalAoeBanner(text, isToxic = false) {
       if (!IS_TV_MODE) return;
       const existing = document.querySelector(".tv-global-aoe-banner");
       if (existing) existing.remove();
       const banner = document.createElement("div");
-      banner.className = "tv-global-aoe-banner";
+      banner.className = `tv-global-aoe-banner ${isToxic ? "toxic" : ""}`;
       banner.textContent = text;
       document.body.appendChild(banner);
       setTimeout(() => { if (banner.parentNode) banner.remove(); }, 2250);
@@ -1399,16 +1437,6 @@
       if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) return false;
       if (!IS_TV_MODE && (Date.now() - lastLocalEditAt < 2200 || hasUnsyncedGuestEdits)) return true;
       if (!IS_TV_MODE && (tableState.activeCounterEditor || activeCmdDamageTargetSeat !== null)) return true;
-
-      const incomingSignature = JSON.stringify({
-        count: league.liveTable.count,
-        monarch: league.liveTable.monarchSeat,
-        dice: league.liveTable.diceSequence,
-        seats: league.liveTable.seats
-      });
-      if (incomingSignature === lastProcessedLiveTableJson) {
-        return true;
-      }
 
       const prevSeatsSnapshot = tableState.seats.map(s => ({
         life: s.life,
@@ -1430,10 +1458,33 @@
         rotated: prevRotations[idx] !== undefined ? prevRotations[idx] : (idx < Math.floor((league.liveTable.count || 4) / 2))
       }));
 
-      lastProcessedLiveTableJson = incomingSignature;
+      // Atualiza balões numéricos de vida em todos os aparelhos
+      tableState.seats.forEach((s, idx) => {
+        const prev = prevSeatsSnapshot[idx];
+        if (prev && s.life !== prev.life) {
+          setTimeout(() => triggerLifeDeltaVisual(idx, s.life - prev.life), 30);
+        }
+      });
 
+      if (!IS_TV_MODE) return true;
+
+      // 1) Prioridade máxima: carimbo explícito enviado ao apertar OK (Tesouro, Taxa, Dano Cmd, Área)
+      const fx = league.liveTable.lastFx;
+      if (fx && fx.batchId && fx.batchId !== lastProcessedFxBatchId) {
+        lastProcessedFxBatchId = fx.batchId;
+        setTimeout(() => {
+          (fx.items || []).forEach(ev => triggerTvArenaEffect(ev.idx, ev.type, ev.label, ev.amount));
+          if (fx.globalBanner) {
+            triggerTvGlobalAoeBanner(fx.globalBanner, fx.globalBanner.includes("TÓXICA"));
+          }
+        }, 70);
+        return true;
+      }
+
+      // 2) Fallback para toques diretos de vida (+/-), veneno individual ou monarca
       const tvEvents = [];
       let playersDamagedCount = 0;
+      let playersPoisonedCount = 0;
 
       tableState.seats.forEach((s, idx) => {
         const prev = prevSeatsSnapshot[idx];
@@ -1447,42 +1498,40 @@
         const cmdDiff = newCmdTotal - prev.cmdTotal;
         const isDeadNow = Boolean(getDeathReason(s));
 
-        if (lifeDiff !== 0) setTimeout(() => triggerLifeDeltaVisual(idx, lifeDiff), 30);
-
-        if (IS_TV_MODE) {
-          if (!prev.wasDead && isDeadNow) {
-            tvEvents.push({ idx, type: "ko", label: "💀 ELIMINADO!", amount: 1 });
-          } else if (poisonDiff > 0) {
-            tvEvents.push({ idx, type: "poison", label: `☣️ INFECTADO! +${poisonDiff}`, amount: poisonDiff });
-          } else if (cmdDiff >= 10) {
-            tvEvents.push({ idx, type: "cmd-massive", label: `⚔️ LAPADA CMD! +${cmdDiff}`, amount: cmdDiff });
-          } else if (cmdDiff > 0) {
-            tvEvents.push({ idx, type: "cmd", label: `⚔️ CMD! +${cmdDiff}`, amount: cmdDiff });
-          } else if (treasureDiff >= 10) {
-            tvEvents.push({ idx, type: "treasure", label: `💰 TESOURO MASSIVO! +${treasureDiff}`, amount: treasureDiff });
-          } else if (treasureDiff > 0) {
-            tvEvents.push({ idx, type: "treasure", label: `🪙 +${treasureDiff} TESOURO!`, amount: treasureDiff });
-          } else if (taxDiff > 0) {
-            tvEvents.push({ idx, type: "tax", label: `✨ TAXA CMD +${taxDiff}`, amount: taxDiff });
-          } else if (lifeDiff <= -10) {
-            playersDamagedCount++;
-            tvEvents.push({ idx, type: "massive", label: `☄️ LAPADA! ${lifeDiff}`, amount: Math.abs(lifeDiff) });
-          } else if (lifeDiff < 0) {
-            playersDamagedCount++;
-            tvEvents.push({ idx, type: "damage", label: `💥 ${lifeDiff}`, amount: Math.abs(lifeDiff) });
-          } else if (lifeDiff > 0) {
-            tvEvents.push({ idx, type: "heal", label: `✨ +${lifeDiff}`, amount: lifeDiff });
-          } else if (tableState.monarchSeat === idx && prevMonarch !== idx) {
-            tvEvents.push({ idx, type: "monarch", label: "👑 NOVO MONARCA!", amount: 1 });
-          }
+        if (!prev.wasDead && isDeadNow) {
+          tvEvents.push({ idx, type: "ko", label: "💀 ELIMINADO!", amount: 1 });
+        } else if (poisonDiff > 0) {
+          playersPoisonedCount++;
+          tvEvents.push({ idx, type: "poison", label: `☣️ INFECTADO! +${poisonDiff}`, amount: poisonDiff });
+        } else if (cmdDiff >= 10) {
+          tvEvents.push({ idx, type: "cmd-massive", label: `⚔️ LAPADA CMD! +${cmdDiff}`, amount: cmdDiff });
+        } else if (cmdDiff > 0) {
+          tvEvents.push({ idx, type: "cmd", label: `⚔️ CMD! +${cmdDiff}`, amount: cmdDiff });
+        } else if (treasureDiff >= 10) {
+          tvEvents.push({ idx, type: "treasure", label: `💰 TESOURO MASSIVO! +${treasureDiff}`, amount: treasureDiff });
+        } else if (treasureDiff > 0) {
+          tvEvents.push({ idx, type: "treasure", label: `🪙 +${treasureDiff} TESOURO!`, amount: treasureDiff });
+        } else if (taxDiff > 0) {
+          tvEvents.push({ idx, type: "tax", label: `✨ TAXA CMD +${taxDiff}`, amount: taxDiff });
+        } else if (lifeDiff <= -10) {
+          playersDamagedCount++;
+          tvEvents.push({ idx, type: "massive", label: `☄️ LAPADA! ${lifeDiff}`, amount: Math.abs(lifeDiff) });
+        } else if (lifeDiff < 0) {
+          playersDamagedCount++;
+          tvEvents.push({ idx, type: "damage", label: `💥 ${lifeDiff}`, amount: Math.abs(lifeDiff) });
+        } else if (lifeDiff > 0) {
+          tvEvents.push({ idx, type: "heal", label: `✨ +${lifeDiff}`, amount: lifeDiff });
+        } else if (tableState.monarchSeat === idx && prevMonarch !== idx) {
+          tvEvents.push({ idx, type: "monarch", label: "👑 NOVO MONARCA!", amount: 1 });
         }
       });
 
-      if (IS_TV_MODE && tvEvents.length > 0) {
+      if (tvEvents.length > 0) {
         setTimeout(() => {
           tvEvents.forEach(ev => triggerTvArenaEffect(ev.idx, ev.type, ev.label, ev.amount));
-          if (playersDamagedCount >= 3) triggerTvGlobalAoeBanner("🌋 DANO EM ÁREA NA MESA!");
-        }, 80);
+          if (playersPoisonedCount >= 3) triggerTvGlobalAoeBanner("☣️ ONDA TÓXICA NA MESA!", true);
+          else if (playersDamagedCount >= 3) triggerTvGlobalAoeBanner("🌋 DANO EM ÁREA NA MESA!", false);
+        }, 70);
       }
 
       return true;
@@ -1654,7 +1703,14 @@
       diceTimers.push(endTimer);
     }
 
-    function toggleMonarch(seatIndex) { tableState.monarchSeat = tableState.monarchSeat === seatIndex ? null : seatIndex; renderTable(); scheduleLiveTableBroadcast(); }
+    function toggleMonarch(seatIndex) {
+      tableState.monarchSeat = tableState.monarchSeat === seatIndex ? null : seatIndex;
+      if (tableState.monarchSeat === seatIndex) {
+        queueExplicitFx(seatIndex, "monarch", "👑 NOVO MONARCA!", 1);
+      }
+      renderTable();
+      scheduleLiveTableBroadcast(150);
+    }
 
     function resetTable() {
       clearDiceTimers();
@@ -1670,18 +1726,41 @@
       });
       Object.keys(deltaAccumulators).forEach(k => delete deltaAccumulators[k]);
       renderTable();
-      scheduleLiveTableBroadcast();
+      scheduleLiveTableBroadcast(150);
     }
 
-    /* MODAL DE DANO EM ÁREA NA MESA */
+    /* MODAL DE EFEITO EM ÁREA NA MESA (DANO OU VENENO/RADIAÇÃO) */
     function openAoeModal() {
       if (IS_TV_MODE) return;
       aoeSelectedSeats = new Set();
       tableState.seats.forEach((s, idx) => {
         if (!getDeathReason(s)) aoeSelectedSeats.add(idx);
       });
-      renderAoeTargetsList();
+      setAoeMode("damage");
       document.getElementById("aoe-modal").classList.add("open");
+    }
+
+    function setAoeMode(mode) {
+      aoeCurrentMode = mode;
+      const isDmg = mode === "damage";
+      document.getElementById("aoe-mode-dmg").className = isDmg ? "aoe-mode-btn active-dmg" : "aoe-mode-btn";
+      document.getElementById("aoe-mode-poison").className = !isDmg ? "aoe-mode-btn active-poison" : "aoe-mode-btn";
+
+      const presets = isDmg ? [2, 3, 5, 10] : [1, 2, 3, 5];
+      const defaultVal = isDmg ? 3 : 1;
+      document.getElementById("aoe-custom-amount").value = defaultVal;
+
+      document.getElementById("aoe-presets-container").innerHTML = presets.map(v => `
+        <button class="aoe-preset-btn ${v === defaultVal ? "active" : ""}" onclick="selectAoePreset(${v}, this)">
+          ${isDmg ? `-${v}` : `+${v} ☣️`}
+        </button>
+      `).join("");
+
+      const confirmBtn = document.getElementById("aoe-confirm-btn");
+      confirmBtn.className = isDmg ? "btn btn-danger" : "btn btn-toxic";
+      confirmBtn.textContent = isDmg ? "💥 Aplicar Dano em Área" : "☣️ Aplicar Veneno / Radiação";
+
+      renderAoeTargetsList();
     }
 
     function selectAoePreset(val, btnEl) {
@@ -1697,52 +1776,105 @@
     }
 
     function renderAoeTargetsList() {
+      const isDmg = aoeCurrentMode === "damage";
       const container = document.getElementById("aoe-targets-list");
       container.innerHTML = tableState.seats.map((s, idx) => {
         const isSel = aoeSelectedSeats.has(idx);
+        const selClass = isSel ? (isDmg ? "selected-dmg" : "selected-poison") : "";
+        const statusLabel = isSel ? (isDmg ? "💥 Alvo" : "☣️ Alvo") : "Salvo";
+        const statusColor = isSel ? (isDmg ? "var(--danger)" : "#84cc16") : "var(--text-muted)";
         return `
-          <div class="aoe-target-item ${isSel ? "selected" : ""}" onclick="toggleAoeTarget(${idx})">
+          <div class="aoe-target-item ${selClass}" onclick="toggleAoeTarget(${idx})">
             <div>
               <strong>${s.playerName}</strong>
-              <span style="font-size:0.74rem; color:var(--text-muted); margin-left:6px;">(Vida: ${s.life})</span>
+              <span style="font-size:0.74rem; color:var(--text-muted); margin-left:6px;">
+                (Vida: ${s.life} • Veneno: ${s.poison || 0})
+              </span>
             </div>
-            <span style="font-weight:800; color:${isSel ? "var(--danger)" : "var(--text-muted)"};">${isSel ? "💥 Alvo" : "Salvo"}</span>
+            <span style="font-weight:800; color:${statusColor};">${statusLabel}</span>
           </div>
         `;
       }).join("");
     }
 
-    function confirmAoeDamage() {
-      const dmg = Math.abs(parseInt(document.getElementById("aoe-custom-amount").value, 10) || 0);
-      if (dmg <= 0 || aoeSelectedSeats.size === 0) {
+    function confirmAoeEffect() {
+      const amount = Math.abs(parseInt(document.getElementById("aoe-custom-amount").value, 10) || 0);
+      if (amount <= 0 || aoeSelectedSeats.size === 0) {
         closeModal("aoe-modal");
         return;
       }
+
+      const isDmg = aoeCurrentMode === "damage";
+      const targetCount = aoeSelectedSeats.size;
+      const bannerText = isDmg
+        ? (targetCount >= 3 ? "🌋 DANO EM ÁREA NA MESA!" : "")
+        : (targetCount >= 3 ? "☣️ ONDA TÓXICA NA MESA!" : "");
+
       aoeSelectedSeats.forEach(idx => {
-        if (tableState.seats[idx]) {
-          tableState.seats[idx].life -= dmg;
-          triggerLifeDeltaVisual(idx, -dmg);
+        const seat = tableState.seats[idx];
+        if (!seat) return;
+        if (isDmg) {
+          seat.life -= amount;
+          triggerLifeDeltaVisual(idx, -amount);
+          const isDeadNow = Boolean(getDeathReason(seat));
+          if (isDeadNow) {
+            queueExplicitFx(idx, "ko", "💀 ELIMINADO!", 1, bannerText);
+          } else if (amount >= 10) {
+            queueExplicitFx(idx, "massive", `☄️ LAPADA! -${amount}`, amount, bannerText);
+          } else {
+            queueExplicitFx(idx, "damage", `💥 -${amount}`, amount, bannerText);
+          }
+        } else {
+          seat.poison = (seat.poison || 0) + amount;
+          const isDeadNow = Boolean(getDeathReason(seat));
+          if (isDeadNow) {
+            queueExplicitFx(idx, "ko", "💀 INFECTADO LETAL!", 1, bannerText);
+          } else {
+            queueExplicitFx(idx, "poison", `☣️ INFECTADO! +${amount}`, amount, bannerText);
+          }
         }
       });
+
       closeModal("aoe-modal");
       renderTable();
-      scheduleLiveTableBroadcast(150);
+      scheduleLiveTableBroadcast(120);
     }
 
+    /* EDITOR DE CONTADORES INDIVIDUAIS (TESOURO, TAXA, VENENO) */
     function openCounterEditor(seatIndex, field) {
       if (IS_TV_MODE) return;
       if (field === "cmdDamage") { openCommanderDamageModal(seatIndex); return; }
-      tableState.activeCounterEditor = { seatIndex, field };
+      const initialVal = tableState.seats[seatIndex][field] || 0;
+      tableState.activeCounterEditor = { seatIndex, field, initialVal };
       renderTable();
+    }
+
+    function flushCounterEditorFx() {
+      const ed = tableState.activeCounterEditor;
+      if (!ed) return;
+      const currentVal = tableState.seats[ed.seatIndex]?.[ed.field] || 0;
+      const diff = currentVal - ed.initialVal;
+      if (diff > 0) {
+        if (ed.field === "treasures") {
+          const label = diff >= 10 ? `💰 TESOURO MASSIVO! +${diff}` : `🪙 +${diff} TESOURO!`;
+          queueExplicitFx(ed.seatIndex, "treasure", label, diff);
+        } else if (ed.field === "cmdTax") {
+          queueExplicitFx(ed.seatIndex, "tax", `✨ TAXA CMD +${diff}`, diff);
+        } else if (ed.field === "poison") {
+          const isDead = Boolean(getDeathReason(tableState.seats[ed.seatIndex]));
+          queueExplicitFx(ed.seatIndex, isDead ? "ko" : "poison", isDead ? "💀 INFECTADO LETAL!" : `☣️ INFECTADO! +${diff}`, diff);
+        }
+        ed.initialVal = currentVal;
+      }
     }
 
     function closeCounterEditor() {
       Object.keys(counterHoldTimers).forEach(k => clearTimeout(counterHoldTimers[k]));
       Object.keys(counterRepeatIntervals).forEach(k => clearInterval(counterRepeatIntervals[k]));
+      flushCounterEditorFx();
       tableState.activeCounterEditor = null;
       renderTable();
-      // Envia imediatamente o valor acumulado para a TV disparar as moedas/gosma/taxa de uma vez
-      scheduleLiveTableBroadcast(120);
+      scheduleLiveTableBroadcast(100);
     }
 
     function changeCounter(seatIndex, field, delta) {
@@ -1753,8 +1885,6 @@
       const valEl = document.getElementById(`ce-val-${seatIndex}`);
       const meta = COUNTER_META[field];
       if (valEl && meta) valEl.textContent = meta.format(nextVal);
-      // Debounce maior (1100ms) enquanto o editor está aberto para acumular vários cliques antes da TV animar
-      scheduleLiveTableBroadcast(1100);
     }
 
     function startCounterPress(seatIndex, field, tapStep, holdStep, btnEl) {
@@ -1780,8 +1910,11 @@
       counterDidHold[key] = false;
     }
 
+    /* MODAL AMPLO DE DANO DE COMANDANTE */
     function openCommanderDamageModal(targetSeatIdx) {
       activeCmdDamageTargetSeat = targetSeatIdx;
+      const initialTotal = Object.values(tableState.seats[targetSeatIdx]?.cmdDamageBySeat || {}).reduce((a, b) => a + b, 0);
+      tableState.cmdModalInitialTotal = initialTotal;
       renderCommanderDamageModal();
       document.getElementById("cmd-damage-modal").classList.add("open");
     }
@@ -1828,7 +1961,23 @@
         renderCommanderDamageModal();
         renderTable();
         triggerLifeDeltaVisual(targetSeatIdx, -actualDiff);
-        scheduleLiveTableBroadcast(900);
+      }
+    }
+
+    function flushCommanderModalFx() {
+      const idx = activeCmdDamageTargetSeat;
+      if (idx === null || !tableState.seats[idx]) return;
+      const newTotal = Object.values(tableState.seats[idx].cmdDamageBySeat || {}).reduce((a, b) => a + b, 0);
+      const diff = newTotal - (tableState.cmdModalInitialTotal || 0);
+      if (diff > 0) {
+        const isDead = Boolean(getDeathReason(tableState.seats[idx]));
+        if (isDead) {
+          queueExplicitFx(idx, "ko", "💀 21 DANO CMD!", diff);
+        } else if (diff >= 10) {
+          queueExplicitFx(idx, "cmd-massive", `⚔️ LAPADA CMD! +${diff}`, diff);
+        } else {
+          queueExplicitFx(idx, "cmd", `⚔️ CMD! +${diff}`, diff);
+        }
       }
     }
 
@@ -2233,8 +2382,9 @@
     function closeModal(id) {
       if (id === "oracle-modal" && isRecordingVoice && speechRecognition) { manualStopRequested = true; speechRecognition.stop(); }
       if (id === "cmd-damage-modal") {
+        flushCommanderModalFx();
         activeCmdDamageTargetSeat = null;
-        scheduleLiveTableBroadcast(120);
+        scheduleLiveTableBroadcast(100);
       }
       document.getElementById(id).classList.remove("open");
     }
