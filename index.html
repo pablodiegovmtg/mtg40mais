@@ -894,10 +894,19 @@
       font-size: 0.68rem;
       color: var(--text-muted);
       margin-top: 2px;
+      padding: 2px 4px;
+      border-radius: 5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
+      display: block;
+    }
+
+    .commander-tag:hover,
+    .commander-tag:active {
+      background: rgba(128, 128, 128, 0.16);
+      color: var(--text);
     }
 
     .life-display-area {
@@ -1035,11 +1044,16 @@
     }
 
     @media (orientation: landscape) and (max-height: 520px) {
-      .player-card { padding: 5px 8px; }
-      .commander-tag { display: none; }
-      .life-total { font-size: 2.4rem; }
-      .player-footer { padding-top: 4px; gap: 4px; }
-      .counter-trigger-btn { padding: 4px 2px; font-size: 0.7rem; }
+      .player-card { padding: 4px 7px; }
+      .commander-tag {
+        display: block;
+        font-size: 0.62rem;
+        margin-top: 1px;
+        padding: 1px 2px;
+      }
+      .life-total { font-size: 2.15rem; }
+      .player-footer { padding-top: 3px; gap: 4px; }
+      .counter-trigger-btn { padding: 3px 2px; font-size: 0.68rem; }
       .cmd-quad-btn { height: 28px; font-size: 1.1rem; }
     }
 
@@ -1155,7 +1169,7 @@
 
     .collectr-cards-row {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 10px;
     }
 
@@ -1168,6 +1182,32 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .collectr-player-box:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .player-link-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .player-link-btn:hover {
+      color: var(--accent);
+      text-decoration: underline;
     }
 
     .modal-backdrop {
@@ -1190,7 +1230,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       max-height: 90dvh;
       overflow-y: auto;
       padding: 18px;
@@ -1396,9 +1436,12 @@
 
       <div class="panel">
         <h2>
-          <span>📦 Coleções &amp; Portfólios (Collectr)</span>
+          <span>👥 Jogadores da Liga, Decks &amp; Collectr</span>
           <button class="btn btn-sm btn-gold" onclick="openCollectrModal()">✏️ Meu Link Collectr</button>
         </h2>
+        <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:10px;">
+          Toque em qualquer jogador abaixo para ver todos os decks e o Collectr dele.
+        </p>
         <div id="collectr-cards-container" class="collectr-cards-row"></div>
       </div>
 
@@ -1526,6 +1569,18 @@
       </div>
     </section>
   </main>
+
+  <div class="modal-backdrop" id="player-showcase-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="showcase-player-title" style="margin:0;">⚔️ Decks do Jogador</h3>
+        <button class="btn btn-sm" onclick="closeModal('player-showcase-modal')">✕</button>
+      </div>
+      <div id="showcase-player-stats" class="profile-stat-grid"></div>
+      <div id="showcase-collectr-slot" style="margin-bottom:12px;"></div>
+      <div id="showcase-decks-grid" class="deck-gallery-grid"></div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="profile-modal">
     <div class="modal">
@@ -1682,6 +1737,7 @@
     });
 
     const STORAGE_KEY = "mtg40plus_league_data_v1";
+    const DEVICE_THEME_KEY = "mtg40plus_device_theme_v1";
 
     const defaultData = {
       settings: {
@@ -1690,8 +1746,7 @@
         notice: "Sessões oficiais: Quarta e Sábado • Vida inicial: 40 • Respeitem a coluna dos colegas.",
         startingLife: 40,
         winPoints: 3,
-        adminPassword: "40mais",
-        theme: "dark"
+        adminPassword: "40mais"
       },
       players: [
         { id: "p1", name: "Pablo (GM)", email: "pablodiegov@gmail.com", collectrUrl: "" },
@@ -1705,6 +1760,7 @@
     };
 
     let league = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+    let deviceTheme = localStorage.getItem(DEVICE_THEME_KEY) || "dark";
     let currentUser = null;
     let cloudHasLoadedOnce = false;
     let adminUnlocked = false;
@@ -1734,6 +1790,17 @@
       activeCounterEditor: null,
       seats: []
     };
+
+    function sanitizeLegacyLabels(dataObj) {
+      if (!dataObj || !Array.isArray(dataObj.players)) return;
+      dataObj.players.forEach(p => {
+        if (typeof p.name === "string" && p.name.includes("Comissário")) {
+          p.name = p.name.replace(/Comissário/gi, "GM");
+        }
+      });
+    }
+
+    sanitizeLegacyLabels(league);
 
     function isGmUser() {
       if (adminUnlocked) return true;
@@ -1767,7 +1834,6 @@
       if (IS_TV_MODE) return;
       lastLocalEditAt = Date.now();
 
-      // Apenas jogadores logados e cadastrados podem transmitir para a TV da loja
       if (!canWriteLeagueData()) return;
 
       clearTimeout(liveBroadcastTimer);
@@ -1826,7 +1892,6 @@
       if (!user || !user.email) return false;
       const emailLower = user.email.toLowerCase();
 
-      // GM sempre permanece logado
       if (emailLower === GM_EMAIL) {
         const exists = league.players.some(p => (p.email || "").toLowerCase() === GM_EMAIL);
         if (!exists) {
@@ -1841,7 +1906,6 @@
         return true;
       }
 
-      // Só valida bloqueio depois de confirmar a lista da nuvem (evita deslogar em oscilação de rede)
       if (!cloudHasLoadedOnce) return true;
 
       const matched = league.players.find(p => (p.email || "").toLowerCase() === emailLower);
@@ -1854,6 +1918,65 @@
       }
 
       return true;
+    }
+
+    function openPlayerShowcase(playerId) {
+      const player = league.players.find(p => p.id === playerId);
+      if (!player) return;
+
+      document.getElementById("showcase-player-title").textContent = `⚔️ Perfil & Decks — ${player.name}`;
+
+      const played = league.matches.filter(m => m.participants.includes(player.name)).length;
+      const wins = league.matches.filter(m => m.winnerId === player.id || m.winnerName === player.name).length;
+      const winrate = played > 0 ? Math.round((wins / played) * 100) : 0;
+      const pts = wins * league.settings.winPoints;
+
+      document.getElementById("showcase-player-stats").innerHTML = `
+        <div class="profile-stat-box"><div class="profile-stat-val">${played}</div><div class="profile-stat-lbl">Jogos</div></div>
+        <div class="profile-stat-box"><div class="profile-stat-val">${wins}</div><div class="profile-stat-lbl">Vitórias</div></div>
+        <div class="profile-stat-box"><div class="profile-stat-val">${winrate}%</div><div class="profile-stat-lbl">Winrate</div></div>
+        <div class="profile-stat-box"><div class="profile-stat-val">${pts}</div><div class="profile-stat-lbl">Pontos</div></div>
+      `;
+
+      document.getElementById("showcase-collectr-slot").innerHTML = player.collectrUrl
+        ? `<a href="${player.collectrUrl}" target="_blank" rel="noopener" class="btn btn-gold" style="width:100%; justify-content:center;">📦 Abrir Coleção no Collectr (${player.name.split(" ")[0]})</a>`
+        : `<div style="font-size:0.76rem; color:var(--text-muted); text-align:center; padding:6px; background:var(--surface-2); border-radius:8px;">Coleção Collectr ainda não vinculada por este jogador.</div>`;
+
+      const playerDecks = league.decks.filter(d => d.playerId === player.id);
+      const loggedPlayer = getLoggedLeaguePlayer();
+      const canDelete = isGmUser() || (loggedPlayer && loggedPlayer.id === player.id);
+
+      document.getElementById("showcase-decks-grid").innerHTML = playerDecks.length > 0
+        ? playerDecks.map(d => {
+            const bgStyle = d.art ? `background-image:url('${d.art}')` : "";
+            return `
+              <div class="deck-visual-card">
+                <div class="deck-visual-art" style="${bgStyle}">
+                  <div class="deck-visual-overlay">
+                    <div style="font-weight:800; font-size:0.86rem; color:#fff; line-height:1.2;">${d.commander}</div>
+                    <div style="font-size:0.72rem; color:#fbbf24;">${d.deckName}</div>
+                  </div>
+                </div>
+                <div class="deck-visual-body">
+                  <span style="color:var(--text-muted);">Comandante</span>
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
+                    ${canDelete ? `<button class="btn btn-sm btn-danger" onclick="deleteDeckFromShowcase('${d.id}', '${player.id}')" title="Remover deck">✕</button>` : ""}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="font-size:0.82rem; color:var(--text-muted); grid-column:1/-1; text-align:center; padding:12px 0;">Nenhum deck cadastrado para ${player.name} ainda.</p>`;
+
+      document.getElementById("player-showcase-modal").classList.add("open");
+    }
+
+    async function deleteDeckFromShowcase(deckId, playerId) {
+      if (!confirm("Remover este deck?")) return;
+      league.decks = league.decks.filter(d => d.id !== deckId);
+      await saveData();
+      openPlayerShowcase(playerId);
     }
 
     function openProfileModal() {
@@ -1973,11 +2096,9 @@
       if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) {
         return false;
       }
-      // Evita sobrescrever se você acabou de clicar na mesa nos últimos 2,2 segundos
       if (!IS_TV_MODE && Date.now() - lastLocalEditAt < 2200) {
         return true;
       }
-      // Não interrompe enquanto estiver com o editor de dano de comandante aberto
       if (!IS_TV_MODE && tableState.activeCounterEditor) {
         return true;
       }
@@ -1988,6 +2109,7 @@
       tableState.diceSequence = league.liveTable.diceSequence || null;
       tableState.seats = league.liveTable.seats.map((s, idx) => ({
         ...s,
+        playerName: (s.playerName || "").replace(/Comissário/gi, "GM"),
         rotated: prevRotations[idx] !== undefined ? prevRotations[idx] : (idx < Math.floor((league.liveTable.count || 4) / 2))
       }));
       return true;
@@ -2009,6 +2131,7 @@
         const rows = await res.json();
         if (rows.length > 0 && rows[0].data && rows[0].data.settings) {
           league = rows[0].data;
+          sanitizeLegacyLabels(league);
           cloudHasLoadedOnce = true;
 
           if (league.players[0] && !league.players[0].hasOwnProperty("email") && league.players[0].id === "p1") {
@@ -2040,6 +2163,7 @@
     }
 
     async function saveData() {
+      sanitizeLegacyLabels(league);
       lastLocalEditAt = Date.now();
       if (canWriteLeagueData()) {
         league.liveTable = {
@@ -2129,14 +2253,14 @@
     }
 
     function toggleTheme() {
-      league.settings.theme = league.settings.theme === "dark" ? "light" : "dark";
+      deviceTheme = deviceTheme === "dark" ? "light" : "dark";
+      localStorage.setItem(DEVICE_THEME_KEY, deviceTheme);
       applyTheme();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
     }
 
     function applyTheme() {
-      document.documentElement.setAttribute("data-theme", league.settings.theme);
-      document.getElementById("theme-btn").textContent = league.settings.theme === "dark" ? "☀️" : "🌙";
+      document.documentElement.setAttribute("data-theme", deviceTheme);
+      document.getElementById("theme-btn").textContent = deviceTheme === "dark" ? "☀️" : "🌙";
     }
 
     function setPlayerCount(n) {
@@ -2586,6 +2710,7 @@
                ${playerOptions}
              </select>
              <div class="header-mini-actions">
+               <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="openCommanderSearch(${idx})" title="Escolher Comandante">⚔️</button>
                <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">
                  👑
                </button>
@@ -2603,7 +2728,7 @@
             <div class="player-header">
               ${headerTitleHtml}
             </div>
-            <div class="commander-tag" onclick="openCommanderSearch(${idx})">
+            <div class="commander-tag" onclick="openCommanderSearch(${idx})" title="Toque para escolher ou trocar o comandante">
               ⚔️ ${seat.commanderName}
             </div>
           </div>
@@ -2653,8 +2778,37 @@
     async function openCommanderSearch(seatIndex) {
       if (IS_TV_MODE) return;
       activeSeatForSearch = seatIndex;
+      const seat = tableState.seats[seatIndex];
+      const resultsBox = document.getElementById("scryfall-results");
       document.getElementById("scryfall-query").value = "";
-      document.getElementById("scryfall-results").innerHTML = "";
+      resultsBox.innerHTML = "";
+
+      if (seat && seat.playerId) {
+        const savedDecks = league.decks.filter(d => d.playerId === seat.playerId);
+        if (savedDecks.length > 0) {
+          resultsBox.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-bottom:2px;">Decks salvos de ${seat.playerName.split(" ")[0]}:</div>`;
+          savedDecks.forEach(d => {
+            const item = document.createElement("div");
+            item.className = "scryfall-item";
+            item.innerHTML = `
+              <img src="${d.art || ''}" alt="" />
+              <div>
+                <div style="font-size:0.85rem;font-weight:700;">${d.commander}</div>
+                <div style="font-size:0.72rem;color:var(--gold);">${d.deckName}</div>
+              </div>
+            `;
+            item.onclick = () => {
+              tableState.seats[activeSeatForSearch].commanderName = d.commander;
+              tableState.seats[activeSeatForSearch].commanderArt = d.art || "";
+              closeModal("scryfall-modal");
+              renderTable();
+              scheduleLiveTableBroadcast();
+            };
+            resultsBox.appendChild(item);
+          });
+        }
+      }
+
       document.getElementById("scryfall-modal").classList.add("open");
       setTimeout(() => document.getElementById("scryfall-query").focus(), 100);
     }
@@ -3213,13 +3367,13 @@
         const wins = league.matches.filter(m => m.winnerId === p.id || m.winnerName === p.name).length;
         const winrate = played > 0 ? Math.round((wins / played) * 100) : 0;
         const pts = wins * league.settings.winPoints;
-        return { name: p.name, played, wins, winrate, pts };
+        return { id: p.id, name: p.name, played, wins, winrate, pts };
       }).sort((a, b) => b.pts - a.pts || b.winrate - a.winrate);
 
       document.getElementById("ranking-tbody").innerHTML = stats.map((s, i) => `
         <tr>
           <td><strong>${i + 1}º</strong></td>
-          <td>${s.name}</td>
+          <td><button class="player-link-btn" onclick="openPlayerShowcase('${s.id}')" title="Ver decks e Collectr de ${s.name}">${s.name}</button></td>
           <td>${s.played}</td>
           <td>${s.wins}</td>
           <td>${s.winrate}%</td>
@@ -3230,13 +3384,16 @@
       document.getElementById("collectr-cards-container").innerHTML = league.players.map(p => {
         const deckCount = league.decks.filter(d => d.playerId === p.id).length;
         return `
-          <div class="collectr-player-box">
+          <div class="collectr-player-box" onclick="openPlayerShowcase('${p.id}')" title="Toque para ver os decks e coleção de ${p.name}">
             <div>
-              <div style="font-weight:800; font-size:0.86rem;">${p.name}</div>
-              <div style="font-size:0.72rem; color:var(--text-muted);">${deckCount} deck(s) cadastrado(s)</div>
+              <div style="font-weight:800; font-size:0.88rem; display:flex; justify-content:space-between; align-items:center;">
+                <span>${p.name}</span>
+                <span style="font-size:0.72rem; color:var(--accent);">Ver →</span>
+              </div>
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">⚔️ ${deckCount} deck(s) cadastrado(s)</div>
             </div>
             ${p.collectrUrl
-              ? `<a href="${p.collectrUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-gold" style="justify-content:center;">📦 Abrir Collectr</a>`
+              ? `<a href="${p.collectrUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-sm btn-gold" style="justify-content:center;">📦 Abrir Collectr</a>`
               : `<span style="font-size:0.72rem; color:var(--text-muted); font-style:italic;">Collectr ainda não vinculado</span>`
             }
           </div>
@@ -3256,7 +3413,7 @@
               </div>
             </div>
             <div class="deck-visual-body">
-              <span style="color:var(--text-muted);">Piloto: <strong style="color:var(--text);">${owner.split(" ")[0]}</strong></span>
+              <span style="color:var(--text-muted);">Piloto: <button class="player-link-btn" style="font-size:0.76rem;" onclick="openPlayerShowcase('${d.playerId}')">${owner.split(" ")[0]}</button></span>
               <div style="display:flex; gap:4px; align-items:center;">
                 ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
                 ${canDeleteThisDeck ? `<button class="btn btn-sm btn-danger" onclick="deleteDeckFromProfile('${d.id}')" title="Remover deck">✕</button>` : ""}
@@ -3337,7 +3494,6 @@
 
       await loadFromCloud();
 
-      // Sincronização em tempo real a cada 2,5s entre celular, PC e TV da loja
       setInterval(() => {
         if (!document.hidden) {
           loadFromCloud(true);
