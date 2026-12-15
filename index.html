@@ -393,8 +393,11 @@
     @keyframes skullDrop { 0% { opacity: 0; transform: scale(0.35); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes skullPulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.06); } }
     .dead-center-box { display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; pointer-events: none; animation: skullDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .death-skull { font-size: clamp(2.1rem, 6vh, 3.2rem); line-height: 1; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65)); animation: skullPulse 2.2s ease-in-out infinite 0.35s; }
-    .death-reason { margin-top: 3px; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .death-skull { font-size: clamp(2.8rem, 8vh, 4.4rem); line-height: 1; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.7)); animation: skullPulse 2.2s ease-in-out infinite 0.35s; }
+    .death-reason { margin-top: 12px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; background: rgba(239, 68, 68, 0.22); color: var(--danger); border: 1.5px solid rgba(239, 68, 68, 0.55); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    body.tv-mode .death-skull { font-size: clamp(4.2rem, 13vh, 6.5rem); }
+    body.tv-mode .death-reason { margin-top: 18px; font-size: 1.05rem; padding: 6px 18px; }
 
     .card-bg-art { position: absolute; inset: 0; background-size: cover; background-position: center 20%; opacity: 0.22; pointer-events: none; transition: background-image 0.3s ease, opacity 0.3s ease, filter 0.3s ease; }
     [data-theme="dark"] .card-bg-art { opacity: 0.28; }
@@ -437,6 +440,8 @@
       .life-total { font-size: 2.15rem; }
       .player-footer { padding-top: 3px; gap: 4px; }
       .counter-trigger-btn { padding: 3px 2px; font-size: 0.68rem; }
+      .death-skull { font-size: 2.2rem; }
+      .death-reason { margin-top: 6px; font-size: 0.62rem; padding: 2px 8px; }
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
@@ -1057,7 +1062,6 @@
           globalBanner: ""
         };
       }
-      // Substitui item anterior do mesmo assento no mesmo lote para acumular o total final
       pendingExplicitFx.items = pendingExplicitFx.items.filter(x => x.idx !== seatIndex);
       pendingExplicitFx.items.push({ idx: seatIndex, type, label, amount });
       if (globalBanner) pendingExplicitFx.globalBanner = globalBanner;
@@ -1458,7 +1462,6 @@
         rotated: prevRotations[idx] !== undefined ? prevRotations[idx] : (idx < Math.floor((league.liveTable.count || 4) / 2))
       }));
 
-      // Atualiza balões numéricos de vida em todos os aparelhos
       tableState.seats.forEach((s, idx) => {
         const prev = prevSeatsSnapshot[idx];
         if (prev && s.life !== prev.life) {
@@ -1468,7 +1471,6 @@
 
       if (!IS_TV_MODE) return true;
 
-      // 1) Prioridade máxima: carimbo explícito enviado ao apertar OK (Tesouro, Taxa, Dano Cmd, Área)
       const fx = league.liveTable.lastFx;
       if (fx && fx.batchId && fx.batchId !== lastProcessedFxBatchId) {
         lastProcessedFxBatchId = fx.batchId;
@@ -1481,7 +1483,6 @@
         return true;
       }
 
-      // 2) Fallback para toques diretos de vida (+/-), veneno individual ou monarca
       const tvEvents = [];
       let playersDamagedCount = 0;
       let playersPoisonedCount = 0;
