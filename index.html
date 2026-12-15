@@ -81,13 +81,16 @@
       display: none !important;
     }
 
-    /* MODO TV ESPECTADOR */
+    /* =========================================================
+       MODO TV ESPECTADOR & ANIMAÇÕES DE ARENA (?tv=1)
+       ========================================================= */
     body.tv-mode .nav-tabs,
     body.tv-mode #auth-header-slot,
     body.tv-mode .banner-notice,
     body.tv-mode .table-controls,
     body.tv-mode .header-mini-actions,
-    body.tv-mode .life-touch-zones {
+    body.tv-mode .life-touch-zones,
+    body.tv-mode #local-guest-warning {
       display: none !important;
     }
 
@@ -106,6 +109,7 @@
     body.tv-mode main {
       max-width: 100%;
       padding: 12px 18px;
+      position: relative;
     }
 
     body.tv-mode .player-card {
@@ -131,10 +135,226 @@
       font-size: clamp(4.2rem, 14vh, 7.5rem);
     }
 
+    body.tv-mode .life-delta-badge {
+      top: -32px;
+      font-size: 1.35rem;
+      padding: 4px 14px;
+    }
+
     body.tv-mode .counter-trigger-btn {
       font-size: 1.05rem;
       padding: 10px 8px;
       cursor: default;
+    }
+
+    /* Keyframes de Arena TV */
+    @keyframes tvShakeNormal {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-8px, 4px) rotate(-1.2deg); }
+      30% { transform: translate(8px, -4px) rotate(1.2deg); }
+      45% { transform: translate(-6px, -3px) rotate(-0.8deg); }
+      60% { transform: translate(6px, 3px) rotate(0.8deg); }
+      75% { transform: translate(-3px, 2px) rotate(-0.4deg); }
+    }
+
+    @keyframes tvMegaShake {
+      0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      10% { transform: translate(-14px, 8px) scale(1.03) rotate(-2.2deg); }
+      20% { transform: translate(14px, -8px) scale(0.98) rotate(2.2deg); }
+      30% { transform: translate(-12px, -6px) scale(1.02) rotate(-1.8deg); }
+      40% { transform: translate(12px, 6px) scale(0.99) rotate(1.8deg); }
+      55% { transform: translate(-8px, 4px) rotate(-1deg); }
+      70% { transform: translate(8px, -4px) rotate(1deg); }
+      85% { transform: translate(-4px, 2px) rotate(-0.5deg); }
+    }
+
+    @keyframes tvDamageFlash {
+      0% { box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.45), 0 0 36px rgba(239, 68, 68, 0.85); border-color: #ef4444; }
+      100% { box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0), var(--shadow); }
+    }
+
+    @keyframes tvHealAura {
+      0% { box-shadow: inset 0 0 0 999px rgba(34, 197, 94, 0.35), 0 0 36px rgba(34, 197, 94, 0.8); border-color: #22c55e; }
+      100% { box-shadow: inset 0 0 0 999px rgba(34, 197, 94, 0), var(--shadow); }
+    }
+
+    @keyframes tvPoisonPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #22c55e, 0 0 18px rgba(34, 197, 94, 0.4); border-color: #4ade80; }
+      50% { box-shadow: 0 0 0 4px #22c55e, 0 0 34px rgba(34, 197, 94, 0.85); border-color: #86efac; }
+    }
+
+    @keyframes tvCmdDangerPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #f97316, 0 0 18px rgba(249, 115, 22, 0.45); border-color: #fb923c; }
+      50% { box-shadow: 0 0 0 4px #ef4444, 0 0 32px rgba(239, 68, 68, 0.85); border-color: #ef4444; }
+    }
+
+    @keyframes tvComicPop {
+      0% { transform: scale(0.2) rotate(-14deg); opacity: 0; }
+      22% { transform: scale(1.22) rotate(4deg); opacity: 1; }
+      36% { transform: scale(0.96) rotate(-2deg); opacity: 1; }
+      80% { transform: scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: scale(1.15) translateY(-18px); opacity: 0; }
+    }
+
+    @keyframes tvSlashSweep {
+      0% { transform: translate(-120%, -120%) rotate(35deg) scaleX(0.4); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translate(120%, 120%) rotate(35deg) scaleX(1.3); opacity: 0; }
+    }
+
+    @keyframes tvHealRise {
+      0% { transform: translateY(60%) scaleY(0.4); opacity: 0; }
+      35% { opacity: 0.9; }
+      100% { transform: translateY(-70%) scaleY(1.2); opacity: 0; }
+    }
+
+    @keyframes tvPoisonDrip {
+      0% { transform: translateY(-100%); opacity: 0; }
+      25% { transform: translateY(0%); opacity: 0.95; }
+      80% { transform: translateY(0%); opacity: 0.85; }
+      100% { transform: translateY(-100%); opacity: 0; }
+    }
+
+    @keyframes tvGlobalBanner {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      82% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+    }
+
+    body.tv-mode .player-card.tv-anim-damage {
+      animation: tvShakeNormal 0.55s ease-out, tvDamageFlash 0.95s ease-out;
+    }
+
+    body.tv-mode .player-card.tv-anim-massive {
+      animation: tvMegaShake 0.75s ease-out, tvDamageFlash 1.3s ease-out;
+    }
+
+    body.tv-mode .player-card.tv-anim-heal {
+      animation: tvHealAura 1.1s ease-out;
+    }
+
+    body.tv-mode .player-card.tv-poison-critical {
+      animation: tvPoisonPulse 1.4s infinite;
+    }
+
+    body.tv-mode .player-card.tv-cmd-critical {
+      animation: tvCmdDangerPulse 1.4s infinite;
+    }
+
+    .tv-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tv-fx-badge {
+      padding: 8px 18px;
+      border-radius: 16px;
+      font-weight: 900;
+      font-size: clamp(1.35rem, 3.6vh, 2.1rem);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      border: 3px solid #fff;
+      animation: tvComicPop 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .tv-fx-badge.dmg {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      border-color: #fca5a5;
+    }
+
+    .tv-fx-badge.massive {
+      background: linear-gradient(135deg, #f97316, #b91c1c);
+      color: #fef08a;
+      border-color: #fde047;
+      font-size: clamp(1.55rem, 4.2vh, 2.4rem);
+    }
+
+    .tv-fx-badge.heal {
+      background: linear-gradient(135deg, #16a34a, #065f46);
+      color: #ecfdf5;
+      border-color: #86efac;
+    }
+
+    .tv-fx-badge.poison {
+      background: linear-gradient(135deg, #65a30d, #14532d);
+      color: #ecfccb;
+      border-color: #bef264;
+    }
+
+    .tv-fx-badge.cmd {
+      background: linear-gradient(135deg, #d97706, #9a3412);
+      color: #fef3c7;
+      border-color: #fbbf24;
+    }
+
+    .tv-fx-badge.monarch {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fffbeb;
+      border-color: #fef08a;
+    }
+
+    .tv-fx-badge.ko {
+      background: #111827;
+      color: #ef4444;
+      border-color: #ef4444;
+      font-size: clamp(1.6rem, 4.4vh, 2.5rem);
+    }
+
+    .tv-slash-beam {
+      position: absolute;
+      width: 180%;
+      height: 14px;
+      background: linear-gradient(90deg, transparent, #fde047, #ef4444, transparent);
+      box-shadow: 0 0 24px #ef4444;
+      animation: tvSlashSweep 0.65s ease-out forwards;
+    }
+
+    .tv-heal-beam {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(74, 222, 128, 0.45), transparent 70%);
+      animation: tvHealRise 1.1s ease-out forwards;
+    }
+
+    .tv-poison-ooze {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36%;
+      background: linear-gradient(to bottom, rgba(132, 204, 22, 0.72), rgba(22, 163, 74, 0.25), transparent);
+      border-bottom: 3px dashed rgba(190, 242, 100, 0.7);
+      animation: tvPoisonDrip 1.8s ease-in-out forwards;
+    }
+
+    .tv-global-aoe-banner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      z-index: 90;
+      background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+      color: #fef08a;
+      border: 4px solid #fbbf24;
+      padding: 16px 32px;
+      border-radius: 20px;
+      font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      animation: tvGlobalBanner 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .tv-live-badge {
@@ -157,6 +377,22 @@
       border-radius: 50%;
       background: #ef4444;
       animation: micPulse 1.2s infinite;
+    }
+
+    .guest-sync-alert {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--gold);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     header {
@@ -671,90 +907,6 @@
       line-height: 1;
     }
 
-    .cmd-quad-grid {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin: 6px 0;
-    }
-
-    .cmd-quad-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 6px 7px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 0;
-    }
-
-    .cmd-quad-card.lethal {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.16);
-    }
-
-    .cmd-quad-name {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-      text-align: center;
-    }
-
-    .cmd-quad-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      gap: 4px;
-      margin-top: 2px;
-    }
-
-    .cmd-quad-btn {
-      flex: 1;
-      height: 36px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 1.35rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-
-    .cmd-quad-btn:active,
-    .cmd-quad-btn.pressing {
-      transform: scale(0.92);
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .cmd-quad-val {
-      min-width: 28px;
-      text-align: center;
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .cmd-quad-card.lethal .cmd-quad-val {
-      color: var(--danger);
-    }
-
     .ce-done-btn {
       width: 100%;
       padding: 8px;
@@ -766,6 +918,118 @@
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* MODAL AMPLO DE DANO DE COMANDANTE */
+    .cmd-modal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .cmd-modal-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cmd-modal-row.lethal {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .cmd-modal-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cmd-modal-player {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmd-modal-cmdr {
+      font-size: 0.74rem;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .cmd-modal-bar {
+      height: 5px;
+      background: rgba(128, 128, 128, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      max-width: 170px;
+    }
+
+    .cmd-modal-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .cmd-modal-row.lethal .cmd-modal-bar-fill {
+      background: var(--danger);
+    }
+
+    .cmd-modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cmd-modal-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .cmd-modal-btn:active {
+      transform: scale(0.93);
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .cmd-modal-score {
+      min-width: 42px;
+      text-align: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .cmd-modal-row.lethal .cmd-modal-score {
+      color: var(--danger);
     }
 
     @keyframes skullDrop {
@@ -1054,7 +1318,6 @@
       .life-total { font-size: 2.15rem; }
       .player-footer { padding-top: 3px; gap: 4px; }
       .counter-trigger-btn { padding: 3px 2px; font-size: 0.68rem; }
-      .cmd-quad-btn { height: 28px; font-size: 1.1rem; }
     }
 
     .grid-2 {
@@ -1378,6 +1641,11 @@
 
   <main>
     <section id="view-mesa" class="view active">
+      <div id="local-guest-warning" class="guest-sync-alert" style="display:none;">
+        <span>⚠️ Atalho não logado: alterações só ficam neste aparelho.</span>
+        <button class="btn btn-sm btn-primary" onclick="signInWithGoogle()">G Entrar</button>
+      </div>
+
       <div class="table-controls">
         <div class="btn-group">
           <button class="btn btn-sm" onclick="setPlayerCount(3)">3P</button>
@@ -1502,7 +1770,7 @@
           <div class="panel">
             <h2>Gerenciar Jogadores Autorizados (Whitelist)</h2>
             <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px;">
-              Apenas os e-mails cadastrados abaixo conseguem fazer login, espelhar na TV e salvar partidas.
+              Aqui você acompanha quem já fez login (🟢) e gerencia os e-mails autorizados.
             </p>
             <div class="form-row">
               <input type="text" id="admin-new-player" placeholder="Nome / Apelido" onkeyup="if(event.key==='Enter') adminAddPlayer()" />
@@ -1513,7 +1781,7 @@
               <thead>
                 <tr>
                   <th>Nome</th>
-                  <th>E-mail Autorizado</th>
+                  <th>E-mail &amp; Último Acesso</th>
                   <th style="text-align:right;">Ações</th>
                 </tr>
               </thead>
@@ -1569,6 +1837,22 @@
       </div>
     </section>
   </main>
+
+  <div class="modal-backdrop" id="cmd-damage-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 id="cmd-modal-title" style="margin:0;">⚔️ Dano de Comandante</h3>
+        <button class="btn btn-sm" onclick="closeModal('cmd-damage-modal')">✕</button>
+      </div>
+      <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px;">
+        O dano de comandante também desconta automaticamente da vida total (21 de um mesmo comandante = letal).
+      </p>
+      <div id="cmd-modal-list" class="cmd-modal-list"></div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="closeModal('cmd-damage-modal')">Concluir</button>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="player-showcase-modal">
     <div class="modal">
@@ -1749,11 +2033,11 @@
         adminPassword: "40mais"
       },
       players: [
-        { id: "p1", name: "Pablo (GM)", email: "pablodiegov@gmail.com", collectrUrl: "" },
-        { id: "p2", name: "Ítalo", email: "", collectrUrl: "" },
-        { id: "p3", name: "Ronie", email: "", collectrUrl: "" },
-        { id: "p4", name: "Rafael", email: "", collectrUrl: "" },
-        { id: "p5", name: "Gabriel", email: "", collectrUrl: "" }
+        { id: "p1", name: "Pablo (GM)", email: "pablodiegov@gmail.com", collectrUrl: "", lastLogin: "" },
+        { id: "p2", name: "Ítalo", email: "", collectrUrl: "", lastLogin: "" },
+        { id: "p3", name: "Ronie", email: "", collectrUrl: "", lastLogin: "" },
+        { id: "p4", name: "Rafael", email: "", collectrUrl: "", lastLogin: "" },
+        { id: "p5", name: "Gabriel", email: "", collectrUrl: "", lastLogin: "" }
       ],
       decks: [],
       matches: []
@@ -1765,6 +2049,7 @@
     let cloudHasLoadedOnce = false;
     let adminUnlocked = false;
     let activeSeatForSearch = null;
+    let activeCmdDamageTargetSeat = null;
     let diceTimers = [];
     let judgePhotoBase64 = null;
     let speechRecognition = null;
@@ -1772,6 +2057,8 @@
     let manualStopRequested = false;
     let liveBroadcastTimer = null;
     let lastLocalEditAt = 0;
+    let hasUnsyncedGuestEdits = false;
+    let recordedLoginSessionEmail = "";
 
     const holdTimers = {};
     const repeatIntervals = {};
@@ -1814,6 +2101,16 @@
       return isGmUser() || Boolean(getLoggedLeaguePlayer());
     }
 
+    function updateGuestWarningBanner() {
+      const box = document.getElementById("local-guest-warning");
+      if (!box) return;
+      if (!IS_TV_MODE && hasUnsyncedGuestEdits && !canWriteLeagueData()) {
+        box.style.display = "flex";
+      } else {
+        box.style.display = "none";
+      }
+    }
+
     function copyTvLink() {
       const tvUrl = `${window.location.origin}${window.location.pathname}?tv=1`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1834,7 +2131,14 @@
       if (IS_TV_MODE) return;
       lastLocalEditAt = Date.now();
 
-      if (!canWriteLeagueData()) return;
+      if (!canWriteLeagueData()) {
+        hasUnsyncedGuestEdits = true;
+        updateGuestWarningBanner();
+        return;
+      }
+
+      hasUnsyncedGuestEdits = false;
+      updateGuestWarningBanner();
 
       clearTimeout(liveBroadcastTimer);
       liveBroadcastTimer = setTimeout(async () => {
@@ -1877,6 +2181,7 @@
       if (!confirm("Deseja realmente sair da sua conta Google?")) return;
       await sb.auth.signOut();
       currentUser = null;
+      recordedLoginSessionEmail = "";
       closeModal("profile-modal");
       renderAuthHeader();
       renderAll();
@@ -1893,16 +2198,25 @@
       const emailLower = user.email.toLowerCase();
 
       if (emailLower === GM_EMAIL) {
-        const exists = league.players.some(p => (p.email || "").toLowerCase() === GM_EMAIL);
-        if (!exists) {
-          league.players.unshift({
+        let gmPlayer = league.players.find(p => (p.email || "").toLowerCase() === GM_EMAIL);
+        if (!gmPlayer) {
+          gmPlayer = {
             id: "p1",
             name: "Pablo (GM)",
             email: GM_EMAIL,
-            collectrUrl: ""
-          });
-          if (cloudHasLoadedOnce) await saveData();
+            collectrUrl: "",
+            lastLogin: ""
+          };
+          league.players.unshift(gmPlayer);
         }
+        if (cloudHasLoadedOnce && recordedLoginSessionEmail !== emailLower) {
+          recordedLoginSessionEmail = emailLower;
+          const now = new Date();
+          gmPlayer.lastLogin = `${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+          await saveData();
+        }
+        hasUnsyncedGuestEdits = false;
+        updateGuestWarningBanner();
         return true;
       }
 
@@ -1917,6 +2231,15 @@
         return false;
       }
 
+      if (recordedLoginSessionEmail !== emailLower) {
+        recordedLoginSessionEmail = emailLower;
+        const now = new Date();
+        matched.lastLogin = `${now.toLocaleDateString("pt-BR")} ${now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+        await saveData();
+      }
+
+      hasUnsyncedGuestEdits = false;
+      updateGuestWarningBanner();
       return true;
     }
 
@@ -2083,6 +2406,7 @@
           </button>
         `;
       }
+      updateGuestWarningBanner();
     }
 
     function setSyncStatus(state, text) {
@@ -2092,18 +2416,109 @@
       label.textContent = text;
     }
 
+    function triggerLifeDeltaVisual(seatIndex, diff) {
+      if (!diff) return;
+      deltaAccumulators[seatIndex] = (deltaAccumulators[seatIndex] || 0) + diff;
+      clearTimeout(deltaHideTimers[seatIndex]);
+
+      const deltaEl = document.getElementById(`life-delta-${seatIndex}`);
+      if (deltaEl) {
+        const acc = deltaAccumulators[seatIndex];
+        if (acc !== 0) {
+          deltaEl.textContent = acc > 0 ? `+${acc}` : `${acc}`;
+          deltaEl.className = `life-delta-badge visible ${acc > 0 ? "pos" : "neg"}`;
+        } else {
+          deltaEl.className = "life-delta-badge";
+        }
+      }
+
+      deltaHideTimers[seatIndex] = setTimeout(() => {
+        deltaAccumulators[seatIndex] = 0;
+        const el = document.getElementById(`life-delta-${seatIndex}`);
+        if (el) el.className = "life-delta-badge";
+      }, 2200);
+    }
+
+    /* =========================================================
+       EFEITOS EXAGERADOS DE ARENA EXCLUSIVOS DO MODO TV (?tv=1)
+       ========================================================= */
+    function triggerTvArenaEffect(seatIndex, type, labelText) {
+      if (!IS_TV_MODE) return;
+      const card = document.getElementById(`seat-card-${seatIndex}`);
+      if (!card) return;
+
+      card.classList.remove("tv-anim-damage", "tv-anim-massive", "tv-anim-heal");
+      void card.offsetWidth; // força reinício da animação CSS
+
+      if (type === "damage") card.classList.add("tv-anim-damage");
+      if (type === "massive") card.classList.add("tv-anim-massive");
+      if (type === "heal") card.classList.add("tv-anim-heal");
+
+      const oldFx = card.querySelector(".tv-fx-layer");
+      if (oldFx) oldFx.remove();
+
+      const fxLayer = document.createElement("div");
+      fxLayer.className = "tv-fx-layer";
+
+      let extraBgHtml = "";
+      if (type === "massive") extraBgHtml = `<div class="tv-slash-beam"></div>`;
+      if (type === "heal") extraBgHtml = `<div class="tv-heal-beam"></div>`;
+      if (type === "poison") extraBgHtml = `<div class="tv-poison-ooze"></div>`;
+
+      const badgeClass = type === "massive" ? "massive"
+        : type === "damage" ? "dmg"
+        : type === "heal" ? "heal"
+        : type === "poison" ? "poison"
+        : type === "cmd" ? "cmd"
+        : type === "monarch" ? "monarch"
+        : "ko";
+
+      fxLayer.innerHTML = `
+        ${extraBgHtml}
+        <div class="tv-fx-badge ${badgeClass}">${labelText}</div>
+      `;
+      card.appendChild(fxLayer);
+
+      setTimeout(() => {
+        if (fxLayer.parentNode) fxLayer.remove();
+        card.classList.remove("tv-anim-damage", "tv-anim-massive", "tv-anim-heal");
+      }, 1900);
+    }
+
+    function triggerTvGlobalAoeBanner(text) {
+      if (!IS_TV_MODE) return;
+      const existing = document.querySelector(".tv-global-aoe-banner");
+      if (existing) existing.remove();
+
+      const banner = document.createElement("div");
+      banner.className = "tv-global-aoe-banner";
+      banner.textContent = text;
+      document.body.appendChild(banner);
+      setTimeout(() => {
+        if (banner.parentNode) banner.remove();
+      }, 2250);
+    }
+
     function applyCloudLiveTableIfAvailable() {
       if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) {
         return false;
       }
-      if (!IS_TV_MODE && Date.now() - lastLocalEditAt < 2200) {
+      if (!IS_TV_MODE && (Date.now() - lastLocalEditAt < 2200 || hasUnsyncedGuestEdits)) {
         return true;
       }
       if (!IS_TV_MODE && tableState.activeCounterEditor) {
         return true;
       }
 
+      const prevSeatsSnapshot = tableState.seats.map(s => ({
+        life: s.life,
+        poison: s.poison || 0,
+        cmdTotal: Object.values(s.cmdDamageBySeat || {}).reduce((a, b) => a + b, 0),
+        wasDead: Boolean(getDeathReason(s))
+      }));
+      const prevMonarch = tableState.monarchSeat;
       const prevRotations = tableState.seats.map(s => s.rotated);
+
       tableState.count = league.liveTable.count || 4;
       tableState.monarchSeat = league.liveTable.monarchSeat ?? null;
       tableState.diceSequence = league.liveTable.diceSequence || null;
@@ -2112,6 +2527,57 @@
         playerName: (s.playerName || "").replace(/Comissário/gi, "GM"),
         rotated: prevRotations[idx] !== undefined ? prevRotations[idx] : (idx < Math.floor((league.liveTable.count || 4) / 2))
       }));
+
+      // Calcula eventos ocorridos entre o estado anterior e o novo
+      const tvEvents = [];
+      let playersDamagedCount = 0;
+
+      tableState.seats.forEach((s, idx) => {
+        const prev = prevSeatsSnapshot[idx];
+        if (!prev) return;
+
+        const lifeDiff = s.life - prev.life;
+        const poisonDiff = (s.poison || 0) - prev.poison;
+        const newCmdTotal = Object.values(s.cmdDamageBySeat || {}).reduce((a, b) => a + b, 0);
+        const cmdDiff = newCmdTotal - prev.cmdTotal;
+        const isDeadNow = Boolean(getDeathReason(s));
+
+        if (lifeDiff !== 0) {
+          setTimeout(() => triggerLifeDeltaVisual(idx, lifeDiff), 30);
+        }
+
+        if (IS_TV_MODE) {
+          if (!prev.wasDead && isDeadNow) {
+            tvEvents.push({ idx, type: "ko", label: "💀 ELIMINADO!" });
+          } else if (poisonDiff > 0) {
+            tvEvents.push({ idx, type: "poison", label: `☣️ INFECTADO! +${poisonDiff}` });
+          } else if (cmdDiff > 0) {
+            tvEvents.push({ idx, type: "cmd", label: `⚔️ CMD! +${cmdDiff}` });
+          } else if (lifeDiff <= -10) {
+            playersDamagedCount++;
+            tvEvents.push({ idx, type: "massive", label: `☄️ LAPADA! ${lifeDiff}` });
+          } else if (lifeDiff < 0) {
+            playersDamagedCount++;
+            tvEvents.push({ idx, type: "damage", label: `💥 ${lifeDiff}` });
+          } else if (lifeDiff > 0) {
+            tvEvents.push({ idx, type: "heal", label: `✨ +${lifeDiff}` });
+          }
+
+          if (tableState.monarchSeat === idx && prevMonarch !== idx) {
+            tvEvents.push({ idx, type: "monarch", label: "👑 NOVO MONARCA!" });
+          }
+        }
+      });
+
+      if (IS_TV_MODE && tvEvents.length > 0) {
+        setTimeout(() => {
+          tvEvents.forEach(ev => triggerTvArenaEffect(ev.idx, ev.type, ev.label));
+          if (playersDamagedCount >= 3) {
+            triggerTvGlobalAoeBanner("🌋 DANO EM ÁREA NA MESA!");
+          }
+        }, 60);
+      }
+
       return true;
     }
 
@@ -2345,6 +2811,10 @@
 
     function openCounterEditor(seatIndex, field) {
       if (IS_TV_MODE) return;
+      if (field === "cmdDamage") {
+        openCommanderDamageModal(seatIndex);
+        return;
+      }
       tableState.activeCounterEditor = { seatIndex, field };
       renderTable();
     }
@@ -2397,7 +2867,47 @@
       counterDidHold[key] = false;
     }
 
-    function changeCommanderDamage(targetSeatIdx, sourceSeatIdx, delta) {
+    function openCommanderDamageModal(targetSeatIdx) {
+      activeCmdDamageTargetSeat = targetSeatIdx;
+      renderCommanderDamageModal();
+      document.getElementById("cmd-damage-modal").classList.add("open");
+    }
+
+    function renderCommanderDamageModal() {
+      const idx = activeCmdDamageTargetSeat;
+      if (idx === null || !tableState.seats[idx]) return;
+      const targetSeat = tableState.seats[idx];
+      const map = targetSeat.cmdDamageBySeat || {};
+
+      document.getElementById("cmd-modal-title").textContent = `⚔️ Dano sofrido por ${targetSeat.playerName.split(" ")[0]}`;
+
+      const listEl = document.getElementById("cmd-modal-list");
+      listEl.innerHTML = tableState.seats
+        .map((opp, oppIdx) => {
+          if (oppIdx === idx) return "";
+          const dmg = map[oppIdx] || 0;
+          const pct = Math.min(100, Math.round((dmg / 21) * 100));
+          return `
+            <div class="cmd-modal-row ${dmg >= 21 ? "lethal" : ""}">
+              <div class="cmd-modal-info">
+                <div class="cmd-modal-player">${opp.playerName}</div>
+                <div class="cmd-modal-cmdr">⚔️ ${opp.commanderName}</div>
+                <div class="cmd-modal-bar">
+                  <div class="cmd-modal-bar-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+              <div class="cmd-modal-controls">
+                <button class="cmd-modal-btn" onclick="changeCommanderDamageFromModal(${idx}, ${oppIdx}, -1)">−</button>
+                <div class="cmd-modal-score">${dmg}</div>
+                <button class="cmd-modal-btn" onclick="changeCommanderDamageFromModal(${idx}, ${oppIdx}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function changeCommanderDamageFromModal(targetSeatIdx, sourceSeatIdx, delta) {
       const targetSeat = tableState.seats[targetSeatIdx];
       targetSeat.cmdDamageBySeat = targetSeat.cmdDamageBySeat || {};
       const current = targetSeat.cmdDamageBySeat[sourceSeatIdx] || 0;
@@ -2407,79 +2917,31 @@
       if (actualDiff !== 0) {
         targetSeat.cmdDamageBySeat[sourceSeatIdx] = nextVal;
         targetSeat.life -= actualDiff;
+        renderCommanderDamageModal();
+        renderTable();
+        triggerLifeDeltaVisual(targetSeatIdx, -actualDiff);
+        scheduleLiveTableBroadcast();
       }
-      const valEl = document.getElementById(`cmd-val-${targetSeatIdx}-${sourceSeatIdx}`);
-      const cardEl = document.getElementById(`cmd-quad-${targetSeatIdx}-${sourceSeatIdx}`);
-      if (valEl) valEl.textContent = nextVal;
-      if (cardEl) cardEl.classList.toggle("lethal", nextVal >= 21);
-      scheduleLiveTableBroadcast();
-    }
-
-    function startCmdPress(targetSeatIdx, sourceSeatIdx, direction, btnEl) {
-      const key = `cmd_${targetSeatIdx}_${sourceSeatIdx}_${direction}`;
-      clearTimeout(counterHoldTimers[key]);
-      clearInterval(counterRepeatIntervals[key]);
-      counterDidHold[key] = false;
-      if (btnEl) btnEl.classList.add("pressing");
-
-      counterHoldTimers[key] = setTimeout(() => {
-        counterDidHold[key] = true;
-        changeCommanderDamage(targetSeatIdx, sourceSeatIdx, direction * 10);
-        counterRepeatIntervals[key] = setInterval(() => {
-          changeCommanderDamage(targetSeatIdx, sourceSeatIdx, direction * 10);
-        }, 550);
-      }, 450);
-    }
-
-    function endCmdPress(targetSeatIdx, sourceSeatIdx, direction, btnEl, shouldApplyTap) {
-      const key = `cmd_${targetSeatIdx}_${sourceSeatIdx}_${direction}`;
-      clearTimeout(counterHoldTimers[key]);
-      clearInterval(counterRepeatIntervals[key]);
-      if (btnEl) btnEl.classList.remove("pressing");
-
-      if (shouldApplyTap && !counterDidHold[key]) {
-        changeCommanderDamage(targetSeatIdx, sourceSeatIdx, direction * 1);
-      }
-      counterDidHold[key] = false;
     }
 
     function applyLifeDelta(seatIndex, delta) {
       tableState.seats[seatIndex].life += delta;
       scheduleLiveTableBroadcast();
 
-      deltaAccumulators[seatIndex] = (deltaAccumulators[seatIndex] || 0) + delta;
-      clearTimeout(deltaHideTimers[seatIndex]);
-
       const lifeEl = document.getElementById(`life-val-${seatIndex}`);
-      const deltaEl = document.getElementById(`life-delta-${seatIndex}`);
       const cardEl = document.getElementById(`seat-card-${seatIndex}`);
-
       const seat = tableState.seats[seatIndex];
       const deathReason = getDeathReason(seat);
 
       const wasDead = cardEl && cardEl.classList.contains("dead");
       if (Boolean(deathReason) !== wasDead) {
         renderTable();
+        triggerLifeDeltaVisual(seatIndex, delta);
         return;
       }
 
       if (lifeEl) lifeEl.textContent = seat.life;
-
-      if (deltaEl) {
-        const acc = deltaAccumulators[seatIndex];
-        if (acc !== 0) {
-          deltaEl.textContent = acc > 0 ? `+${acc}` : `${acc}`;
-          deltaEl.className = `life-delta-badge visible ${acc > 0 ? "pos" : "neg"}`;
-        } else {
-          deltaEl.className = "life-delta-badge";
-        }
-      }
-
-      deltaHideTimers[seatIndex] = setTimeout(() => {
-        deltaAccumulators[seatIndex] = 0;
-        const el = document.getElementById(`life-delta-${seatIndex}`);
-        if (el) el.className = "life-delta-badge";
-      }, 1800);
+      triggerLifeDeltaVisual(seatIndex, delta);
     }
 
     function startLifePress(seatIndex, direction, zoneEl) {
@@ -2551,16 +3013,19 @@
     function getCmdDamageSummary(seat, seatIdx) {
       const map = seat.cmdDamageBySeat || {};
       const activeDamages = [];
+      let maxDamage = 0;
       for (let i = 0; i < tableState.count; i++) {
         if (i === seatIdx) continue;
         const val = map[i] || 0;
         if (val > 0) activeDamages.push(val);
+        if (val > maxDamage) maxDamage = val;
       }
-      if (activeDamages.length === 0) return { hasValue: false, text: "0" };
+      if (activeDamages.length === 0) return { hasValue: false, text: "0", maxDamage: 0 };
       activeDamages.sort((a, b) => b - a);
       return {
         hasValue: true,
-        text: activeDamages.slice(0, 2).join("/")
+        text: activeDamages.slice(0, 2).join("/"),
+        maxDamage
       };
     }
 
@@ -2602,6 +3067,11 @@
         const cmdSummary = getCmdDamageSummary(seat, idx);
         const cmdTax = seat.cmdTax || 0;
         const treasures = seat.treasures || 0;
+        const poison = seat.poison || 0;
+
+        // Alertas contínuos de perigo no modo TV
+        const isPoisonCritical = IS_TV_MODE && !isDead && poison >= 8;
+        const isCmdCritical = IS_TV_MODE && !isDead && cmdSummary.maxDamage >= 16;
 
         let diceOverlayHtml = "";
         if (seq) {
@@ -2625,73 +3095,31 @@
 
         let counterEditorHtml = "";
         const ed = tableState.activeCounterEditor;
-        if (!IS_TV_MODE && ed && ed.seatIndex === idx) {
-          if (ed.field === "cmdDamage") {
-            const map = seat.cmdDamageBySeat || {};
-            const oppQuads = tableState.seats
-              .map((opp, oppIdx) => {
-                if (oppIdx === idx) return "";
-                const dmg = map[oppIdx] || 0;
-                const oppShortName = opp.playerName.split(" ")[0];
-                return `
-                  <div id="cmd-quad-${idx}-${oppIdx}" class="cmd-quad-card ${dmg >= 21 ? 'lethal' : ''}">
-                    <div class="cmd-quad-name" title="${opp.playerName}">${oppShortName}</div>
-                    <div class="cmd-quad-controls">
-                      <button class="cmd-quad-btn"
-                        onpointerdown="startCmdPress(${idx}, ${oppIdx}, -1, this)"
-                        onpointerup="endCmdPress(${idx}, ${oppIdx}, -1, this, true)"
-                        onpointerleave="endCmdPress(${idx}, ${oppIdx}, -1, this, false)"
-                        onpointercancel="endCmdPress(${idx}, ${oppIdx}, -1, this, false)">−</button>
-                      <span id="cmd-val-${idx}-${oppIdx}" class="cmd-quad-val">${dmg}</span>
-                      <button class="cmd-quad-btn"
-                        onpointerdown="startCmdPress(${idx}, ${oppIdx}, 1, this)"
-                        onpointerup="endCmdPress(${idx}, ${oppIdx}, 1, this, true)"
-                        onpointerleave="endCmdPress(${idx}, ${oppIdx}, 1, this, false)"
-                        onpointercancel="endCmdPress(${idx}, ${oppIdx}, 1, this, false)">+</button>
-                    </div>
-                  </div>
-                `;
-              })
-              .join("");
-
-            counterEditorHtml = `
-              <div class="counter-editor-overlay">
-                <div class="ce-header">
-                  <span>⚔️ Dano Cmd Sofrido</span>
-                  <span style="font-size:0.65rem;color:var(--text-muted);">segure = ±10</span>
-                </div>
-                <div class="cmd-quad-grid">
-                  ${oppQuads}
-                </div>
-                <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
+        if (!IS_TV_MODE && ed && ed.seatIndex === idx && COUNTER_META[ed.field]) {
+          const meta = COUNTER_META[ed.field];
+          const curVal = seat[ed.field] || 0;
+          counterEditorHtml = `
+            <div class="counter-editor-overlay">
+              <div class="ce-header">
+                <span>${meta.title}</span>
+                <span style="font-size:0.65rem;color:var(--text-muted);">segure = ±10</span>
               </div>
-            `;
-          } else {
-            const meta = COUNTER_META[ed.field];
-            const curVal = seat[ed.field] || 0;
-            counterEditorHtml = `
-              <div class="counter-editor-overlay">
-                <div class="ce-header">
-                  <span>${meta.title}</span>
-                  <span style="font-size:0.65rem;color:var(--text-muted);">segure = ±10</span>
-                </div>
-                <div class="ce-controls">
-                  <button class="ce-big-btn"
-                    onpointerdown="startCounterPress(${idx}, '${ed.field}', -${meta.step}, -${meta.holdStep}, this)"
-                    onpointerup="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, true)"
-                    onpointerleave="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)"
-                    onpointercancel="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)">−</button>
-                  <div id="ce-val-${idx}" class="ce-value">${meta.format(curVal)}</div>
-                  <button class="ce-big-btn"
-                    onpointerdown="startCounterPress(${idx}, '${ed.field}', ${meta.step}, ${meta.holdStep}, this)"
-                    onpointerup="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, true)"
-                    onpointerleave="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)"
-                    onpointercancel="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)">+</button>
-                </div>
-                <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
+              <div class="ce-controls">
+                <button class="ce-big-btn"
+                  onpointerdown="startCounterPress(${idx}, '${ed.field}', -${meta.step}, -${meta.holdStep}, this)"
+                  onpointerup="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, true)"
+                  onpointerleave="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)"
+                  onpointercancel="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)">−</button>
+                <div id="ce-val-${idx}" class="ce-value">${meta.format(curVal)}</div>
+                <button class="ce-big-btn"
+                  onpointerdown="startCounterPress(${idx}, '${ed.field}', ${meta.step}, ${meta.holdStep}, this)"
+                  onpointerup="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, true)"
+                  onpointerleave="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)"
+                  onpointercancel="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)">+</button>
               </div>
-            `;
-          }
+              <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
+            </div>
+          `;
         }
 
         const centerDisplayHtml = isDead
@@ -2719,7 +3147,7 @@
 
         const card = document.createElement("div");
         card.id = `seat-card-${idx}`;
-        card.className = `player-card ${!IS_TV_MODE && seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${isDiceWinner ? "dice-winner" : ""}`;
+        card.className = `player-card ${!IS_TV_MODE && seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${isDiceWinner ? "dice-winner" : ""} ${isPoisonCritical ? "tv-poison-critical" : ""} ${isCmdCritical ? "tv-cmd-critical" : ""}`;
         card.innerHTML = `
           <div class="card-bg-art" style="background-image:url('${seat.commanderArt}')"></div>
           ${diceOverlayHtml}
@@ -2766,12 +3194,21 @@
               ${treasureChestSvg} <strong>${treasures}</strong>
             </button>
 
-            <button class="counter-trigger-btn ${seat.poison > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'poison')" title="Veneno">
-              ☠️ <strong>${seat.poison}</strong>
+            <button class="counter-trigger-btn ${poison > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'poison')" title="Veneno">
+              ☠️ <strong>${poison}</strong>
             </button>
           </div>
         `;
         grid.appendChild(card);
+
+        if (deltaAccumulators[idx] && deltaAccumulators[idx] !== 0) {
+          const dEl = document.getElementById(`life-delta-${idx}`);
+          if (dEl) {
+            const acc = deltaAccumulators[idx];
+            dEl.textContent = acc > 0 ? `+${acc}` : `${acc}`;
+            dEl.className = `life-delta-badge visible ${acc > 0 ? "pos" : "neg"}`;
+          }
+        }
       });
     }
 
@@ -3105,6 +3542,9 @@
         manualStopRequested = true;
         speechRecognition.stop();
       }
+      if (id === "cmd-damage-modal") {
+        activeCmdDamageTargetSeat = null;
+      }
       document.getElementById(id).classList.remove("open");
     }
 
@@ -3252,7 +3692,7 @@
       const name = inputName.value.trim();
       const email = inputEmail.value.trim().toLowerCase();
       if (!name) return;
-      league.players.push({ id: "p_" + Date.now(), name, email, collectrUrl: "" });
+      league.players.push({ id: "p_" + Date.now(), name, email, collectrUrl: "", lastLogin: "" });
       inputName.value = "";
       inputEmail.value = "";
       await saveData();
@@ -3434,17 +3874,25 @@
       `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">Nenhuma partida registrada ainda.</td></tr>`;
 
       if (adminUnlocked) {
-        document.getElementById("admin-players-tbody").innerHTML = league.players.map(p => `
-          <tr>
-            <td>${p.name}</td>
-            <td style="font-size:0.74rem; color:var(--text-muted);">${p.email || "Sem e-mail (bloqueado)"} ${p.collectrUrl ? "• 📦" : ""}</td>
-            <td style="text-align:right; white-space:nowrap;">
-              <button class="btn btn-sm btn-gold" onclick="adminEditPlayerEmail('${p.id}')" title="Definir e-mail Gmail autorizado">✉️ E-mail</button>
-              <button class="btn btn-sm" onclick="adminRenamePlayer('${p.id}')">Nome</button>
-              <button class="btn btn-sm btn-danger" onclick="adminDeletePlayer('${p.id}')">X</button>
-            </td>
-          </tr>
-        `).join("");
+        document.getElementById("admin-players-tbody").innerHTML = league.players.map(p => {
+          const loginBadge = p.lastLogin
+            ? `<span style="color:var(--success); font-weight:700;">🟢 Entrou em ${p.lastLogin}</span>`
+            : `<span style="color:var(--text-muted);">⚪ Nunca entrou</span>`;
+          return `
+            <tr>
+              <td><strong>${p.name}</strong></td>
+              <td style="font-size:0.74rem; color:var(--text-muted);">
+                <div>${p.email || "Sem e-mail (bloqueado)"} ${p.collectrUrl ? "• 📦" : ""}</div>
+                <div style="margin-top:2px;">${loginBadge}</div>
+              </td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button class="btn btn-sm btn-gold" onclick="adminEditPlayerEmail('${p.id}')" title="Definir e-mail Gmail autorizado">✉️ E-mail</button>
+                <button class="btn btn-sm" onclick="adminRenamePlayer('${p.id}')">Nome</button>
+                <button class="btn btn-sm btn-danger" onclick="adminDeletePlayer('${p.id}')">X</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
 
         document.getElementById("admin-decks-tbody").innerHTML = league.decks.map(d => {
           const owner = league.players.find(p => p.id === d.playerId)?.name || "?";
