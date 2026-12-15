@@ -1328,7 +1328,7 @@
     <nav class="nav-tabs">
       <button class="nav-btn active" id="nav-tab-mesa" onclick="switchTab('mesa', this)">Mesa</button>
       <button class="nav-btn" id="nav-tab-liga" onclick="switchTab('liga', this)">Liga & Decks</button>
-      <button class="nav-btn" id="nav-tab-admin" onclick="switchTab('admin', this)">Comissário</button>
+      <button class="nav-btn" id="nav-tab-admin" onclick="switchTab('admin', this)">GM</button>
     </nav>
   </header>
 
@@ -1380,7 +1380,7 @@
         <div class="panel">
           <h2>Cadastrar Meu Deck / Pré-Con</h2>
           <p id="deck-form-hint" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
-            Entre com sua conta Google cadastrada pelo Comissário para adicionar seus decks.
+            Entre com sua conta Google cadastrada pelo GM para adicionar seus decks.
           </p>
           <div class="form-row">
             <select id="public-deck-player"></select>
@@ -1426,9 +1426,9 @@
 
     <section id="view-admin" class="view">
       <div id="admin-lock-screen" class="panel" style="max-width:420px; margin:30px auto; text-align:center;">
-        <h2 style="justify-content:center;">Acesso do Comissário</h2>
+        <h2 style="justify-content:center;">Acesso do GM</h2>
         <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
-          Área exclusiva para gerenciar jogadores autorizados, decks, partidas e regras da liga.
+          Área exclusiva do Game Master para gerenciar jogadores autorizados, decks, partidas e regras da liga.
         </p>
         <div class="form-row">
           <input type="password" id="admin-password-input" placeholder="Senha (padrão: 40mais)" onkeyup="if(event.key==='Enter') unlockAdmin()" />
@@ -1450,7 +1450,7 @@
           </div>
           <div class="form-row">
             <input type="text" id="cfg-notice" placeholder="Aviso no topo da página" />
-            <input type="text" id="cfg-pass" placeholder="Nova senha do Comissário" style="max-width:200px;" />
+            <input type="text" id="cfg-pass" placeholder="Nova senha do GM" style="max-width:200px;" />
             <button class="btn btn-primary" onclick="saveLeagueSettings()">Salvar Configurações</button>
           </div>
         </div>
@@ -1459,7 +1459,7 @@
           <div class="panel">
             <h2>Gerenciar Jogadores Autorizados (Whitelist)</h2>
             <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px;">
-              Apenas os e-mails cadastrados abaixo conseguem fazer login e salvar partidas na liga.
+              Apenas os e-mails cadastrados abaixo conseguem fazer login, espelhar na TV e salvar partidas.
             </p>
             <div class="form-row">
               <input type="text" id="admin-new-player" placeholder="Nome / Apelido" onkeyup="if(event.key==='Enter') adminAddPlayer()" />
@@ -1667,13 +1667,14 @@
     const SUPABASE_URL = "https://iunfdnlhnbjcenancpcr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
     const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
-    const COMMISSIONER_EMAIL = "pablodiegov@gmail.com";
+    const GM_EMAIL = "pablodiegov@gmail.com";
 
     const IS_TV_MODE = new URLSearchParams(window.location.search).get("tv") === "1";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: {
-        flowType: "pkce",
+        flowType: "implicit",
+        storageKey: "mtg40plus_auth_session_v2",
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: true
@@ -1693,7 +1694,7 @@
         theme: "dark"
       },
       players: [
-        { id: "p1", name: "Pablo (Comissário)", email: "pablodiegov@gmail.com", collectrUrl: "" },
+        { id: "p1", name: "Pablo (GM)", email: "pablodiegov@gmail.com", collectrUrl: "" },
         { id: "p2", name: "Ítalo", email: "", collectrUrl: "" },
         { id: "p3", name: "Ronie", email: "", collectrUrl: "" },
         { id: "p4", name: "Rafael", email: "", collectrUrl: "" },
@@ -1705,6 +1706,7 @@
 
     let league = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
     let currentUser = null;
+    let cloudHasLoadedOnce = false;
     let adminUnlocked = false;
     let activeSeatForSearch = null;
     let diceTimers = [];
@@ -1713,6 +1715,7 @@
     let isRecordingVoice = false;
     let manualStopRequested = false;
     let liveBroadcastTimer = null;
+    let lastLocalEditAt = 0;
 
     const holdTimers = {};
     const repeatIntervals = {};
@@ -1732,16 +1735,16 @@
       seats: []
     };
 
-    function isCommissionerUser() {
+    function isGmUser() {
       if (adminUnlocked) return true;
-      if (currentUser && currentUser.email && currentUser.email.toLowerCase() === COMMISSIONER_EMAIL) {
+      if (currentUser && currentUser.email && currentUser.email.toLowerCase() === GM_EMAIL) {
         return true;
       }
       return false;
     }
 
     function canWriteLeagueData() {
-      return isCommissionerUser() || Boolean(getLoggedLeaguePlayer());
+      return isGmUser() || Boolean(getLoggedLeaguePlayer());
     }
 
     function copyTvLink() {
@@ -1762,9 +1765,15 @@
 
     function scheduleLiveTableBroadcast() {
       if (IS_TV_MODE) return;
+      lastLocalEditAt = Date.now();
+
+      // Apenas jogadores logados e cadastrados podem transmitir para a TV da loja
+      if (!canWriteLeagueData()) return;
+
       clearTimeout(liveBroadcastTimer);
       liveBroadcastTimer = setTimeout(async () => {
         try {
+          lastLocalEditAt = Date.now();
           league.liveTable = {
             updatedAt: Date.now(),
             count: tableState.count,
@@ -1783,7 +1792,7 @@
             body: JSON.stringify({ id: "main", data: league })
           });
         } catch (e) {}
-      }, 800);
+      }, 650);
     }
 
     async function signInWithGoogle() {
@@ -1817,28 +1826,30 @@
       if (!user || !user.email) return false;
       const emailLower = user.email.toLowerCase();
 
-      // Comissário sempre entra; se não estiver na lista, recria automaticamente
-      if (emailLower === COMMISSIONER_EMAIL) {
-        const exists = league.players.some(p => (p.email || "").toLowerCase() === COMMISSIONER_EMAIL);
+      // GM sempre permanece logado
+      if (emailLower === GM_EMAIL) {
+        const exists = league.players.some(p => (p.email || "").toLowerCase() === GM_EMAIL);
         if (!exists) {
           league.players.unshift({
             id: "p1",
-            name: "Pablo (Comissário)",
-            email: COMMISSIONER_EMAIL,
+            name: "Pablo (GM)",
+            email: GM_EMAIL,
             collectrUrl: ""
           });
-          await saveData();
+          if (cloudHasLoadedOnce) await saveData();
         }
         return true;
       }
 
-      // Verifica se o e-mail está cadastrado na Whitelist do Comissário
+      // Só valida bloqueio depois de confirmar a lista da nuvem (evita deslogar em oscilação de rede)
+      if (!cloudHasLoadedOnce) return true;
+
       const matched = league.players.find(p => (p.email || "").toLowerCase() === emailLower);
       if (!matched) {
         await sb.auth.signOut();
         currentUser = null;
         renderAuthHeader();
-        alert(`Acesso restrito (${user.email}): este e-mail ainda não foi cadastrado pelo Comissário na aba "Comissário". Peça ao Pablo para adicionar seu e-mail na liga!`);
+        alert(`Acesso restrito (${user.email}): este e-mail ainda não foi cadastrado pelo GM na aba "GM". Peça ao Pablo para adicionar seu e-mail na liga!`);
         return false;
       }
 
@@ -1944,7 +1955,7 @@
         `;
       } else {
         slot.innerHTML = `
-          <button class="auth-btn" onclick="signInWithGoogle()" title="Entrar com sua conta Google cadastrada pelo Comissário">
+          <button class="auth-btn" onclick="signInWithGoogle()" title="Entrar com sua conta Google cadastrada pelo GM">
             <span style="color:#4285F4;font-weight:900;">G</span><span>Entrar</span>
           </button>
         `;
@@ -1956,6 +1967,30 @@
       const label = document.getElementById("sync-label");
       dot.className = `sync-dot ${state}`;
       label.textContent = text;
+    }
+
+    function applyCloudLiveTableIfAvailable() {
+      if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) {
+        return false;
+      }
+      // Evita sobrescrever se você acabou de clicar na mesa nos últimos 2,2 segundos
+      if (!IS_TV_MODE && Date.now() - lastLocalEditAt < 2200) {
+        return true;
+      }
+      // Não interrompe enquanto estiver com o editor de dano de comandante aberto
+      if (!IS_TV_MODE && tableState.activeCounterEditor) {
+        return true;
+      }
+
+      const prevRotations = tableState.seats.map(s => s.rotated);
+      tableState.count = league.liveTable.count || 4;
+      tableState.monarchSeat = league.liveTable.monarchSeat ?? null;
+      tableState.diceSequence = league.liveTable.diceSequence || null;
+      tableState.seats = league.liveTable.seats.map((s, idx) => ({
+        ...s,
+        rotated: prevRotations[idx] !== undefined ? prevRotations[idx] : (idx < Math.floor((league.liveTable.count || 4) / 2))
+      }));
+      return true;
     }
 
     async function loadFromCloud(silent = false) {
@@ -1974,17 +2009,16 @@
         const rows = await res.json();
         if (rows.length > 0 && rows[0].data && rows[0].data.settings) {
           league = rows[0].data;
+          cloudHasLoadedOnce = true;
+
           if (league.players[0] && !league.players[0].hasOwnProperty("email") && league.players[0].id === "p1") {
-            league.players[0].email = COMMISSIONER_EMAIL;
+            league.players[0].email = GM_EMAIL;
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
           setSyncStatus("online", "Online");
 
-          if (IS_TV_MODE && league.liveTable && Array.isArray(league.liveTable.seats)) {
-            tableState.count = league.liveTable.count || 4;
-            tableState.monarchSeat = league.liveTable.monarchSeat ?? null;
-            tableState.diceSequence = league.liveTable.diceSequence || null;
-            tableState.seats = league.liveTable.seats;
+          const hasLiveTable = applyCloudLiveTableIfAvailable();
+          if (IS_TV_MODE) {
             renderTable();
             return;
           }
@@ -1992,9 +2026,12 @@
           if (currentUser) {
             await validateAuthorizedGoogleUser(currentUser);
           }
-          initTableSeats(tableState.count, true);
+
+          if (!hasLiveTable) {
+            initTableSeats(tableState.count, true);
+          }
           renderAll();
-        } else {
+        } else if (!silent) {
           await saveData();
         }
       } catch (err) {
@@ -2003,13 +2040,16 @@
     }
 
     async function saveData() {
-      league.liveTable = {
-        updatedAt: Date.now(),
-        count: tableState.count,
-        monarchSeat: tableState.monarchSeat,
-        diceSequence: tableState.diceSequence,
-        seats: tableState.seats
-      };
+      lastLocalEditAt = Date.now();
+      if (canWriteLeagueData()) {
+        league.liveTable = {
+          updatedAt: Date.now(),
+          count: tableState.count,
+          monarchSeat: tableState.monarchSeat,
+          diceSequence: tableState.diceSequence,
+          seats: tableState.seats
+        };
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
       renderAll();
       try {
@@ -2861,10 +2901,10 @@
       const sel = document.getElementById("collectr-player-select");
       const hint = document.getElementById("collectr-modal-hint");
       const loggedPlayer = getLoggedLeaguePlayer();
-      const canManageAll = isCommissionerUser();
+      const canManageAll = isGmUser();
 
       if (!canWriteLeagueData()) {
-        alert("Apenas jogadores cadastrados pelo Comissário podem vincular o Collectr. Faça login com seu Google autorizado no topo!");
+        alert("Apenas jogadores cadastrados pelo GM podem vincular o Collectr. Faça login com seu Google autorizado no topo!");
         signInWithGoogle();
         return;
       }
@@ -2874,7 +2914,7 @@
         sel.innerHTML = league.players.map(p =>
           `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
         ).join("");
-        hint.textContent = "Modo Comissário: você pode editar o link Collectr de qualquer jogador da liga.";
+        hint.textContent = "👑 Modo GM: você pode editar o link Collectr de qualquer jogador da liga.";
       } else {
         sel.disabled = true;
         sel.innerHTML = `<option value="${loggedPlayer.id}" selected>${loggedPlayer.name}</option>`;
@@ -2894,7 +2934,7 @@
     async function savePlayerCollectr() {
       const pid = document.getElementById("collectr-player-select").value;
       const loggedPlayer = getLoggedLeaguePlayer();
-      if (!isCommissionerUser() && (!loggedPlayer || loggedPlayer.id !== pid)) {
+      if (!isGmUser() && (!loggedPlayer || loggedPlayer.id !== pid)) {
         alert("Você só pode editar o link da sua própria conta.");
         return;
       }
@@ -2916,13 +2956,13 @@
 
     function openSaveMatchModal() {
       if (!canWriteLeagueData()) {
-        alert("Apenas jogadores cadastrados pelo Comissário podem salvar partidas no ranking. Clique em 'G Entrar' no topo com seu Gmail autorizado!");
+        alert("Apenas jogadores cadastrados pelo GM podem salvar partidas no ranking. Clique em 'G Entrar' no topo com seu Gmail autorizado!");
         signInWithGoogle();
         return;
       }
 
       const loggedPlayer = getLoggedLeaguePlayer();
-      const authorLabel = loggedPlayer ? loggedPlayer.name : "Pablo (Comissário)";
+      const authorLabel = loggedPlayer ? loggedPlayer.name : "Pablo (GM)";
       document.getElementById("save-match-author-hint").textContent = `Registrando como: ${authorLabel}`;
 
       const select = document.getElementById("match-winner-select");
@@ -2942,7 +2982,7 @@
       const winnerSeat = tableState.seats[winnerIdx];
       const rawNotes = document.getElementById("match-notes").value.trim();
       const loggedPlayer = getLoggedLeaguePlayer();
-      const recordedBy = loggedPlayer ? loggedPlayer.name.split(" ")[0] : "Comissário";
+      const recordedBy = loggedPlayer ? loggedPlayer.name.split(" ")[0] : "GM";
 
       league.matches.unshift({
         id: "m_" + Date.now(),
@@ -2962,10 +3002,10 @@
 
     async function addDeckFromPublic() {
       const loggedPlayer = getLoggedLeaguePlayer();
-      const canManageAll = isCommissionerUser();
+      const canManageAll = isGmUser();
 
       if (!canWriteLeagueData()) {
-        alert("Apenas jogadores cadastrados pelo Comissário podem adicionar decks. Clique em 'G Entrar' no topo!");
+        alert("Apenas jogadores cadastrados pelo GM podem adicionar decks. Clique em 'G Entrar' no topo!");
         signInWithGoogle();
         return;
       }
@@ -3144,7 +3184,7 @@
       document.getElementById("total-matches-badge").textContent = `${league.matches.length} partidas`;
 
       const loggedPlayer = getLoggedLeaguePlayer();
-      const canManageAll = isCommissionerUser();
+      const canManageAll = isGmUser();
       const deckPlayerSel = document.getElementById("public-deck-player");
       const deckHint = document.getElementById("deck-form-hint");
       const addDeckBtn = document.getElementById("btn-add-public-deck");
@@ -3154,7 +3194,7 @@
         deckPlayerSel.innerHTML = league.players.map(p =>
           `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`
         ).join("");
-        deckHint.textContent = "👑 Modo Comissário: você pode cadastrar decks para qualquer jogador da liga.";
+        deckHint.textContent = "👑 Modo GM: você pode cadastrar decks para qualquer jogador da liga.";
         addDeckBtn.textContent = "Adicionar Deck";
       } else if (loggedPlayer) {
         deckPlayerSel.disabled = true;
@@ -3164,7 +3204,7 @@
       } else {
         deckPlayerSel.disabled = true;
         deckPlayerSel.innerHTML = `<option value="">Acesso restrito a jogadores cadastrados</option>`;
-        deckHint.textContent = "Apenas jogadores autorizados pelo Comissário podem cadastrar decks. Clique em 'G Entrar' no topo.";
+        deckHint.textContent = "Apenas jogadores autorizados pelo GM podem cadastrar decks. Clique em 'G Entrar' no topo.";
         addDeckBtn.textContent = "Entrar para Cadastrar";
       }
 
@@ -3286,18 +3326,8 @@
         if (tvBadge) tvBadge.style.display = "inline-flex";
       }
 
-      initTableSeats(4);
+      initTableSeats(4, true);
       renderAll();
-
-      const params = new URLSearchParams(window.location.search);
-      const authCode = params.get("code");
-      if (authCode) {
-        const { data: exchanged } = await sb.auth.exchangeCodeForSession(authCode);
-        if (exchanged?.session?.user) {
-          currentUser = exchanged.session.user;
-        }
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
 
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -3307,13 +3337,16 @@
 
       await loadFromCloud();
 
-      if (IS_TV_MODE) {
-        setInterval(() => loadFromCloud(true), 2500);
-      }
+      // Sincronização em tempo real a cada 2,5s entre celular, PC e TV da loja
+      setInterval(() => {
+        if (!document.hidden) {
+          loadFromCloud(true);
+        }
+      }, 2500);
 
       sb.auth.onAuthStateChange(async (_event, session) => {
         currentUser = session?.user || null;
-        if (currentUser) {
+        if (currentUser && cloudHasLoadedOnce) {
           await validateAuthorizedGoogleUser(currentUser);
         }
         renderAuthHeader();
