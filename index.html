@@ -1032,6 +1032,10 @@
       return isGmUser() || Boolean(getLoggedLeaguePlayer());
     }
 
+    function isPlayerDropdownOpen() {
+      return Boolean(document.activeElement && document.activeElement.classList.contains("player-select"));
+    }
+
     function updateGuestWarningBanner() {
       const box = document.getElementById("local-guest-warning");
       if (!box) return;
@@ -1440,7 +1444,7 @@
     function applyCloudLiveTableIfAvailable() {
       if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) return false;
       if (!IS_TV_MODE && (Date.now() - lastLocalEditAt < 2200 || hasUnsyncedGuestEdits)) return true;
-      if (!IS_TV_MODE && (tableState.activeCounterEditor || activeCmdDamageTargetSeat !== null)) return true;
+      if (!IS_TV_MODE && (tableState.activeCounterEditor || activeCmdDamageTargetSeat !== null || isPlayerDropdownOpen())) return true;
 
       const prevSeatsSnapshot = tableState.seats.map(s => ({
         life: s.life,
@@ -1511,7 +1515,7 @@
         } else if (treasureDiff >= 10) {
           tvEvents.push({ idx, type: "treasure", label: `💰 TESOURO MASSIVO! +${treasureDiff}`, amount: treasureDiff });
         } else if (treasureDiff > 0) {
-          tvEvents.push({ idx, type: "treasure", label: `💰 +${treasureDiff} TESOURO!`, amount: treasureDiff });
+          tvEvents.push({ idx, type: "treasure", label: `🪙 +${treasureDiff} TESOURO!`, amount: treasureDiff });
         } else if (taxDiff > 0) {
           tvEvents.push({ idx, type: "tax", label: `✨ TAXA CMD +${taxDiff}`, amount: taxDiff });
         } else if (lifeDiff <= -10) {
@@ -1857,7 +1861,7 @@
       const diff = currentVal - ed.initialVal;
       if (diff > 0) {
         if (ed.field === "treasures") {
-          const label = diff >= 10 ? `💰 TESOURO MASSIVO! +${diff}` : `💰 +${diff} TESOURO!`;
+          const label = diff >= 10 ? `💰 TESOURO MASSIVO! +${diff}` : `🪙 +${diff} TESOURO!`;
           queueExplicitFx(ed.seatIndex, "treasure", label, diff);
         } else if (ed.field === "cmdTax") {
           queueExplicitFx(ed.seatIndex, "tax", `✨ TAXA CMD +${diff}`, diff);
@@ -2035,6 +2039,9 @@
         tableState.seats[seatIndex].commanderName = playerDeck ? playerDeck.commander : "Comandante...";
         tableState.seats[seatIndex].commanderArt = playerDeck ? (playerDeck.art || "") : "";
       }
+      if (document.activeElement && document.activeElement.classList.contains("player-select")) {
+        document.activeElement.blur();
+      }
       renderTable();
       scheduleLiveTableBroadcast();
     }
@@ -2071,7 +2078,7 @@
 
     const COUNTER_META = {
       cmdTax:    { title: "✨ Taxa de Comandante", step: 2, holdStep: 10, format: v => `+${v}` },
-      treasures: { title: "💰 Fichas de Tesouro",  step: 1, holdStep: 10, format: v => `${v}` },
+      treasures: { title: "🪙 Fichas de Tesouro",  step: 1, holdStep: 10, format: v => `${v}` },
       poison:    { title: "☠️ Marcadores Veneno",  step: 1, holdStep: 10, format: v => `${v}` }
     };
 
@@ -2658,7 +2665,7 @@
         `).join("");
       }
 
-      if (!tableState.activeCounterEditor && activeCmdDamageTargetSeat === null) {
+      if (!tableState.activeCounterEditor && activeCmdDamageTargetSeat === null && !isPlayerDropdownOpen()) {
         renderTable();
       }
     }
