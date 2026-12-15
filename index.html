@@ -46,108 +46,31 @@
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      padding-left: env(safe-area-inset-left);
-      padding-right: env(safe-area-inset-right);
+      background-color: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       transition: background-color 0.2s, color 0.2s;
     }
+    body.in-table-mode { height: 100dvh; overflow: hidden; }
+    body.focus-mode header, body.focus-mode .banner-notice { display: none !important; }
 
-    body.in-table-mode {
-      height: 100dvh;
-      overflow: hidden;
-    }
+    /* MODO TV ESPECTADOR & ANIMAÇÕES DE ARENA (?tv=1) */
+    body.tv-mode .nav-tabs, body.tv-mode #auth-header-slot, body.tv-mode .banner-notice,
+    body.tv-mode .table-controls, body.tv-mode .header-mini-actions, body.tv-mode .life-touch-zones,
+    body.tv-mode #local-guest-warning { display: none !important; }
+    body.tv-mode header { padding: 10px 18px; }
+    body.tv-mode .brand h1 { font-size: 1.35rem; }
+    body.tv-mode .brand span { font-size: 0.9rem; }
+    body.tv-mode main { max-width: 100%; padding: 12px 18px; position: relative; }
+    body.tv-mode .player-card { transform: none !important; padding: 14px 18px; border-width: 2px; }
+    body.tv-mode .player-name-tv { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+    body.tv-mode .commander-tag { font-size: 0.98rem; font-weight: 600; color: var(--gold); cursor: default; }
+    body.tv-mode .life-total { font-size: clamp(4.2rem, 14vh, 7.5rem); }
+    body.tv-mode .life-delta-badge { top: -32px; font-size: 1.35rem; padding: 4px 14px; }
+    body.tv-mode .counter-trigger-btn { font-size: 1.05rem; padding: 10px 8px; cursor: default; }
 
-    body.focus-mode header,
-    body.focus-mode .banner-notice {
-      display: none !important;
-    }
-
-    /* =========================================================
-       MODO TV ESPECTADOR & ANIMAÇÕES DE ARENA (?tv=1)
-       ========================================================= */
-    body.tv-mode .nav-tabs,
-    body.tv-mode #auth-header-slot,
-    body.tv-mode .banner-notice,
-    body.tv-mode .table-controls,
-    body.tv-mode .header-mini-actions,
-    body.tv-mode .life-touch-zones,
-    body.tv-mode #local-guest-warning {
-      display: none !important;
-    }
-
-    body.tv-mode header {
-      padding: 10px 18px;
-    }
-
-    body.tv-mode .brand h1 {
-      font-size: 1.35rem;
-    }
-
-    body.tv-mode .brand span {
-      font-size: 0.9rem;
-    }
-
-    body.tv-mode main {
-      max-width: 100%;
-      padding: 12px 18px;
-      position: relative;
-    }
-
-    body.tv-mode .player-card {
-      transform: none !important;
-      padding: 14px 18px;
-      border-width: 2px;
-    }
-
-    body.tv-mode .player-name-tv {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    body.tv-mode .commander-tag {
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: var(--gold);
-      cursor: default;
-    }
-
-    body.tv-mode .life-total {
-      font-size: clamp(4.2rem, 14vh, 7.5rem);
-    }
-
-    body.tv-mode .life-delta-badge {
-      top: -32px;
-      font-size: 1.35rem;
-      padding: 4px 14px;
-    }
-
-    body.tv-mode .counter-trigger-btn {
-      font-size: 1.05rem;
-      padding: 10px 8px;
-      cursor: default;
-    }
-
-    /* Keyframes de Arena TV */
     @keyframes tvShakeNormal {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
       15% { transform: translate(-8px, 4px) rotate(-1.2deg); }
@@ -156,7 +79,6 @@
       60% { transform: translate(6px, 3px) rotate(0.8deg); }
       75% { transform: translate(-3px, 2px) rotate(-0.4deg); }
     }
-
     @keyframes tvMegaShake {
       0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
       10% { transform: translate(-15px, 9px) scale(1.035) rotate(-2.4deg); }
@@ -167,37 +89,30 @@
       70% { transform: translate(9px, -5px) rotate(1.1deg); }
       85% { transform: translate(-4px, 2px) rotate(-0.5deg); }
     }
-
     @keyframes tvDamageFlash {
       0% { box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.45), 0 0 36px rgba(239, 68, 68, 0.85); border-color: #ef4444; }
       100% { box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0), var(--shadow); }
     }
-
     @keyframes tvCmdFlash {
       0% { box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.48), 0 0 42px rgba(239, 68, 68, 0.9); border-color: #fbbf24; }
       100% { box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0), var(--shadow); }
     }
-
     @keyframes tvGoldFlash {
       0% { box-shadow: inset 0 0 0 999px rgba(251, 191, 36, 0.36), 0 0 38px rgba(251, 191, 36, 0.85); border-color: #fbbf24; }
       100% { box-shadow: inset 0 0 0 999px rgba(251, 191, 36, 0), var(--shadow); }
     }
-
     @keyframes tvHealAura {
       0% { box-shadow: inset 0 0 0 999px rgba(34, 197, 94, 0.35), 0 0 36px rgba(34, 197, 94, 0.8); border-color: #22c55e; }
       100% { box-shadow: inset 0 0 0 999px rgba(34, 197, 94, 0), var(--shadow); }
     }
-
     @keyframes tvPoisonPulse {
       0%, 100% { box-shadow: 0 0 0 2px #22c55e, 0 0 18px rgba(34, 197, 94, 0.4); border-color: #4ade80; }
       50% { box-shadow: 0 0 0 4px #22c55e, 0 0 34px rgba(34, 197, 94, 0.85); border-color: #86efac; }
     }
-
     @keyframes tvCmdDangerPulse {
       0%, 100% { box-shadow: 0 0 0 2px #f97316, 0 0 18px rgba(249, 115, 22, 0.45); border-color: #fb923c; }
       50% { box-shadow: 0 0 0 4px #ef4444, 0 0 32px rgba(239, 68, 68, 0.85); border-color: #ef4444; }
     }
-
     @keyframes tvComicPop {
       0% { transform: scale(0.2) rotate(-14deg); opacity: 0; }
       20% { transform: scale(1.22) rotate(4deg); opacity: 1; }
@@ -205,39 +120,33 @@
       82% { transform: scale(1) rotate(0deg); opacity: 1; }
       100% { transform: scale(1.14) translateY(-18px); opacity: 0; }
     }
-
     @keyframes tvSlashSweep {
       0% { transform: translate(-120%, -120%) rotate(35deg) scaleX(0.4); opacity: 0; }
       30% { opacity: 1; }
       100% { transform: translate(120%, 120%) rotate(35deg) scaleX(1.3); opacity: 0; }
     }
-
     @keyframes tvSlashCrossReverse {
       0% { transform: translate(120%, -120%) rotate(-35deg) scaleX(0.4); opacity: 0; }
       30% { opacity: 1; }
       100% { transform: translate(-120%, 120%) rotate(-35deg) scaleX(1.3); opacity: 0; }
     }
-
     @keyframes tvHealRise {
       0% { transform: translateY(60%) scaleY(0.4); opacity: 0; }
       35% { opacity: 0.9; }
       100% { transform: translateY(-70%) scaleY(1.2); opacity: 0; }
     }
-
     @keyframes tvPoisonDripFull {
       0% { transform: translateY(-105%); opacity: 0; }
       22% { transform: translateY(0%); opacity: 0.96; }
       80% { transform: translateY(0%); opacity: 0.9; }
       100% { transform: translateY(105%); opacity: 0; }
     }
-
     @keyframes tvCoinDrop {
       0% { transform: translateY(-40px) rotate(0deg) scale(0.7); opacity: 0; }
       15% { opacity: 1; }
       85% { opacity: 1; }
       100% { transform: translateY(420px) rotate(540deg) scale(1.1); opacity: 0; }
     }
-
     @keyframes tvGlobalBanner {
       0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
       18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
@@ -245,296 +154,66 @@
       100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
     }
 
-    body.tv-mode .player-card.tv-anim-damage {
-      animation: tvShakeNormal 0.55s ease-out, tvDamageFlash 0.95s ease-out;
-    }
+    body.tv-mode .player-card.tv-anim-damage { animation: tvShakeNormal 0.55s ease-out, tvDamageFlash 0.95s ease-out; }
+    body.tv-mode .player-card.tv-anim-massive { animation: tvMegaShake 0.8s ease-out, tvDamageFlash 1.3s ease-out; }
+    body.tv-mode .player-card.tv-anim-cmd { animation: tvShakeNormal 0.6s ease-out, tvCmdFlash 1.1s ease-out; }
+    body.tv-mode .player-card.tv-anim-cmd-massive { animation: tvMegaShake 0.85s ease-out, tvCmdFlash 1.35s ease-out; }
+    body.tv-mode .player-card.tv-anim-treasure { animation: tvGoldFlash 1.15s ease-out; }
+    body.tv-mode .player-card.tv-anim-heal { animation: tvHealAura 1.1s ease-out; }
+    body.tv-mode .player-card.tv-poison-critical { animation: tvPoisonPulse 1.4s infinite; }
+    body.tv-mode .player-card.tv-cmd-critical { animation: tvCmdDangerPulse 1.4s infinite; }
 
-    body.tv-mode .player-card.tv-anim-massive {
-      animation: tvMegaShake 0.8s ease-out, tvDamageFlash 1.3s ease-out;
-    }
-
-    body.tv-mode .player-card.tv-anim-cmd {
-      animation: tvShakeNormal 0.6s ease-out, tvCmdFlash 1.1s ease-out;
-    }
-
-    body.tv-mode .player-card.tv-anim-cmd-massive {
-      animation: tvMegaShake 0.85s ease-out, tvCmdFlash 1.35s ease-out;
-    }
-
-    body.tv-mode .player-card.tv-anim-treasure {
-      animation: tvGoldFlash 1.15s ease-out;
-    }
-
-    body.tv-mode .player-card.tv-anim-heal {
-      animation: tvHealAura 1.1s ease-out;
-    }
-
-    body.tv-mode .player-card.tv-poison-critical {
-      animation: tvPoisonPulse 1.4s infinite;
-    }
-
-    body.tv-mode .player-card.tv-cmd-critical {
-      animation: tvCmdDangerPulse 1.4s infinite;
-    }
-
-    .tv-fx-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 25;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .tv-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .tv-fx-badge {
-      position: relative;
-      z-index: 5;
-      padding: 8px 18px;
-      border-radius: 16px;
-      font-weight: 900;
-      font-size: clamp(1.35rem, 3.6vh, 2.1rem);
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
-      border: 3px solid #fff;
-      animation: tvComicPop 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      text-align: center;
-      line-height: 1.1;
+      position: relative; z-index: 5; padding: 8px 18px; border-radius: 16px; font-weight: 900;
+      font-size: clamp(1.35rem, 3.6vh, 2.1rem); letter-spacing: 0.02em; text-transform: uppercase;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65); border: 3px solid #fff;
+      animation: tvComicPop 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; text-align: center; line-height: 1.1;
     }
+    .tv-fx-badge.dmg { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; border-color: #fca5a5; }
+    .tv-fx-badge.massive { background: linear-gradient(135deg, #f97316, #b91c1c); color: #fef08a; border-color: #fde047; font-size: clamp(1.55rem, 4.2vh, 2.4rem); }
+    .tv-fx-badge.heal { background: linear-gradient(135deg, #16a34a, #065f46); color: #ecfdf5; border-color: #86efac; }
+    .tv-fx-badge.poison { background: linear-gradient(135deg, #65a30d, #14532d); color: #ecfccb; border-color: #bef264; }
+    .tv-fx-badge.cmd { background: linear-gradient(135deg, #d97706, #9a3412); color: #fef3c7; border-color: #fbbf24; }
+    .tv-fx-badge.cmd-massive { background: linear-gradient(135deg, #f59e0b, #dc2626); color: #fef08a; border-color: #fde047; font-size: clamp(1.5rem, 4vh, 2.3rem); }
+    .tv-fx-badge.treasure { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fffbeb; border-color: #fde047; }
+    .tv-fx-badge.monarch { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fffbeb; border-color: #fef08a; }
+    .tv-fx-badge.ko { background: #111827; color: #ef4444; border-color: #ef4444; font-size: clamp(1.6rem, 4.4vh, 2.5rem); }
 
-    .tv-fx-badge.dmg {
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      color: #fff;
-      border-color: #fca5a5;
-    }
-
-    .tv-fx-badge.massive {
-      background: linear-gradient(135deg, #f97316, #b91c1c);
-      color: #fef08a;
-      border-color: #fde047;
-      font-size: clamp(1.55rem, 4.2vh, 2.4rem);
-    }
-
-    .tv-fx-badge.heal {
-      background: linear-gradient(135deg, #16a34a, #065f46);
-      color: #ecfdf5;
-      border-color: #86efac;
-    }
-
-    .tv-fx-badge.poison {
-      background: linear-gradient(135deg, #65a30d, #14532d);
-      color: #ecfccb;
-      border-color: #bef264;
-    }
-
-    .tv-fx-badge.cmd {
-      background: linear-gradient(135deg, #d97706, #9a3412);
-      color: #fef3c7;
-      border-color: #fbbf24;
-    }
-
-    .tv-fx-badge.cmd-massive {
-      background: linear-gradient(135deg, #f59e0b, #dc2626);
-      color: #fef08a;
-      border-color: #fde047;
-      font-size: clamp(1.5rem, 4vh, 2.3rem);
-    }
-
-    .tv-fx-badge.treasure {
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      color: #fffbeb;
-      border-color: #fde047;
-    }
-
-    .tv-fx-badge.monarch {
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      color: #fffbeb;
-      border-color: #fef08a;
-    }
-
-    .tv-fx-badge.ko {
-      background: #111827;
-      color: #ef4444;
-      border-color: #ef4444;
-      font-size: clamp(1.6rem, 4.4vh, 2.5rem);
-    }
-
-    .tv-slash-beam {
-      position: absolute;
-      width: 180%;
-      height: 14px;
-      background: linear-gradient(90deg, transparent, #fde047, #ef4444, transparent);
-      box-shadow: 0 0 24px #ef4444;
-      animation: tvSlashSweep 0.65s ease-out forwards;
-    }
-
-    .tv-slash-beam.reverse {
-      animation: tvSlashCrossReverse 0.65s ease-out forwards;
-    }
-
-    .tv-heal-beam {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, rgba(74, 222, 128, 0.45), transparent 70%);
-      animation: tvHealRise 1.1s ease-out forwards;
-    }
-
+    .tv-slash-beam { position: absolute; width: 180%; height: 14px; background: linear-gradient(90deg, transparent, #fde047, #ef4444, transparent); box-shadow: 0 0 24px #ef4444; animation: tvSlashSweep 0.65s ease-out forwards; }
+    .tv-slash-beam.reverse { animation: tvSlashCrossReverse 0.65s ease-out forwards; }
+    .tv-heal-beam { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(74, 222, 128, 0.45), transparent 70%); animation: tvHealRise 1.1s ease-out forwards; }
     .tv-poison-ooze {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      position: absolute; inset: 0; width: 100%; height: 100%;
       background: linear-gradient(to bottom, rgba(132, 204, 22, 0.85), rgba(34, 197, 94, 0.65) 55%, rgba(20, 83, 45, 0.85));
-      border-top: 4px solid #bef264;
-      border-bottom: 4px solid #bef264;
-      box-shadow: inset 0 0 40px rgba(190, 242, 100, 0.6);
-      animation: tvPoisonDripFull 1.85s ease-in-out forwards;
+      border-top: 4px solid #bef264; border-bottom: 4px solid #bef264;
+      box-shadow: inset 0 0 40px rgba(190, 242, 100, 0.6); animation: tvPoisonDripFull 1.85s ease-in-out forwards;
     }
-
-    .tv-coin-particle {
-      position: absolute;
-      top: -30px;
-      font-size: 1.55rem;
-      z-index: 3;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
-      animation: tvCoinDrop linear forwards;
-    }
-
+    .tv-coin-particle { position: absolute; top: -30px; font-size: 1.55rem; z-index: 3; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); animation: tvCoinDrop linear forwards; }
     .tv-global-aoe-banner {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      z-index: 90;
-      background: linear-gradient(135deg, #b91c1c, #7f1d1d);
-      color: #fef08a;
-      border: 4px solid #fbbf24;
-      padding: 16px 32px;
-      border-radius: 20px;
-      font-size: clamp(1.4rem, 3.5vw, 2.4rem);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
-      pointer-events: none;
-      animation: tvGlobalBanner 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      position: fixed; top: 50%; left: 50%; z-index: 90; background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+      color: #fef08a; border: 4px solid #fbbf24; padding: 16px 32px; border-radius: 20px;
+      font-size: clamp(1.4rem, 3.5vw, 2.4rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85); pointer-events: none; animation: tvGlobalBanner 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .tv-live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-
-    .tv-live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ef4444;
-      animation: micPulse 1.2s infinite;
-    }
+    .tv-live-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; }
+    .tv-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: micPulse 1.2s infinite; }
 
     .guest-sync-alert {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: var(--gold);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
+      background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: var(--gold);
+      padding: 5px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
     }
 
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 10px;
-      flex-shrink: 0;
-      z-index: 50;
-    }
-
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      min-width: 0;
-      order: 1;
-    }
-
-    .brand h1 {
-      font-size: 0.98rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      color: var(--text);
-    }
-
-    .brand span {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-      order: 2;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 4px;
-      background: var(--surface-2);
-      padding: 3px;
-      border-radius: 9px;
-      order: 3;
-      width: 100%;
-    }
-
-    .nav-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 5px 8px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      text-align: center;
-      transition: all 0.15s;
-    }
-
-    .nav-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow);
-    }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; flex-shrink: 0; z-index: 50; }
+    .brand { display: flex; align-items: baseline; gap: 6px; min-width: 0; order: 1; }
+    .brand h1 { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; color: var(--text); }
+    .brand span { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; order: 2; }
+    .nav-tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; order: 3; width: 100%; }
+    .nav-btn { flex: 1; border: none; background: transparent; color: var(--text-muted); padding: 5px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; text-align: center; transition: all 0.15s; }
+    .nav-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 
     @media (min-width: 768px) {
       header { flex-wrap: nowrap; }
@@ -544,218 +223,47 @@
       .header-actions { order: 3; }
     }
 
-    .sync-pill {
-      font-size: 0.66rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    .sync-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--warning);
-    }
-
+    .sync-pill { font-size: 0.66rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warning); }
     .sync-dot.online { background: var(--success); }
     .sync-dot.error { background: var(--danger); }
 
-    .icon-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.82rem;
-    }
+    .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.82rem; }
+    .icon-btn:hover { border-color: var(--accent); }
 
-    .icon-btn:hover {
-      border-color: var(--accent);
-    }
+    .auth-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); height: 28px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+    .auth-btn.logged { border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.12); }
+    .auth-avatar { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
 
-    .auth-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      height: 28px;
-      padding: 0 9px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      font-size: 0.7rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
+    .banner-notice { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 4px 10px; font-size: 0.66rem; color: var(--text-muted); text-align: center; flex-shrink: 0; line-height: 1.25; }
 
-    .auth-btn.logged {
-      border-color: rgba(34, 197, 94, 0.5);
-      background: rgba(34, 197, 94, 0.12);
-    }
+    main { flex: 1; padding: 8px 10px; max-width: 1200px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
+    body:not(.in-table-mode) main { padding: 14px; display: block; }
+    .view { display: none; }
+    .view.active { display: block; }
+    #view-mesa.active { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; }
 
-    .auth-avatar {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .banner-notice {
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      padding: 4px 10px;
-      font-size: 0.66rem;
-      color: var(--text-muted);
-      text-align: center;
-      flex-shrink: 0;
-      line-height: 1.25;
-    }
-
-    main {
-      flex: 1;
-      padding: 8px 10px;
-      max-width: 1200px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    body:not(.in-table-mode) main {
-      padding: 14px;
-      display: block;
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    #view-mesa.active {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-      height: 100%;
-    }
-
-    .table-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 7px;
-      flex-shrink: 0;
-      overflow-x: auto;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-    }
-
-    .btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      text-decoration: none;
-    }
-
-    .btn:hover {
-      border-color: var(--accent);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-gold {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
-    }
-
-    .btn-mic-recording {
-      background: var(--danger) !important;
-      border-color: #fca5a5 !important;
-      color: #fff !important;
-      animation: micPulse 1s infinite;
-    }
+    .table-controls { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; flex-shrink: 0; overflow-x: auto; }
+    .btn-group { display: flex; gap: 4px; align-items: center; }
+    .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-gold { background: rgba(245, 158, 11, 0.16); border-color: var(--gold); color: var(--gold); }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-mic-recording { background: var(--danger) !important; border-color: #fca5a5 !important; color: #fff !important; animation: micPulse 1s infinite; }
 
     @keyframes micPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
       50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
     }
+    .btn-sm { padding: 4px 8px; font-size: 0.72rem; }
 
-    .btn-sm {
-      padding: 4px 8px;
-      font-size: 0.72rem;
-    }
-
-    .players-grid {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      gap: 7px;
-    }
-
-    .players-grid.count-3 {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-    }
-    .players-grid.count-3 .player-card:nth-child(3) {
-      grid-column: span 2;
-    }
-
-    .players-grid.count-4 {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-    }
-
-    .players-grid.count-5 {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-    }
-    .players-grid.count-5 .player-card:nth-child(5) {
-      grid-column: span 2;
-    }
+    .players-grid { flex: 1; min-height: 0; display: grid; gap: 7px; }
+    .players-grid.count-3 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+    .players-grid.count-3 .player-card:nth-child(3) { grid-column: span 2; }
+    .players-grid.count-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+    .players-grid.count-5 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
+    .players-grid.count-5 .player-card:nth-child(5) { grid-column: span 2; }
 
     @media (orientation: landscape) and (max-height: 520px) {
       header { padding: 4px 10px; flex-wrap: nowrap; }
@@ -765,19 +273,10 @@
       main { padding: 5px 8px; }
       .table-controls { margin-bottom: 5px; }
       .players-grid { gap: 6px; }
-      .players-grid.count-3 {
-        grid-template-columns: repeat(3, 1fr);
-        grid-template-rows: 1fr;
-      }
+      .players-grid.count-3 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr; }
       .players-grid.count-3 .player-card:nth-child(3) { grid-column: auto; }
-      .players-grid.count-4 {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(2, 1fr);
-      }
-      .players-grid.count-5 {
-        grid-template-columns: repeat(3, 1fr);
-        grid-template-rows: repeat(2, 1fr);
-      }
+      .players-grid.count-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+      .players-grid.count-5 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
       .players-grid.count-5 .player-card:nth-child(5) { grid-column: auto; }
     }
 
@@ -789,879 +288,152 @@
     }
 
     .player-card {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 8px 9px;
-      min-height: 0;
-      height: 100%;
-      box-shadow: var(--shadow);
+      position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 8px 9px; min-height: 0; height: 100%; box-shadow: var(--shadow);
       transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
     }
-
-    .player-card.rotated {
-      transform: rotate(180deg);
-    }
-
-    .player-card.is-monarch {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold), var(--shadow);
-    }
+    .player-card.rotated { transform: rotate(180deg); }
+    .player-card.is-monarch { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
 
     @keyframes winnerGlow {
-      0%, 100% {
-        box-shadow: 0 0 0 2px var(--success), 0 0 22px rgba(34, 197, 94, 0.45);
-      }
-      50% {
-        box-shadow: 0 0 0 3px var(--success), 0 0 34px rgba(34, 197, 94, 0.75);
-      }
+      0%, 100% { box-shadow: 0 0 0 2px var(--success), 0 0 22px rgba(34, 197, 94, 0.45); }
+      50% { box-shadow: 0 0 0 3px var(--success), 0 0 34px rgba(34, 197, 94, 0.75); }
     }
-
-    .player-card.dice-winner {
-      border-color: var(--success);
-      animation: winnerGlow 1.3s ease-in-out infinite;
-    }
-
-    .player-card.dead {
-      border-color: rgba(239, 68, 68, 0.45);
-    }
-
-    .player-card.dead .card-bg-art {
-      filter: grayscale(100%);
-      opacity: 0.1;
-    }
+    .player-card.dice-winner { border-color: var(--success); animation: winnerGlow 1.3s ease-in-out infinite; }
+    .player-card.dead { border-color: rgba(239, 68, 68, 0.45); }
+    .player-card.dead .card-bg-art { filter: grayscale(100%); opacity: 0.1; }
 
     @keyframes diceReveal {
       0% { transform: scale(0.35) rotate(-25deg); opacity: 0; }
       65% { transform: scale(1.12) rotate(6deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
+    .dice-overlay { position: absolute; inset: 0; z-index: 15; background: rgba(13, 15, 18, 0.84); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    [data-theme="light"] .dice-overlay { background: rgba(255, 255, 255, 0.88); }
+    .dice-die-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 82px; min-height: 82px; padding: 10px 18px; border-radius: 18px; background: var(--surface-2); border: 2px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); animation: diceReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .dice-die-box.winner { background: var(--success); border-color: #86efac; color: #ffffff; box-shadow: 0 0 28px rgba(34, 197, 94, 0.65); }
+    .dice-die-value { font-size: clamp(2.2rem, 6.5vh, 3.2rem); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+    .dice-die-sub { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; opacity: 0.9; }
+    .dice-waiting-dots { font-size: 1.5rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.15em; }
 
-    .dice-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 15;
-      background: rgba(13, 15, 18, 0.84);
-      backdrop-filter: blur(5px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    [data-theme="light"] .dice-overlay {
-      background: rgba(255, 255, 255, 0.88);
-    }
-
-    .dice-die-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 82px;
-      min-height: 82px;
-      padding: 10px 18px;
-      border-radius: 18px;
-      background: var(--surface-2);
-      border: 2px solid var(--border);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      animation: diceReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .dice-die-box.winner {
-      background: var(--success);
-      border-color: #86efac;
-      color: #ffffff;
-      box-shadow: 0 0 28px rgba(34, 197, 94, 0.65);
-    }
-
-    .dice-die-value {
-      font-size: clamp(2.2rem, 6.5vh, 3.2rem);
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    .dice-die-sub {
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-top: 3px;
-      opacity: 0.9;
-    }
-
-    .dice-waiting-dots {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--text-muted);
-      letter-spacing: 0.15em;
-    }
-
-    .counter-editor-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 8px 9px;
-      animation: diceReveal 0.18s ease-out forwards;
-    }
-
-    .ce-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-
-    .ce-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex: 1;
-      margin: 8px 0;
-    }
-
-    .ce-big-btn {
-      flex: 1;
-      height: 100%;
-      max-height: 92px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 2rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-
-    .ce-big-btn:active,
-    .ce-big-btn.pressing {
-      transform: scale(0.95);
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .ce-value {
-      min-width: 72px;
-      text-align: center;
-      font-size: clamp(2.4rem, 7vh, 3.4rem);
-      font-weight: 900;
-      line-height: 1;
-    }
-
-    .ce-done-btn {
-      width: 100%;
-      padding: 8px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .counter-editor-overlay { position: absolute; inset: 0; z-index: 20; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; padding: 8px 9px; animation: diceReveal 0.18s ease-out forwards; }
+    .ce-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 800; color: var(--text); flex-shrink: 0; }
+    .ce-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1; margin: 8px 0; }
+    .ce-big-btn { flex: 1; height: 100%; max-height: 92px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 2rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    .ce-big-btn:active, .ce-big-btn.pressing { transform: scale(0.95); background: var(--accent); color: #fff; border-color: var(--accent); }
+    .ce-value { min-width: 72px; text-align: center; font-size: clamp(2.4rem, 7vh, 3.4rem); font-weight: 900; line-height: 1; }
+    .ce-done-btn { width: 100%; padding: 8px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-size: 0.84rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
     /* MODAL AMPLO DE DANO DE COMANDANTE */
-    .cmd-modal-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 12px 0;
-    }
+    .cmd-modal-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .cmd-modal-row { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; overflow: hidden; }
+    .cmd-modal-row.lethal { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); }
+    .cmd-modal-info { min-width: 0; flex: 1; }
+    .cmd-modal-player { font-weight: 800; font-size: 0.94rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cmd-modal-cmdr { font-size: 0.74rem; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .cmd-modal-bar { height: 5px; background: rgba(128, 128, 128, 0.22); border-radius: 999px; overflow: hidden; margin-top: 6px; max-width: 170px; }
+    .cmd-modal-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s ease, background-color 0.2s ease; }
+    .cmd-modal-row.lethal .cmd-modal-bar-fill { background: var(--danger); }
+    .cmd-modal-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cmd-modal-btn { width: 44px; height: 44px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.5rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none; touch-action: manipulation; }
+    .cmd-modal-btn:active { transform: scale(0.93); background: var(--accent); color: #fff; border-color: var(--accent); }
+    .cmd-modal-score { min-width: 42px; text-align: center; font-size: 1.45rem; font-weight: 900; color: var(--text); }
+    .cmd-modal-row.lethal .cmd-modal-score { color: var(--danger); }
 
-    .cmd-modal-row {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: relative;
-      overflow: hidden;
-    }
+    @keyframes skullDrop { 0% { opacity: 0; transform: scale(0.35); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes skullPulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.06); } }
+    .dead-center-box { display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; pointer-events: none; animation: skullDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .death-skull { font-size: clamp(2.1rem, 6vh, 3.2rem); line-height: 1; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65)); animation: skullPulse 2.2s ease-in-out infinite 0.35s; }
+    .death-reason { margin-top: 3px; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .cmd-modal-row.lethal {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.14);
-    }
+    .card-bg-art { position: absolute; inset: 0; background-size: cover; background-position: center 20%; opacity: 0.22; pointer-events: none; transition: background-image 0.3s ease, opacity 0.3s ease, filter 0.3s ease; }
+    [data-theme="dark"] .card-bg-art { opacity: 0.28; }
 
-    .cmd-modal-info {
-      min-width: 0;
-      flex: 1;
-    }
+    .player-header { position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .header-mini-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .monarch-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); height: 25px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.72rem; opacity: 0.65; }
+    .monarch-btn.active { opacity: 1; background: rgba(245, 158, 11, 0.2); border-color: var(--gold); color: var(--gold); }
+    .player-select { background-color: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 3px 6px; border-radius: 6px; font-weight: 700; font-size: 0.76rem; min-width: 0; flex: 1; }
+    .player-select option, select option { background-color: var(--surface); color: var(--text); }
+    select:disabled { opacity: 0.85; cursor: not-allowed; }
+    .commander-tag { position: relative; z-index: 4; font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; padding: 2px 4px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; display: block; }
+    .commander-tag:hover, .commander-tag:active { background: rgba(128, 128, 128, 0.16); color: var(--text); }
 
-    .cmd-modal-player {
-      font-weight: 800;
-      font-size: 0.94rem;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cmd-modal-cmdr {
-      font-size: 0.74rem;
-      color: var(--gold);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 1px;
-    }
-
-    .cmd-modal-bar {
-      height: 5px;
-      background: rgba(128, 128, 128, 0.22);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-      max-width: 170px;
-    }
-
-    .cmd-modal-bar-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.2s ease, background-color 0.2s ease;
-    }
-
-    .cmd-modal-row.lethal .cmd-modal-bar-fill {
-      background: var(--danger);
-    }
-
-    .cmd-modal-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .cmd-modal-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 1.5rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      touch-action: manipulation;
-    }
-
-    .cmd-modal-btn:active {
-      transform: scale(0.93);
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .cmd-modal-score {
-      min-width: 42px;
-      text-align: center;
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .cmd-modal-row.lethal .cmd-modal-score {
-      color: var(--danger);
-    }
-
-    @keyframes skullDrop {
-      0% { opacity: 0; transform: scale(0.35); }
-      70% { opacity: 1; transform: scale(1.15); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes skullPulse {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-3px) scale(1.06); }
-    }
-
-    .dead-center-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      pointer-events: none;
-      animation: skullDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .death-skull {
-      font-size: clamp(2.1rem, 6vh, 3.2rem);
-      line-height: 1;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
-      animation: skullPulse 2.2s ease-in-out infinite 0.35s;
-    }
-
-    .death-reason {
-      margin-top: 3px;
-      font-size: 0.56rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(239, 68, 68, 0.16);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .card-bg-art {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center 20%;
-      opacity: 0.22;
-      pointer-events: none;
-      transition: background-image 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
-    }
-
-    [data-theme="dark"] .card-bg-art {
-      opacity: 0.28;
-    }
-
-    .player-header {
-      position: relative;
-      z-index: 4;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .header-mini-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .monarch-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      height: 25px;
-      padding: 0 6px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.72rem;
-      opacity: 0.65;
-    }
-
-    .monarch-btn.active {
-      opacity: 1;
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .player-select {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 3px 6px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.76rem;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .player-select option,
-    select option {
-      background-color: var(--surface);
-      color: var(--text);
-    }
-
-    select:disabled {
-      opacity: 0.85;
-      cursor: not-allowed;
-    }
-
-    .commander-tag {
-      position: relative;
-      z-index: 4;
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-      padding: 2px 4px;
-      border-radius: 5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      display: block;
-    }
-
-    .commander-tag:hover,
-    .commander-tag:active {
-      background: rgba(128, 128, 128, 0.16);
-      color: var(--text);
-    }
-
-    .life-display-area {
-      position: relative;
-      z-index: 4;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 2px 0;
-      flex: 1;
-      min-height: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-
-    .life-touch-zones {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      z-index: 2;
-    }
-
-    .touch-zone {
-      display: flex;
-      align-items: center;
-      padding: 0 12px;
-      cursor: pointer;
-      border-radius: 8px;
-      transition: background-color 0.12s;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
+    .life-display-area { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; margin: 2px 0; flex: 1; min-height: 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    .life-touch-zones { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; z-index: 2; }
+    .touch-zone { display: flex; align-items: center; padding: 0 12px; cursor: pointer; border-radius: 8px; transition: background-color 0.12s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .touch-zone.minus { justify-content: flex-start; }
     .touch-zone.plus { justify-content: flex-end; }
+    .touch-zone:active, .touch-zone.pressing { background-color: rgba(128, 128, 128, 0.14); }
+    .zone-sign { font-size: clamp(1.3rem, 3.8vh, 1.9rem); font-weight: 700; color: var(--text-muted); opacity: 0.45; pointer-events: none; transition: opacity 0.12s, transform 0.12s; }
+    .touch-zone:active .zone-sign, .touch-zone.pressing .zone-sign { opacity: 0.95; transform: scale(1.18); }
 
-    .touch-zone:active,
-    .touch-zone.pressing {
-      background-color: rgba(128, 128, 128, 0.14);
-    }
-
-    .zone-sign {
-      font-size: clamp(1.3rem, 3.8vh, 1.9rem);
-      font-weight: 700;
-      color: var(--text-muted);
-      opacity: 0.45;
-      pointer-events: none;
-      transition: opacity 0.12s, transform 0.12s;
-    }
-
-    .touch-zone:active .zone-sign,
-    .touch-zone.pressing .zone-sign {
-      opacity: 0.95;
-      transform: scale(1.18);
-    }
-
-    .life-center-wrapper {
-      position: relative;
-      z-index: 3;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .life-delta-badge {
-      position: absolute;
-      top: -18px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.18s, transform 0.18s;
-    }
-
+    .life-center-wrapper { position: relative; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .life-delta-badge { position: absolute; top: -18px; font-size: 0.78rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); opacity: 0; transform: translateY(4px); transition: opacity 0.18s, transform 0.18s; }
     .life-delta-badge.visible { opacity: 1; transform: translateY(0); }
     .life-delta-badge.pos { color: var(--success); }
     .life-delta-badge.neg { color: var(--danger); }
+    .life-total { font-size: clamp(2.8rem, 9vh, 4.8rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; user-select: none; }
 
-    .life-total {
-      font-size: clamp(2.8rem, 9vh, 4.8rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      user-select: none;
-    }
-
-    .player-footer {
-      position: relative;
-      z-index: 4;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      border-top: 1px solid var(--border);
-      padding-top: 6px;
-    }
-
-    .counter-trigger-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      background: rgba(128, 128, 128, 0.15);
-      backdrop-filter: blur(4px);
-      border: 1px solid transparent;
-      padding: 6px 4px;
-      border-radius: 8px;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.1s, background-color 0.15s, border-color 0.15s;
-    }
-
+    .player-footer { position: relative; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; border-top: 1px solid var(--border); padding-top: 6px; }
+    .counter-trigger-btn { display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(128, 128, 128, 0.15); backdrop-filter: blur(4px); border: 1px solid transparent; padding: 6px 4px; border-radius: 8px; color: var(--text-muted); font-size: 0.75rem; font-weight: 700; cursor: pointer; user-select: none; transition: transform 0.1s, background-color 0.15s, border-color 0.15s; }
     .counter-trigger-btn:active { transform: scale(0.94); }
-
-    .counter-trigger-btn.has-value {
-      color: var(--text);
-      background: rgba(128, 128, 128, 0.28);
-      border-color: var(--border);
-    }
-
-    .counter-trigger-btn strong {
-      color: var(--text);
-      font-weight: 800;
-    }
+    .counter-trigger-btn.has-value { color: var(--text); background: rgba(128, 128, 128, 0.28); border-color: var(--border); }
+    .counter-trigger-btn strong { color: var(--text); font-weight: 800; }
 
     @media (orientation: landscape) and (max-height: 520px) {
       .player-card { padding: 4px 7px; }
-      .commander-tag {
-        display: block;
-        font-size: 0.62rem;
-        margin-top: 1px;
-        padding: 1px 2px;
-      }
+      .commander-tag { display: block; font-size: 0.62rem; margin-top: 1px; padding: 1px 2px; }
       .life-total { font-size: 2.15rem; }
       .player-footer { padding-top: 3px; gap: 4px; }
       .counter-trigger-btn { padding: 3px 2px; font-size: 0.68rem; }
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 800px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
-    @media (min-width: 800px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
-    }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; overflow-x: auto; }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-      overflow-x: auto;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
 
-    .panel h2 {
-      font-size: 1rem;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    input, select, textarea { background-color: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; flex: 1; min-width: 140px; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
+    .deck-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .deck-visual-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .deck-visual-art { height: 115px; background-size: cover; background-position: center 22%; background-color: #1f242d; position: relative; }
+    .deck-visual-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13, 15, 18, 0.92), transparent 65%); display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 10px; }
+    .deck-visual-body { padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.76rem; }
 
-    th, td {
-      text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-    }
+    .collectr-cards-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    .collectr-player-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+    .collectr-player-box:hover { border-color: var(--accent); transform: translateY(-1px); }
 
-    th {
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-    }
+    .player-link-btn { background: none; border: none; color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer; text-align: left; padding: 0; display: inline-flex; align-items: center; gap: 4px; }
+    .player-link-btn:hover { color: var(--accent); text-decoration: underline; }
 
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 560px; max-height: 90dvh; overflow-y: auto; padding: 18px; box-shadow: var(--shadow); }
+    .modal h3 { margin-bottom: 10px; font-size: 1.05rem; }
 
-    input, select, textarea {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      flex: 1;
-      min-width: 140px;
-    }
+    .scryfall-results { max-height: 240px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .scryfall-item { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 8px; background: var(--surface-2); cursor: pointer; }
+    .scryfall-item:hover { outline: 1px solid var(--accent); }
+    .scryfall-item img { width: 44px; height: 32px; object-fit: cover; border-radius: 4px; }
 
-    .deck-gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 12px;
-    }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
+    .judge-answer-box { margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 8px; padding: 12px; font-size: 0.84rem; line-height: 1.48; white-space: pre-line; color: var(--text); }
 
-    .deck-visual-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .deck-visual-art {
-      height: 115px;
-      background-size: cover;
-      background-position: center 22%;
-      background-color: #1f242d;
-      position: relative;
-    }
-
-    .deck-visual-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(13, 15, 18, 0.92), transparent 65%);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 8px 10px;
-    }
-
-    .deck-visual-body {
-      padding: 9px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.76rem;
-    }
-
-    .collectr-cards-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 10px;
-    }
-
-    .collectr-player-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-
-    .collectr-player-box:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    .player-link-btn {
-      background: none;
-      border: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      text-align: left;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .player-link-btn:hover {
-      color: var(--accent);
-      text-decoration: underline;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 560px;
-      max-height: 90dvh;
-      overflow-y: auto;
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .modal h3 {
-      margin-bottom: 10px;
-      font-size: 1.05rem;
-    }
-
-    .scryfall-results {
-      max-height: 240px;
-      overflow-y: auto;
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .scryfall-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      cursor: pointer;
-    }
-
-    .scryfall-item:hover {
-      outline: 1px solid var(--accent);
-    }
-
-    .scryfall-item img {
-      width: 44px;
-      height: 32px;
-      object-fit: cover;
-      border-radius: 4px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .judge-answer-box {
-      margin-top: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--gold);
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 0.84rem;
-      line-height: 1.48;
-      white-space: pre-line;
-      color: var(--text);
-    }
-
-    .profile-stat-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .profile-stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .profile-stat-val {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .profile-stat-lbl {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .profile-deck-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
-      font-size: 0.82rem;
-    }
+    .profile-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .profile-stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 6px; text-align: center; }
+    .profile-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .profile-stat-lbl { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+    .profile-deck-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.82rem; }
   </style>
 </head>
 <body class="in-table-mode">
@@ -1936,11 +708,8 @@
         <h3 style="margin:0;">👤 Meu Perfil na Liga</h3>
         <button class="btn btn-sm" onclick="closeModal('profile-modal')">✕</button>
       </div>
-
       <div id="profile-user-header" style="display:flex; align-items:center; gap:10px; background:var(--surface-2); padding:10px; border-radius:10px; border:1px solid var(--border);"></div>
-
       <div class="profile-stat-grid" id="profile-stats-grid"></div>
-
       <div style="margin-top:12px;">
         <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Nome / Apelido na Mesa</label>
         <div class="form-row" style="margin-bottom:10px;">
@@ -1948,7 +717,6 @@
           <button class="btn btn-primary" onclick="saveProfileName()">Salvar Nome</button>
         </div>
       </div>
-
       <div>
         <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">📦 Link da Coleção (Collectr / LigaMagic)</label>
         <div class="form-row" style="margin-bottom:12px;">
@@ -1956,7 +724,6 @@
           <button class="btn btn-gold" onclick="saveProfileCollectr()">Salvar Link</button>
         </div>
       </div>
-
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">⚔️ Meus Decks Cadastrados</label>
@@ -1964,7 +731,6 @@
         </div>
         <div id="profile-decks-list"></div>
       </div>
-
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
         <button class="btn btn-sm btn-danger" onclick="confirmSignOut()">Sair da conta Google</button>
         <button class="btn btn-sm" onclick="closeModal('profile-modal')">Fechar</button>
@@ -1992,20 +758,16 @@
         <h3 style="margin:0;">🔍 Oráculo &amp; Juiz IA Nível 3</h3>
         <button class="btn btn-sm" onclick="closeModal('oracle-modal')">✕</button>
       </div>
-
       <div style="display:flex; gap:6px; margin-bottom:12px;">
         <button class="btn btn-sm btn-primary" id="oracle-tab-judge" onclick="switchOracleMode('judge')">⚖️ Perguntar ao Juiz IA</button>
         <button class="btn btn-sm" id="oracle-tab-card" onclick="switchOracleMode('card')">🃏 Buscar Carta</button>
       </div>
-
       <div id="oracle-mode-judge">
         <div class="form-row">
           <textarea id="judge-prompt-input" rows="3" placeholder="Toque em '🎙️ Falar Dúvida', fale com calma e toque em '⏹️ Parar e Enviar'..."></textarea>
         </div>
         <div class="form-row" style="align-items:center;">
-          <button type="button" class="btn btn-gold" id="btn-voice-judge" onclick="toggleJudgeVoice()">
-            🎙️ Falar Dúvida
-          </button>
+          <button type="button" class="btn btn-gold" id="btn-voice-judge" onclick="toggleJudgeVoice()">🎙️ Falar Dúvida</button>
           <label class="btn" style="cursor:pointer;">
             📸 Foto
             <input type="file" id="judge-image-input" accept="image/*" capture="environment" onchange="previewJudgePhoto(event)" style="display:none;" />
@@ -2019,7 +781,6 @@
         </div>
         <div id="judge-answer-box" class="judge-answer-box" style="display:none;"></div>
       </div>
-
       <div id="oracle-mode-card" style="display:none;">
         <div class="form-row">
           <input type="text" id="oracle-card-query" placeholder="Nome da carta (ex: Rhystic Study, Sol Ring...)" onkeyup="if(event.key==='Enter') searchOracleCard()" />
@@ -2071,21 +832,24 @@
     const SUPABASE_KEY = "sb_publishable_r-zJNp-QdoZwQrFF_25y0g_QuJ-zs0s";
     const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/league_state`;
     const GM_EMAIL = "pablodiegov@gmail.com";
-
     const IS_TV_MODE = new URLSearchParams(window.location.search).get("tv") === "1";
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: {
-        flowType: "implicit",
-        storageKey: "mtg40plus_auth_session_v2",
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: true
-      }
-    });
-
     const STORAGE_KEY = "mtg40plus_league_data_v1";
     const DEVICE_THEME_KEY = "mtg40plus_device_theme_v1";
+
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: {
+            flowType: "implicit",
+            storageKey: "mtg40plus_auth_session_v2",
+            autoRefreshToken: true,
+            persistSession: true,
+            detectSessionInUrl: true
+          }
+        });
+      }
+    } catch (e) {}
 
     const defaultData = {
       settings: {
@@ -2107,7 +871,21 @@
       matches: []
     };
 
-    let league = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+    function loadSafeLocalLeague() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.settings && Array.isArray(parsed.players)) {
+          parsed.decks = Array.isArray(parsed.decks) ? parsed.decks : [];
+          parsed.matches = Array.isArray(parsed.matches) ? parsed.matches : [];
+          return parsed;
+        }
+      } catch (e) {}
+      return structuredClone(defaultData);
+    }
+
+    let league = loadSafeLocalLeague();
     let deviceTheme = localStorage.getItem(DEVICE_THEME_KEY) || "dark";
     let currentUser = null;
     let cloudHasLoadedOnce = false;
@@ -2129,7 +907,6 @@
     const didHoldTrigger = {};
     const deltaAccumulators = {};
     const deltaHideTimers = {};
-
     const counterHoldTimers = {};
     const counterRepeatIntervals = {};
     const counterDidHold = {};
@@ -2150,14 +927,11 @@
         }
       });
     }
-
     sanitizeLegacyLabels(league);
 
     function isGmUser() {
       if (adminUnlocked) return true;
-      if (currentUser && currentUser.email && currentUser.email.toLowerCase() === GM_EMAIL) {
-        return true;
-      }
+      if (currentUser && currentUser.email && currentUser.email.toLowerCase() === GM_EMAIL) return true;
       return false;
     }
 
@@ -2168,11 +942,7 @@
     function updateGuestWarningBanner() {
       const box = document.getElementById("local-guest-warning");
       if (!box) return;
-      if (!IS_TV_MODE && hasUnsyncedGuestEdits && !canWriteLeagueData()) {
-        box.style.display = "flex";
-      } else {
-        box.style.display = "none";
-      }
+      box.style.display = (!IS_TV_MODE && hasUnsyncedGuestEdits && !canWriteLeagueData()) ? "flex" : "none";
     }
 
     function copyTvLink() {
@@ -2194,13 +964,11 @@
     function scheduleLiveTableBroadcast() {
       if (IS_TV_MODE) return;
       lastLocalEditAt = Date.now();
-
       if (!canWriteLeagueData()) {
         hasUnsyncedGuestEdits = true;
         updateGuestWarningBanner();
         return;
       }
-
       hasUnsyncedGuestEdits = false;
       updateGuestWarningBanner();
 
@@ -2230,20 +998,18 @@
     }
 
     async function signInWithGoogle() {
+      if (!sb) { alert("Biblioteca de login indisponível offline."); return; }
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await sb.auth.signInWithOAuth({
         provider: "google",
-        options: {
-          redirectTo,
-          queryParams: { prompt: "select_account" }
-        }
+        options: { redirectTo, queryParams: { prompt: "select_account" } }
       });
       if (error) alert("Erro ao iniciar login com Google: " + error.message);
     }
 
     async function confirmSignOut() {
       if (!confirm("Deseja realmente sair da sua conta Google?")) return;
-      await sb.auth.signOut();
+      if (sb) await sb.auth.signOut();
       currentUser = null;
       recordedLoginSessionEmail = "";
       closeModal("profile-modal");
@@ -2264,13 +1030,7 @@
       if (emailLower === GM_EMAIL) {
         let gmPlayer = league.players.find(p => (p.email || "").toLowerCase() === GM_EMAIL);
         if (!gmPlayer) {
-          gmPlayer = {
-            id: "p1",
-            name: "Pablo (GM)",
-            email: GM_EMAIL,
-            collectrUrl: "",
-            lastLogin: ""
-          };
+          gmPlayer = { id: "p1", name: "Pablo (GM)", email: GM_EMAIL, collectrUrl: "", lastLogin: "" };
           league.players.unshift(gmPlayer);
         }
         if (cloudHasLoadedOnce && recordedLoginSessionEmail !== emailLower) {
@@ -2288,7 +1048,7 @@
 
       const matched = league.players.find(p => (p.email || "").toLowerCase() === emailLower);
       if (!matched) {
-        await sb.auth.signOut();
+        if (sb) await sb.auth.signOut();
         currentUser = null;
         renderAuthHeader();
         alert(`Acesso restrito (${user.email}): este e-mail ainda não foi cadastrado pelo GM na aba "GM". Peça ao Pablo para adicionar seu e-mail na liga!`);
@@ -2312,7 +1072,6 @@
       if (!player) return;
 
       document.getElementById("showcase-player-title").textContent = `⚔️ Perfil & Decks — ${player.name}`;
-
       const played = league.matches.filter(m => m.participants.includes(player.name)).length;
       const wins = league.matches.filter(m => m.winnerId === player.id || m.winnerName === player.name).length;
       const winrate = played > 0 ? Math.round((wins / played) * 100) : 0;
@@ -2334,26 +1093,23 @@
       const canDelete = isGmUser() || (loggedPlayer && loggedPlayer.id === player.id);
 
       document.getElementById("showcase-decks-grid").innerHTML = playerDecks.length > 0
-        ? playerDecks.map(d => {
-            const bgStyle = d.art ? `background-image:url('${d.art}')` : "";
-            return `
-              <div class="deck-visual-card">
-                <div class="deck-visual-art" style="${bgStyle}">
-                  <div class="deck-visual-overlay">
-                    <div style="font-weight:800; font-size:0.86rem; color:#fff; line-height:1.2;">${d.commander}</div>
-                    <div style="font-size:0.72rem; color:#fbbf24;">${d.deckName}</div>
-                  </div>
-                </div>
-                <div class="deck-visual-body">
-                  <span style="color:var(--text-muted);">Comandante</span>
-                  <div style="display:flex; gap:4px; align-items:center;">
-                    ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
-                    ${canDelete ? `<button class="btn btn-sm btn-danger" onclick="deleteDeckFromShowcase('${d.id}', '${player.id}')" title="Remover deck">✕</button>` : ""}
-                  </div>
+        ? playerDecks.map(d => `
+            <div class="deck-visual-card">
+              <div class="deck-visual-art" style="${d.art ? `background-image:url('${d.art}')` : ""}">
+                <div class="deck-visual-overlay">
+                  <div style="font-weight:800; font-size:0.86rem; color:#fff; line-height:1.2;">${d.commander}</div>
+                  <div style="font-size:0.72rem; color:#fbbf24;">${d.deckName}</div>
                 </div>
               </div>
-            `;
-          }).join("")
+              <div class="deck-visual-body">
+                <span style="color:var(--text-muted);">Comandante</span>
+                <div style="display:flex; gap:4px; align-items:center;">
+                  ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
+                  ${canDelete ? `<button class="btn btn-sm btn-danger" onclick="deleteDeckFromShowcase('${d.id}', '${player.id}')" title="Remover deck">✕</button>` : ""}
+                </div>
+              </div>
+            </div>
+          `).join("")
         : `<p style="font-size:0.82rem; color:var(--text-muted); grid-column:1/-1; text-align:center; padding:12px 0;">Nenhum deck cadastrado para ${player.name} ainda.</p>`;
 
       document.getElementById("player-showcase-modal").classList.add("open");
@@ -2367,10 +1123,7 @@
     }
 
     function openProfileModal() {
-      if (!currentUser) {
-        signInWithGoogle();
-        return;
-      }
+      if (!currentUser) { signInWithGoogle(); return; }
       const player = getLoggedLeaguePlayer();
       const avatar = currentUser.user_metadata?.avatar_url || "";
       const fullName = currentUser.user_metadata?.full_name || player?.name || currentUser.email;
@@ -2419,9 +1172,7 @@
       const newName = document.getElementById("profile-name-input").value.trim();
       if (!player || !newName) return;
       player.name = newName;
-      tableState.seats.forEach(s => {
-        if (s.playerId === player.id) s.playerName = newName;
-      });
+      tableState.seats.forEach(s => { if (s.playerId === player.id) s.playerName = newName; });
       await saveData();
       openProfileModal();
     }
@@ -2438,15 +1189,12 @@
       if (!confirm("Remover este deck da sua lista?")) return;
       league.decks = league.decks.filter(d => d.id !== deckId);
       await saveData();
-      if (document.getElementById("profile-modal").classList.contains("open")) {
-        openProfileModal();
-      }
+      if (document.getElementById("profile-modal").classList.contains("open")) openProfileModal();
     }
 
     function goToAddDeckFromProfile() {
       closeModal("profile-modal");
-      const ligaBtn = document.getElementById("nav-tab-liga");
-      switchTab("liga", ligaBtn);
+      switchTab("liga", document.getElementById("nav-tab-liga"));
       setTimeout(() => document.getElementById("public-deck-commander").focus(), 120);
     }
 
@@ -2458,7 +1206,7 @@
         const avatar = currentUser.user_metadata?.avatar_url || "";
         const label = (player?.name || currentUser.user_metadata?.full_name || currentUser.email || "Perfil").split(" ")[0];
         slot.innerHTML = `
-          <button class="auth-btn logged" onclick="openProfileModal()" title="Abrir Meu Perfil, Decks e Estatísticas (${currentUser.email})">
+          <button class="auth-btn logged" onclick="openProfileModal()" title="Abrir Meu Perfil (${currentUser.email})">
             ${avatar ? `<img src="${avatar}" class="auth-avatar" alt="" />` : `<span>👤</span>`}
             <span>${label}</span>
           </button>
@@ -2476,8 +1224,8 @@
     function setSyncStatus(state, text) {
       const dot = document.getElementById("sync-dot");
       const label = document.getElementById("sync-label");
-      dot.className = `sync-dot ${state}`;
-      label.textContent = text;
+      if (dot) dot.className = `sync-dot ${state}`;
+      if (label) label.textContent = text;
     }
 
     function triggerLifeDeltaVisual(seatIndex, diff) {
@@ -2503,9 +1251,7 @@
       }, 2200);
     }
 
-    /* =========================================================
-       EFEITOS EXAGERADOS DE ARENA EXCLUSIVOS DO MODO TV (?tv=1)
-       ========================================================= */
+    /* ANIMAÇÕES DE ARENA EXCLUSIVAS DA TV (?tv=1) */
     function buildCoinRainHtml(coinCount) {
       let coins = "";
       for (let i = 0; i < coinCount; i++) {
@@ -2522,15 +1268,8 @@
       const card = document.getElementById(`seat-card-${seatIndex}`);
       if (!card) return;
 
-      card.classList.remove(
-        "tv-anim-damage",
-        "tv-anim-massive",
-        "tv-anim-cmd",
-        "tv-anim-cmd-massive",
-        "tv-anim-treasure",
-        "tv-anim-heal"
-      );
-      void card.offsetWidth; // força reinício limpo da animação CSS
+      card.classList.remove("tv-anim-damage", "tv-anim-massive", "tv-anim-cmd", "tv-anim-cmd-massive", "tv-anim-treasure", "tv-anim-heal");
+      void card.offsetWidth;
 
       if (type === "damage") card.classList.add("tv-anim-damage");
       if (type === "massive") card.classList.add("tv-anim-massive");
@@ -2546,47 +1285,22 @@
       fxLayer.className = "tv-fx-layer";
 
       let extraBgHtml = "";
-      if (type === "massive") {
-        extraBgHtml = `<div class="tv-slash-beam"></div>`;
-      } else if (type === "cmd") {
-        extraBgHtml = `<div class="tv-slash-beam"></div>`;
-      } else if (type === "cmd-massive") {
-        extraBgHtml = `<div class="tv-slash-beam"></div><div class="tv-slash-beam reverse"></div>`;
-      } else if (type === "heal") {
-        extraBgHtml = `<div class="tv-heal-beam"></div>`;
-      } else if (type === "poison") {
-        extraBgHtml = `<div class="tv-poison-ooze"></div>`;
-      } else if (type === "treasure") {
+      if (type === "massive" || type === "cmd") extraBgHtml = `<div class="tv-slash-beam"></div>`;
+      else if (type === "cmd-massive") extraBgHtml = `<div class="tv-slash-beam"></div><div class="tv-slash-beam reverse"></div>`;
+      else if (type === "heal") extraBgHtml = `<div class="tv-heal-beam"></div>`;
+      else if (type === "poison") extraBgHtml = `<div class="tv-poison-ooze"></div>`;
+      else if (type === "treasure") {
         const coinTotal = amount >= 10 ? 26 : Math.min(14, Math.max(6, amount * 3));
         extraBgHtml = buildCoinRainHtml(coinTotal);
       }
 
-      const badgeClass = type === "massive" ? "massive"
-        : type === "damage" ? "dmg"
-        : type === "heal" ? "heal"
-        : type === "poison" ? "poison"
-        : type === "cmd" ? "cmd"
-        : type === "cmd-massive" ? "cmd-massive"
-        : type === "treasure" ? "treasure"
-        : type === "monarch" ? "monarch"
-        : "ko";
-
-      fxLayer.innerHTML = `
-        ${extraBgHtml}
-        <div class="tv-fx-badge ${badgeClass}">${labelText}</div>
-      `;
+      const badgeClass = type === "damage" ? "dmg" : type;
+      fxLayer.innerHTML = `${extraBgHtml}<div class="tv-fx-badge ${badgeClass}">${labelText}</div>`;
       card.appendChild(fxLayer);
 
       setTimeout(() => {
         if (fxLayer.parentNode) fxLayer.remove();
-        card.classList.remove(
-          "tv-anim-damage",
-          "tv-anim-massive",
-          "tv-anim-cmd",
-          "tv-anim-cmd-massive",
-          "tv-anim-treasure",
-          "tv-anim-heal"
-        );
+        card.classList.remove("tv-anim-damage", "tv-anim-massive", "tv-anim-cmd", "tv-anim-cmd-massive", "tv-anim-treasure", "tv-anim-heal");
       }, 1900);
     }
 
@@ -2594,26 +1308,17 @@
       if (!IS_TV_MODE) return;
       const existing = document.querySelector(".tv-global-aoe-banner");
       if (existing) existing.remove();
-
       const banner = document.createElement("div");
       banner.className = "tv-global-aoe-banner";
       banner.textContent = text;
       document.body.appendChild(banner);
-      setTimeout(() => {
-        if (banner.parentNode) banner.remove();
-      }, 2250);
+      setTimeout(() => { if (banner.parentNode) banner.remove(); }, 2250);
     }
 
     function applyCloudLiveTableIfAvailable() {
-      if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) {
-        return false;
-      }
-      if (!IS_TV_MODE && (Date.now() - lastLocalEditAt < 2200 || hasUnsyncedGuestEdits)) {
-        return true;
-      }
-      if (!IS_TV_MODE && tableState.activeCounterEditor) {
-        return true;
-      }
+      if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) return false;
+      if (!IS_TV_MODE && (Date.now() - lastLocalEditAt < 2200 || hasUnsyncedGuestEdits)) return true;
+      if (!IS_TV_MODE && tableState.activeCounterEditor) return true;
 
       const prevSeatsSnapshot = tableState.seats.map(s => ({
         life: s.life,
@@ -2634,7 +1339,6 @@
         rotated: prevRotations[idx] !== undefined ? prevRotations[idx] : (idx < Math.floor((league.liveTable.count || 4) / 2))
       }));
 
-      // Calcula eventos ocorridos entre o estado anterior e o novo (1 sprite por assento, sem duplicar)
       const tvEvents = [];
       let playersDamagedCount = 0;
 
@@ -2649,9 +1353,7 @@
         const cmdDiff = newCmdTotal - prev.cmdTotal;
         const isDeadNow = Boolean(getDeathReason(s));
 
-        if (lifeDiff !== 0) {
-          setTimeout(() => triggerLifeDeltaVisual(idx, lifeDiff), 30);
-        }
+        if (lifeDiff !== 0) setTimeout(() => triggerLifeDeltaVisual(idx, lifeDiff), 30);
 
         if (IS_TV_MODE) {
           if (!prev.wasDead && isDeadNow) {
@@ -2683,9 +1385,7 @@
       if (IS_TV_MODE && tvEvents.length > 0) {
         setTimeout(() => {
           tvEvents.forEach(ev => triggerTvArenaEffect(ev.idx, ev.type, ev.label, ev.amount));
-          if (playersDamagedCount >= 3) {
-            triggerTvGlobalAoeBanner("🌋 DANO EM ÁREA NA MESA!");
-          }
+          if (playersDamagedCount >= 3) triggerTvGlobalAoeBanner("🌋 DANO EM ÁREA NA MESA!");
         }, 60);
       }
 
@@ -2697,12 +1397,8 @@
         if (!silent) setSyncStatus("", "...");
         const res = await fetch(`${REST_ENDPOINT}?id=eq.main&select=data`, {
           method: "GET",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Accept": "application/json"
-          }
+          headers: { "apikey": SUPABASE_KEY, "Accept": "application/json" }
         });
-
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const rows = await res.json();
@@ -2722,14 +1418,8 @@
             renderTable();
             return;
           }
-
-          if (currentUser) {
-            await validateAuthorizedGoogleUser(currentUser);
-          }
-
-          if (!hasLiveTable) {
-            initTableSeats(tableState.count, true);
-          }
+          if (currentUser) await validateAuthorizedGoogleUser(currentUser);
+          if (!hasLiveTable) initTableSeats(tableState.count, true);
           renderAll();
         } else if (!silent) {
           await saveData();
@@ -2764,7 +1454,6 @@
           },
           body: JSON.stringify({ id: "main", data: league })
         });
-
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         setSyncStatus("online", "Online");
       } catch (err) {
@@ -2774,9 +1463,7 @@
 
     function initTableSeats(count, preserveCurrent = false) {
       tableState.count = count;
-      if (tableState.monarchSeat !== null && tableState.monarchSeat >= count) {
-        tableState.monarchSeat = null;
-      }
+      if (tableState.monarchSeat !== null && tableState.monarchSeat >= count) tableState.monarchSeat = null;
       clearDiceTimers();
       tableState.diceSequence = null;
       tableState.activeCounterEditor = null;
@@ -2792,7 +1479,7 @@
         return {
           playerId: defaultPlayer.id,
           playerName: defaultPlayer.name,
-          life: league.settings.startingLife,
+          life: league.settings.startingLife || 40,
           cmdDamageBySeat: {},
           cmdTax: 0,
           treasures: 0,
@@ -2811,7 +1498,7 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tabName}`).classList.add("active");
-      btnEl.classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
 
       if (tabName === "mesa") {
         document.body.classList.add("in-table-mode");
@@ -2819,7 +1506,6 @@
         document.body.classList.remove("in-table-mode");
         document.body.classList.remove("focus-mode");
       }
-
       if (tabName === "liga") loadFromCloud();
     }
 
@@ -2837,71 +1523,42 @@
 
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", deviceTheme);
-      document.getElementById("theme-btn").textContent = deviceTheme === "dark" ? "☀️" : "🌙";
+      const btn = document.getElementById("theme-btn");
+      if (btn) btn.textContent = deviceTheme === "dark" ? "☀️" : "🌙";
     }
 
-    function setPlayerCount(n) {
-      initTableSeats(n, true);
-      scheduleLiveTableBroadcast();
-    }
-
-    function clearDiceTimers() {
-      diceTimers.forEach(t => clearTimeout(t));
-      diceTimers = [];
-    }
-
-    function dismissDiceOverlay() {
-      clearDiceTimers();
-      tableState.diceSequence = null;
-      renderTable();
-      scheduleLiveTableBroadcast();
-    }
+    function setPlayerCount(n) { initTableSeats(n, true); scheduleLiveTableBroadcast(); }
+    function clearDiceTimers() { diceTimers.forEach(t => clearTimeout(t)); diceTimers = []; }
+    function dismissDiceOverlay() { clearDiceTimers(); tableState.diceSequence = null; renderTable(); scheduleLiveTableBroadcast(); }
 
     function rollD20() {
       clearDiceTimers();
       tableState.activeCounterEditor = null;
       const count = tableState.count;
-
       const pool = Array.from({ length: 20 }, (_, i) => i + 1);
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
       const values = pool.slice(0, count);
-
-      tableState.diceSequence = {
-        values,
-        revealedCount: 0,
-        finished: false
-      };
+      tableState.diceSequence = { values, revealedCount: 0, finished: false };
       renderTable();
 
       for (let step = 1; step <= count; step++) {
         const t = setTimeout(() => {
           if (!tableState.diceSequence) return;
           tableState.diceSequence.revealedCount = step;
-          if (step === count) {
-            tableState.diceSequence.finished = true;
-            scheduleLiveTableBroadcast();
-          }
+          if (step === count) { tableState.diceSequence.finished = true; scheduleLiveTableBroadcast(); }
           renderTable();
         }, step * 500);
         diceTimers.push(t);
       }
 
-      const endTimer = setTimeout(() => {
-        tableState.diceSequence = null;
-        renderTable();
-        scheduleLiveTableBroadcast();
-      }, count * 500 + 5500);
+      const endTimer = setTimeout(() => { tableState.diceSequence = null; renderTable(); scheduleLiveTableBroadcast(); }, count * 500 + 5500);
       diceTimers.push(endTimer);
     }
 
-    function toggleMonarch(seatIndex) {
-      tableState.monarchSeat = tableState.monarchSeat === seatIndex ? null : seatIndex;
-      renderTable();
-      scheduleLiveTableBroadcast();
-    }
+    function toggleMonarch(seatIndex) { tableState.monarchSeat = tableState.monarchSeat === seatIndex ? null : seatIndex; renderTable(); scheduleLiveTableBroadcast(); }
 
     function resetTable() {
       clearDiceTimers();
@@ -2909,7 +1566,7 @@
       tableState.diceSequence = null;
       tableState.activeCounterEditor = null;
       tableState.seats.forEach(s => {
-        s.life = league.settings.startingLife;
+        s.life = league.settings.startingLife || 40;
         s.cmdDamageBySeat = {};
         s.cmdTax = 0;
         s.treasures = 0;
@@ -2922,10 +1579,7 @@
 
     function openCounterEditor(seatIndex, field) {
       if (IS_TV_MODE) return;
-      if (field === "cmdDamage") {
-        openCommanderDamageModal(seatIndex);
-        return;
-      }
+      if (field === "cmdDamage") { openCommanderDamageModal(seatIndex); return; }
       tableState.activeCounterEditor = { seatIndex, field };
       renderTable();
     }
@@ -2944,9 +1598,7 @@
       tableState.seats[seatIndex][field] = nextVal;
       const valEl = document.getElementById(`ce-val-${seatIndex}`);
       const meta = COUNTER_META[field];
-      if (valEl && meta) {
-        valEl.textContent = meta.format(nextVal);
-      }
+      if (valEl && meta) valEl.textContent = meta.format(nextVal);
       scheduleLiveTableBroadcast();
     }
 
@@ -2956,13 +1608,10 @@
       clearInterval(counterRepeatIntervals[key]);
       counterDidHold[key] = false;
       if (btnEl) btnEl.classList.add("pressing");
-
       counterHoldTimers[key] = setTimeout(() => {
         counterDidHold[key] = true;
         changeCounter(seatIndex, field, holdStep);
-        counterRepeatIntervals[key] = setInterval(() => {
-          changeCounter(seatIndex, field, holdStep);
-        }, 550);
+        counterRepeatIntervals[key] = setInterval(() => changeCounter(seatIndex, field, holdStep), 550);
       }, 450);
     }
 
@@ -2971,10 +1620,7 @@
       clearTimeout(counterHoldTimers[key]);
       clearInterval(counterRepeatIntervals[key]);
       if (btnEl) btnEl.classList.remove("pressing");
-
-      if (shouldApplyTap && !counterDidHold[key]) {
-        changeCounter(seatIndex, field, tapStep);
-      }
+      if (shouldApplyTap && !counterDidHold[key]) changeCounter(seatIndex, field, tapStep);
       counterDidHold[key] = false;
     }
 
@@ -2989,33 +1635,27 @@
       if (idx === null || !tableState.seats[idx]) return;
       const targetSeat = tableState.seats[idx];
       const map = targetSeat.cmdDamageBySeat || {};
-
       document.getElementById("cmd-modal-title").textContent = `⚔️ Dano sofrido por ${targetSeat.playerName.split(" ")[0]}`;
 
-      const listEl = document.getElementById("cmd-modal-list");
-      listEl.innerHTML = tableState.seats
-        .map((opp, oppIdx) => {
-          if (oppIdx === idx) return "";
-          const dmg = map[oppIdx] || 0;
-          const pct = Math.min(100, Math.round((dmg / 21) * 100));
-          return `
-            <div class="cmd-modal-row ${dmg >= 21 ? "lethal" : ""}">
-              <div class="cmd-modal-info">
-                <div class="cmd-modal-player">${opp.playerName}</div>
-                <div class="cmd-modal-cmdr">⚔️ ${opp.commanderName}</div>
-                <div class="cmd-modal-bar">
-                  <div class="cmd-modal-bar-fill" style="width:${pct}%"></div>
-                </div>
-              </div>
-              <div class="cmd-modal-controls">
-                <button class="cmd-modal-btn" onclick="changeCommanderDamageFromModal(${idx}, ${oppIdx}, -1)">−</button>
-                <div class="cmd-modal-score">${dmg}</div>
-                <button class="cmd-modal-btn" onclick="changeCommanderDamageFromModal(${idx}, ${oppIdx}, 1)">+</button>
-              </div>
+      document.getElementById("cmd-modal-list").innerHTML = tableState.seats.map((opp, oppIdx) => {
+        if (oppIdx === idx) return "";
+        const dmg = map[oppIdx] || 0;
+        const pct = Math.min(100, Math.round((dmg / 21) * 100));
+        return `
+          <div class="cmd-modal-row ${dmg >= 21 ? "lethal" : ""}">
+            <div class="cmd-modal-info">
+              <div class="cmd-modal-player">${opp.playerName}</div>
+              <div class="cmd-modal-cmdr">⚔️ ${opp.commanderName}</div>
+              <div class="cmd-modal-bar"><div class="cmd-modal-bar-fill" style="width:${pct}%"></div></div>
             </div>
-          `;
-        })
-        .join("");
+            <div class="cmd-modal-controls">
+              <button class="cmd-modal-btn" onclick="changeCommanderDamageFromModal(${idx}, ${oppIdx}, -1)">−</button>
+              <div class="cmd-modal-score">${dmg}</div>
+              <button class="cmd-modal-btn" onclick="changeCommanderDamageFromModal(${idx}, ${oppIdx}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function changeCommanderDamageFromModal(targetSeatIdx, sourceSeatIdx, delta) {
@@ -3038,7 +1678,6 @@
     function applyLifeDelta(seatIndex, delta) {
       tableState.seats[seatIndex].life += delta;
       scheduleLiveTableBroadcast();
-
       const lifeEl = document.getElementById(`life-val-${seatIndex}`);
       const cardEl = document.getElementById(`seat-card-${seatIndex}`);
       const seat = tableState.seats[seatIndex];
@@ -3050,7 +1689,6 @@
         triggerLifeDeltaVisual(seatIndex, delta);
         return;
       }
-
       if (lifeEl) lifeEl.textContent = seat.life;
       triggerLifeDeltaVisual(seatIndex, delta);
     }
@@ -3062,13 +1700,10 @@
       clearInterval(repeatIntervals[key]);
       didHoldTrigger[key] = false;
       if (zoneEl) zoneEl.classList.add("pressing");
-
       holdTimers[key] = setTimeout(() => {
         didHoldTrigger[key] = true;
         applyLifeDelta(seatIndex, direction * 10);
-        repeatIntervals[key] = setInterval(() => {
-          applyLifeDelta(seatIndex, direction * 10);
-        }, 550);
+        repeatIntervals[key] = setInterval(() => applyLifeDelta(seatIndex, direction * 10), 550);
       }, 450);
     }
 
@@ -3078,17 +1713,11 @@
       clearTimeout(holdTimers[key]);
       clearInterval(repeatIntervals[key]);
       if (zoneEl) zoneEl.classList.remove("pressing");
-
-      if (shouldApplyTap && !didHoldTrigger[key]) {
-        applyLifeDelta(seatIndex, direction * 1);
-      }
+      if (shouldApplyTap && !didHoldTrigger[key]) applyLifeDelta(seatIndex, direction * 1);
       didHoldTrigger[key] = false;
     }
 
-    function toggleSeatRotation(seatIndex) {
-      tableState.seats[seatIndex].rotated = !tableState.seats[seatIndex].rotated;
-      renderTable();
-    }
+    function toggleSeatRotation(seatIndex) { tableState.seats[seatIndex].rotated = !tableState.seats[seatIndex].rotated; renderTable(); }
 
     function changeSeatPlayer(seatIndex, playerId) {
       const p = league.players.find(x => x.id === playerId);
@@ -3096,13 +1725,8 @@
         tableState.seats[seatIndex].playerId = p.id;
         tableState.seats[seatIndex].playerName = p.name;
         const playerDeck = league.decks.find(d => d.playerId === p.id);
-        if (playerDeck) {
-          tableState.seats[seatIndex].commanderName = playerDeck.commander;
-          tableState.seats[seatIndex].commanderArt = playerDeck.art || "";
-        } else {
-          tableState.seats[seatIndex].commanderName = "Comandante...";
-          tableState.seats[seatIndex].commanderArt = "";
-        }
+        tableState.seats[seatIndex].commanderName = playerDeck ? playerDeck.commander : "Comandante...";
+        tableState.seats[seatIndex].commanderArt = playerDeck ? (playerDeck.art || "") : "";
       }
       renderTable();
       scheduleLiveTableBroadcast();
@@ -3133,20 +1757,10 @@
       }
       if (activeDamages.length === 0) return { hasValue: false, text: "0", maxDamage: 0 };
       activeDamages.sort((a, b) => b - a);
-      return {
-        hasValue: true,
-        text: activeDamages.slice(0, 2).join("/"),
-        maxDamage
-      };
+      return { hasValue: true, text: activeDamages.slice(0, 2).join("/"), maxDamage };
     }
 
-    const treasureChestSvg = `
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
-        <path d="M4 9C4 6.8 5.8 5 8 5h8c2.2 0 4 1.8 4 4v2H4V9z" fill="#D97706" stroke="#92400E" stroke-width="1.6"/>
-        <rect x="4" y="11" width="16" height="8" rx="1.5" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/>
-        <rect x="10.2" y="9.5" width="3.6" height="4.5" rx="0.8" fill="#FEF3C7" stroke="#92400E" stroke-width="1.3"/>
-      </svg>
-    `;
+    const treasureChestSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><path d="M4 9C4 6.8 5.8 5 8 5h8c2.2 0 4 1.8 4 4v2H4V9z" fill="#D97706" stroke="#92400E" stroke-width="1.6"/><rect x="4" y="11" width="16" height="8" rx="1.5" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/><rect x="10.2" y="9.5" width="3.6" height="4.5" rx="0.8" fill="#FEF3C7" stroke="#92400E" stroke-width="1.3"/></svg>`;
 
     const COUNTER_META = {
       cmdTax:    { title: "✨ Taxa de Comandante", step: 2, holdStep: 10, format: v => `+${v}` },
@@ -3156,6 +1770,7 @@
 
     function renderTable() {
       const grid = document.getElementById("players-grid");
+      if (!grid) return;
       grid.className = `players-grid count-${tableState.count}`;
       grid.innerHTML = "";
 
@@ -3166,42 +1781,24 @@
         const deathReason = getDeathReason(seat);
         const isDead = Boolean(deathReason);
         const isMonarch = tableState.monarchSeat === idx;
-
         const isRevealed = seq && idx < seq.revealedCount;
         const diceVal = isRevealed ? seq.values[idx] : null;
         const isDiceWinner = Boolean(seq && seq.finished && diceVal === maxDiceVal);
 
-        const playerOptions = league.players.map(p =>
-          `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`
-        ).join("");
-
+        const playerOptions = league.players.map(p => `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`).join("");
         const cmdSummary = getCmdDamageSummary(seat, idx);
         const cmdTax = seat.cmdTax || 0;
         const treasures = seat.treasures || 0;
         const poison = seat.poison || 0;
 
-        // Alertas contínuos de perigo no modo TV
         const isPoisonCritical = IS_TV_MODE && !isDead && poison >= 8;
         const isCmdCritical = IS_TV_MODE && !isDead && cmdSummary.maxDamage >= 16;
 
         let diceOverlayHtml = "";
         if (seq) {
-          if (isRevealed) {
-            diceOverlayHtml = `
-              <div class="dice-overlay" onclick="dismissDiceOverlay()" title="Toque para fechar">
-                <div class="dice-die-box ${isDiceWinner ? 'winner' : ''}">
-                  <div class="dice-die-value">🎲 ${diceVal}</div>
-                  <div class="dice-die-sub">${isDiceWinner ? '👑 COMEÇA!' : seat.playerName.split(' ')[0]}</div>
-                </div>
-              </div>
-            `;
-          } else {
-            diceOverlayHtml = `
-              <div class="dice-overlay" onclick="dismissDiceOverlay()">
-                <div class="dice-waiting-dots">🎲 ...</div>
-              </div>
-            `;
-          }
+          diceOverlayHtml = isRevealed
+            ? `<div class="dice-overlay" onclick="dismissDiceOverlay()"><div class="dice-die-box ${isDiceWinner ? 'winner' : ''}"><div class="dice-die-value">🎲 ${diceVal}</div><div class="dice-die-sub">${isDiceWinner ? '👑 COMEÇA!' : seat.playerName.split(' ')[0]}</div></div></div>`
+            : `<div class="dice-overlay" onclick="dismissDiceOverlay()"><div class="dice-waiting-dots">🎲 ...</div></div>`;
         }
 
         let counterEditorHtml = "";
@@ -3211,22 +1808,11 @@
           const curVal = seat[ed.field] || 0;
           counterEditorHtml = `
             <div class="counter-editor-overlay">
-              <div class="ce-header">
-                <span>${meta.title}</span>
-                <span style="font-size:0.65rem;color:var(--text-muted);">segure = ±10</span>
-              </div>
+              <div class="ce-header"><span>${meta.title}</span><span style="font-size:0.65rem;color:var(--text-muted);">segure = ±10</span></div>
               <div class="ce-controls">
-                <button class="ce-big-btn"
-                  onpointerdown="startCounterPress(${idx}, '${ed.field}', -${meta.step}, -${meta.holdStep}, this)"
-                  onpointerup="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, true)"
-                  onpointerleave="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)"
-                  onpointercancel="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)">−</button>
+                <button class="ce-big-btn" onpointerdown="startCounterPress(${idx}, '${ed.field}', -${meta.step}, -${meta.holdStep}, this)" onpointerup="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, true)" onpointerleave="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)" onpointercancel="endCounterPress(${idx}, '${ed.field}', -${meta.step}, this, false)">−</button>
                 <div id="ce-val-${idx}" class="ce-value">${meta.format(curVal)}</div>
-                <button class="ce-big-btn"
-                  onpointerdown="startCounterPress(${idx}, '${ed.field}', ${meta.step}, ${meta.holdStep}, this)"
-                  onpointerup="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, true)"
-                  onpointerleave="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)"
-                  onpointercancel="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)">+</button>
+                <button class="ce-big-btn" onpointerdown="startCounterPress(${idx}, '${ed.field}', ${meta.step}, ${meta.holdStep}, this)" onpointerup="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, true)" onpointerleave="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)" onpointercancel="endCounterPress(${idx}, '${ed.field}', ${meta.step}, this, false)">+</button>
               </div>
               <button class="ce-done-btn" onclick="closeCounterEditor()">OK</button>
             </div>
@@ -3234,25 +1820,15 @@
         }
 
         const centerDisplayHtml = isDead
-          ? `<div class="dead-center-box">
-               <div class="death-skull">💀</div>
-               <div class="death-reason">${deathReason}</div>
-             </div>`
-          : `<div class="life-center-wrapper">
-               <div class="life-delta-badge" id="life-delta-${idx}"></div>
-               <div class="life-total" id="life-val-${idx}">${seat.life}</div>
-             </div>`;
+          ? `<div class="dead-center-box"><div class="death-skull">💀</div><div class="death-reason">${deathReason}</div></div>`
+          : `<div class="life-center-wrapper"><div class="life-delta-badge" id="life-delta-${idx}"></div><div class="life-total" id="life-val-${idx}">${seat.life}</div></div>`;
 
         const headerTitleHtml = IS_TV_MODE
           ? `<div class="player-name-tv">${seat.playerName} ${isMonarch ? '👑' : ''}</div>`
-          : `<select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">
-               ${playerOptions}
-             </select>
+          : `<select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">${playerOptions}</select>
              <div class="header-mini-actions">
                <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="openCommanderSearch(${idx})" title="Escolher Comandante">⚔️</button>
-               <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">
-                 👑
-               </button>
+               <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">👑</button>
                <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
              </div>`;
 
@@ -3264,50 +1840,21 @@
           ${diceOverlayHtml}
           ${counterEditorHtml}
           <div>
-            <div class="player-header">
-              ${headerTitleHtml}
-            </div>
-            <div class="commander-tag" onclick="openCommanderSearch(${idx})" title="Toque para escolher ou trocar o comandante">
-              ⚔️ ${seat.commanderName}
-            </div>
+            <div class="player-header">${headerTitleHtml}</div>
+            <div class="commander-tag" onclick="openCommanderSearch(${idx})">⚔️ ${seat.commanderName}</div>
           </div>
-
           <div class="life-display-area">
             <div class="life-touch-zones">
-              <div class="touch-zone minus"
-                onpointerdown="startLifePress(${idx}, -1, this)"
-                onpointerup="endLifePress(${idx}, -1, this, true)"
-                onpointerleave="endLifePress(${idx}, -1, this, false)"
-                onpointercancel="endLifePress(${idx}, -1, this, false)">
-                <span class="zone-sign">−</span>
-              </div>
-              <div class="touch-zone plus"
-                onpointerdown="startLifePress(${idx}, 1, this)"
-                onpointerup="endLifePress(${idx}, 1, this, true)"
-                onpointerleave="endLifePress(${idx}, 1, this, false)"
-                onpointercancel="endLifePress(${idx}, 1, this, false)">
-                <span class="zone-sign">+</span>
-              </div>
+              <div class="touch-zone minus" onpointerdown="startLifePress(${idx}, -1, this)" onpointerup="endLifePress(${idx}, -1, this, true)" onpointerleave="endLifePress(${idx}, -1, this, false)" onpointercancel="endLifePress(${idx}, -1, this, false)"><span class="zone-sign">−</span></div>
+              <div class="touch-zone plus" onpointerdown="startLifePress(${idx}, 1, this)" onpointerup="endLifePress(${idx}, 1, this, true)" onpointerleave="endLifePress(${idx}, 1, this, false)" onpointercancel="endLifePress(${idx}, 1, this, false)"><span class="zone-sign">+</span></div>
             </div>
             ${centerDisplayHtml}
           </div>
-
           <div class="player-footer">
-            <button class="counter-trigger-btn ${cmdSummary.hasValue ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdDamage')" title="Dano de Comandante por oponente">
-              ⚔️ <strong>${cmdSummary.text}</strong>
-            </button>
-
-            <button class="counter-trigger-btn ${cmdTax > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdTax')" title="Taxa de Comandante">
-              Tax <strong>+${cmdTax}</strong>
-            </button>
-
-            <button class="counter-trigger-btn ${treasures > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'treasures')" title="Tesouros">
-              ${treasureChestSvg} <strong>${treasures}</strong>
-            </button>
-
-            <button class="counter-trigger-btn ${poison > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'poison')" title="Veneno">
-              ☠️ <strong>${poison}</strong>
-            </button>
+            <button class="counter-trigger-btn ${cmdSummary.hasValue ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdDamage')">⚔️ <strong>${cmdSummary.text}</strong></button>
+            <button class="counter-trigger-btn ${cmdTax > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'cmdTax')">Tax <strong>+${cmdTax}</strong></button>
+            <button class="counter-trigger-btn ${treasures > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'treasures')">${treasureChestSvg} <strong>${treasures}</strong></button>
+            <button class="counter-trigger-btn ${poison > 0 ? 'has-value' : ''}" onclick="openCounterEditor(${idx}, 'poison')">☠️ <strong>${poison}</strong></button>
           </div>
         `;
         grid.appendChild(card);
@@ -3338,13 +1885,7 @@
           savedDecks.forEach(d => {
             const item = document.createElement("div");
             item.className = "scryfall-item";
-            item.innerHTML = `
-              <img src="${d.art || ''}" alt="" />
-              <div>
-                <div style="font-size:0.85rem;font-weight:700;">${d.commander}</div>
-                <div style="font-size:0.72rem;color:var(--gold);">${d.deckName}</div>
-              </div>
-            `;
+            item.innerHTML = `<img src="${d.art || ''}" alt="" /><div><div style="font-size:0.85rem;font-weight:700;">${d.commander}</div><div style="font-size:0.72rem;color:var(--gold);">${d.deckName}</div></div>`;
             item.onclick = () => {
               tableState.seats[activeSeatForSearch].commanderName = d.commander;
               tableState.seats[activeSeatForSearch].commanderArt = d.art || "";
@@ -3356,7 +1897,6 @@
           });
         }
       }
-
       document.getElementById("scryfall-modal").classList.add("open");
       setTimeout(() => document.getElementById("scryfall-query").focus(), 100);
     }
@@ -3366,26 +1906,16 @@
       if (!q) return;
       const resultsBox = document.getElementById("scryfall-results");
       resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">Buscando no Scryfall...</span>`;
-
       try {
         const res = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(q + " is:commander")}`);
         const data = await res.json();
-        if (!data.data || data.data.length === 0) {
-          resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Nenhum comandante encontrado.</span>`;
-          return;
-        }
+        if (!data.data || data.data.length === 0) { resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Nenhum comandante encontrado.</span>`; return; }
         resultsBox.innerHTML = "";
         data.data.slice(0, 8).forEach(card => {
           const art = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || "";
           const item = document.createElement("div");
           item.className = "scryfall-item";
-          item.innerHTML = `
-            <img src="${art}" alt="" />
-            <div>
-              <div style="font-size:0.85rem;font-weight:700;">${card.name}</div>
-              <div style="font-size:0.72rem;color:var(--text-muted);">${card.type_line}</div>
-            </div>
-          `;
+          item.innerHTML = `<img src="${art}" alt="" /><div><div style="font-size:0.85rem;font-weight:700;">${card.name}</div><div style="font-size:0.72rem;color:var(--text-muted);">${card.type_line}</div></div>`;
           item.onclick = () => {
             tableState.seats[activeSeatForSearch].commanderName = card.name;
             tableState.seats[activeSeatForSearch].commanderArt = art;
@@ -3395,15 +1925,10 @@
           };
           resultsBox.appendChild(item);
         });
-      } catch (err) {
-        resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Erro ao consultar Scryfall.</span>`;
-      }
+      } catch (err) { resultsBox.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Erro ao consultar Scryfall.</span>`; }
     }
 
-    function openOracleModal() {
-      document.getElementById("oracle-modal").classList.add("open");
-    }
-
+    function openOracleModal() { document.getElementById("oracle-modal").classList.add("open"); }
     function switchOracleMode(mode) {
       const isJudge = mode === "judge";
       document.getElementById("oracle-mode-judge").style.display = isJudge ? "block" : "none";
@@ -3414,5 +1939,457 @@
 
     function toggleJudgeVoice() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("Seu navegador não suporta reconhecimento de voz
+      if (!SpeechRec) { alert("Use o microfone do teclado do celular para ditar."); return; }
+      const btn = document.getElementById("btn-voice-judge");
+      const hint = document.getElementById("voice-status-hint");
+      const input = document.getElementById("judge-prompt-input");
+
+      if (isRecordingVoice && speechRecognition) { manualStopRequested = true; speechRecognition.stop(); return; }
+      manualStopRequested = false;
+      speechRecognition = new SpeechRec();
+      speechRecognition.lang = "pt-BR";
+      speechRecognition.interimResults = true;
+      speechRecognition.continuous = true;
+      let finalTranscript = input.value.trim() ? input.value.trim() + " " : "";
+
+      speechRecognition.onstart = () => { isRecordingVoice = true; btn.classList.add("btn-mic-recording"); btn.textContent = "⏹️ Parar e Enviar"; hint.style.display = "block"; hint.textContent = "🎙️ Gravando... Toque em 'Parar e Enviar' ao terminar."; };
+      speechRecognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += t + " "; else interim += t;
+        }
+        input.value = (finalTranscript + interim).trim();
+      };
+      speechRecognition.onend = () => {
+        if (isRecordingVoice && !manualStopRequested) { try { speechRecognition.start(); return; } catch (e) {} }
+        isRecordingVoice = false; btn.classList.remove("btn-mic-recording"); btn.textContent = "🎙️ Falar Dúvida";
+        if (input.value.trim()) { hint.textContent = "✅ Enviando..."; askMtgJudge(); } else { hint.style.display = "none"; }
+      };
+      speechRecognition.start();
+    }
+
+    function previewJudgePhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 1024 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          judgePhotoBase64 = dataUrl.split(",")[1];
+          document.getElementById("judge-photo-preview").src = dataUrl;
+          document.getElementById("judge-photo-preview-box").style.display = "block";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearJudgePhoto() { judgePhotoBase64 = null; document.getElementById("judge-image-input").value = ""; document.getElementById("judge-photo-preview-box").style.display = "none"; }
+
+    async function askMtgJudge() {
+      if (isRecordingVoice && speechRecognition) { manualStopRequested = true; speechRecognition.stop(); return; }
+      const promptText = document.getElementById("judge-prompt-input").value.trim();
+      if (!promptText && !judgePhotoBase64) { alert("Digite ou fale sua dúvida."); return; }
+
+      const btn = document.getElementById("btn-ask-judge");
+      const box = document.getElementById("judge-answer-box");
+      btn.disabled = true; btn.textContent = "Analisando..."; box.style.display = "block"; box.textContent = "⚖️ Analisando as regras oficiais...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/mtg-judge`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY },
+          body: JSON.stringify({
+            prompt: promptText || "Explique a interação destas cartas.",
+            tableContext: tableState.seats.map(s => `${s.playerName}: ${s.commanderName} (Vida: ${s.life}, Veneno: ${s.poison})`).join(" | "),
+            imageBase64: judgePhotoBase64,
+            mimeType: "image/jpeg"
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        box.textContent = data.answer;
+        document.getElementById("voice-status-hint").style.display = "none";
+      } catch (err) { box.textContent = "Erro ao consultar Juiz IA: " + err.message; }
+      finally { btn.disabled = false; btn.textContent = "Consultar"; }
+    }
+
+    async function searchOracleCard() {
+      const q = document.getElementById("oracle-card-query").value.trim();
+      if (!q) return;
+      const box = document.getElementById("oracle-card-result");
+      box.innerHTML = `<span style="font-size:0.8rem;color:var(--text-muted);">Buscando...</span>`;
+      try {
+        const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(q)}`);
+        if (!res.ok) { box.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Carta não encontrada.</span>`; return; }
+        const c = await res.json();
+        const img = c.image_uris?.normal || c.card_faces?.[0]?.image_uris?.normal || "";
+        const text = c.oracle_text || c.card_faces?.map(f => f.oracle_text).join("\n---\n") || "";
+        const usd = c.prices?.usd ? `US$ ${c.prices.usd}` : "";
+        box.innerHTML = `<div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; background:var(--surface-2); padding:10px; border-radius:10px;">${img ? `<img src="${img}" style="width:155px; border-radius:8px;" />` : ""}<div style="flex:1; min-width:180px;"><div style="font-weight:800; font-size:0.95rem;">${c.name}</div><div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:6px;">${c.type_line} ${c.mana_cost ? "• " + c.mana_cost : ""}</div><div style="font-size:0.8rem; white-space:pre-line; line-height:1.4;">${text}</div>${usd ? `<div style="margin-top:8px; font-size:0.76rem; color:var(--success); font-weight:700;">Preço Ref.: ${usd}</div>` : ""}</div></div>`;
+      } catch (e) { box.innerHTML = `<span style="font-size:0.8rem;color:var(--danger);">Erro ao buscar carta.</span>`; }
+    }
+
+    function openCollectrModal() {
+      const sel = document.getElementById("collectr-player-select");
+      const hint = document.getElementById("collectr-modal-hint");
+      const loggedPlayer = getLoggedLeaguePlayer();
+      const canManageAll = isGmUser();
+
+      if (!canWriteLeagueData()) { alert("Faça login com seu Google autorizado no topo!"); signInWithGoogle(); return; }
+      if (canManageAll) {
+        sel.disabled = false;
+        sel.innerHTML = league.players.map(p => `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`).join("");
+        hint.textContent = "👑 Modo GM: você pode editar o link Collectr de qualquer jogador.";
+      } else {
+        sel.disabled = true;
+        sel.innerHTML = `<option value="${loggedPlayer.id}" selected>${loggedPlayer.name}</option>`;
+        hint.textContent = "Vinculando portfólio ao seu perfil.";
+      }
+      loadSelectedPlayerCollectr();
+      document.getElementById("collectr-modal").classList.add("open");
+    }
+
+    function loadSelectedPlayerCollectr() {
+      const pid = document.getElementById("collectr-player-select").value;
+      const p = league.players.find(x => x.id === pid);
+      document.getElementById("collectr-url-input").value = p?.collectrUrl || "";
+    }
+
+    async function savePlayerCollectr() {
+      const pid = document.getElementById("collectr-player-select").value;
+      const loggedPlayer = getLoggedLeaguePlayer();
+      if (!isGmUser() && (!loggedPlayer || loggedPlayer.id !== pid)) { alert("Você só pode editar seu próprio link."); return; }
+      const p = league.players.find(x => x.id === pid);
+      if (!p) return;
+      p.collectrUrl = document.getElementById("collectr-url-input").value.trim();
+      closeModal("collectr-modal");
+      await saveData();
+    }
+
+    function closeModal(id) {
+      if (id === "oracle-modal" && isRecordingVoice && speechRecognition) { manualStopRequested = true; speechRecognition.stop(); }
+      if (id === "cmd-damage-modal") activeCmdDamageTargetSeat = null;
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openSaveMatchModal() {
+      if (!canWriteLeagueData()) { alert("Clique em 'G Entrar' no topo com seu Gmail autorizado para salvar partidas!"); signInWithGoogle(); return; }
+      const loggedPlayer = getLoggedLeaguePlayer();
+      document.getElementById("save-match-author-hint").textContent = `Registrando como: ${loggedPlayer ? loggedPlayer.name : "Pablo (GM)"}`;
+      document.getElementById("match-winner-select").innerHTML = tableState.seats.map((s, idx) => `<option value="${idx}" ${!getDeathReason(s) ? "selected" : ""}>Vencedor: ${s.playerName} (${s.commanderName})</option>`).join("");
+      document.getElementById("save-match-modal").classList.add("open");
+    }
+
+    async function confirmSaveMatch() {
+      if (!canWriteLeagueData()) return;
+      const winnerIdx = parseInt(document.getElementById("match-winner-select").value, 10);
+      const winnerSeat = tableState.seats[winnerIdx];
+      const rawNotes = document.getElementById("match-notes").value.trim();
+      const loggedPlayer = getLoggedLeaguePlayer();
+      const recordedBy = loggedPlayer ? loggedPlayer.name.split(" ")[0] : "GM";
+
+      league.matches.unshift({
+        id: "m_" + Date.now(),
+        date: new Date().toLocaleDateString("pt-BR"),
+        winnerId: winnerSeat.playerId,
+        winnerName: winnerSeat.playerName,
+        commander: winnerSeat.commanderName,
+        participants: tableState.seats.map(s => s.playerName),
+        notes: rawNotes ? `${rawNotes} (por ${recordedBy})` : `Salvo por ${recordedBy}`
+      });
+      document.getElementById("match-notes").value = "";
+      closeModal("save-match-modal");
+      await saveData();
+      alert(`Partida registrada! Vitória de ${winnerSeat.playerName}.`);
+    }
+
+    async function addDeckFromPublic() {
+      const loggedPlayer = getLoggedLeaguePlayer();
+      const canManageAll = isGmUser();
+      if (!canWriteLeagueData()) { alert("Clique em 'G Entrar' no topo para cadastrar decks!"); signInWithGoogle(); return; }
+
+      const playerId = canManageAll ? document.getElementById("public-deck-player").value : loggedPlayer?.id;
+      const commanderInput = document.getElementById("public-deck-commander").value.trim();
+      const deckName = document.getElementById("public-deck-name").value.trim();
+      const link = document.getElementById("public-deck-link").value.trim();
+      if (!playerId || !commanderInput) { alert("Digite o nome do Comandante."); return; }
+
+      let resolvedName = commanderInput;
+      let artUrl = "";
+      try {
+        const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(commanderInput)}`);
+        if (res.ok) {
+          const card = await res.json();
+          resolvedName = card.name;
+          artUrl = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || "";
+        }
+      } catch (e) {}
+
+      league.decks.push({ id: "d_" + Date.now(), playerId, commander: resolvedName, deckName: deckName || "Pré-Con / Lista Custom", link, art: artUrl });
+      document.getElementById("public-deck-commander").value = "";
+      document.getElementById("public-deck-name").value = "";
+      document.getElementById("public-deck-link").value = "";
+      await saveData();
+    }
+
+    function unlockAdmin() {
+      if (document.getElementById("admin-password-input").value === league.settings.adminPassword) {
+        adminUnlocked = true;
+        document.getElementById("admin-lock-screen").style.display = "none";
+        document.getElementById("admin-dashboard").style.display = "block";
+        loadAdminSettingsForm();
+        renderAll();
+      } else alert("Senha incorreta!");
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      document.getElementById("admin-password-input").value = "";
+      document.getElementById("admin-lock-screen").style.display = "block";
+      document.getElementById("admin-dashboard").style.display = "none";
+      renderAll();
+    }
+
+    function loadAdminSettingsForm() {
+      document.getElementById("cfg-title").value = league.settings.title;
+      document.getElementById("cfg-subtitle").value = league.settings.subtitle;
+      document.getElementById("cfg-life").value = league.settings.startingLife;
+      document.getElementById("cfg-win-pts").value = league.settings.winPoints;
+      document.getElementById("cfg-notice").value = league.settings.notice;
+      document.getElementById("cfg-pass").value = league.settings.adminPassword;
+    }
+
+    async function saveLeagueSettings() {
+      league.settings.title = document.getElementById("cfg-title").value || "MTG 40+";
+      league.settings.subtitle = document.getElementById("cfg-subtitle").value || "";
+      league.settings.startingLife = parseInt(document.getElementById("cfg-life").value, 10) || 40;
+      league.settings.winPoints = parseInt(document.getElementById("cfg-win-pts").value, 10) || 3;
+      league.settings.notice = document.getElementById("cfg-notice").value;
+      const newPass = document.getElementById("cfg-pass").value.trim();
+      if (newPass) league.settings.adminPassword = newPass;
+      await saveData();
+      alert("Configurações salvas!");
+    }
+
+    async function adminAddPlayer() {
+      const inputName = document.getElementById("admin-new-player");
+      const inputEmail = document.getElementById("admin-new-player-email");
+      const name = inputName.value.trim();
+      const email = inputEmail.value.trim().toLowerCase();
+      if (!name) return;
+      league.players.push({ id: "p_" + Date.now(), name, email, collectrUrl: "", lastLogin: "" });
+      inputName.value = ""; inputEmail.value = "";
+      await saveData();
+    }
+
+    async function adminRenamePlayer(id) {
+      const p = league.players.find(x => x.id === id);
+      const novo = prompt("Novo nome:", p.name);
+      if (novo && novo.trim()) { p.name = novo.trim(); await saveData(); }
+    }
+
+    async function adminEditPlayerEmail(id) {
+      const p = league.players.find(x => x.id === id);
+      const novoEmail = prompt(`E-mail Gmail autorizado para ${p.name}:`, p.email || "");
+      if (novoEmail !== null) { p.email = novoEmail.trim().toLowerCase(); await saveData(); }
+    }
+
+    async function adminDeletePlayer(id) {
+      if (league.players.length <= 2) { alert("Mantenha pelo menos 2 jogadores."); return; }
+      if (confirm("Remover este jogador?")) { league.players = league.players.filter(x => x.id !== id); await saveData(); }
+    }
+
+    async function adminDeleteDeck(id) { if (confirm("Remover deck?")) { league.decks = league.decks.filter(d => d.id !== id); await saveData(); } }
+    async function adminDeleteMatch(id) { if (confirm("Excluir partida?")) { league.matches = league.matches.filter(m => m.id !== id); await saveData(); } }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(league, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-mtg40plus-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.players && imported.settings) { league = imported; await saveData(); alert("Backup restaurado!"); }
+        } catch (err) { alert("Arquivo JSON inválido."); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderAuthHeader();
+      document.getElementById("ui-league-title").textContent = league.settings.title;
+      document.getElementById("ui-league-subtitle").textContent = league.settings.subtitle;
+      document.getElementById("ui-league-notice").textContent = league.settings.notice;
+      document.getElementById("total-matches-badge").textContent = `${league.matches.length} partidas`;
+
+      const loggedPlayer = getLoggedLeaguePlayer();
+      const canManageAll = isGmUser();
+      const deckPlayerSel = document.getElementById("public-deck-player");
+      const deckHint = document.getElementById("deck-form-hint");
+      const addDeckBtn = document.getElementById("btn-add-public-deck");
+
+      if (canManageAll) {
+        deckPlayerSel.disabled = false;
+        deckPlayerSel.innerHTML = league.players.map(p => `<option value="${p.id}" ${loggedPlayer && loggedPlayer.id === p.id ? "selected" : ""}>${p.name}</option>`).join("");
+        deckHint.textContent = "👑 Modo GM: você pode cadastrar decks para qualquer jogador.";
+        addDeckBtn.textContent = "Adicionar Deck";
+      } else if (loggedPlayer) {
+        deckPlayerSel.disabled = true;
+        deckPlayerSel.innerHTML = `<option value="${loggedPlayer.id}" selected>${loggedPlayer.name}</option>`;
+        deckHint.textContent = `Cadastrando deck vinculado ao seu perfil (${loggedPlayer.name}).`;
+        addDeckBtn.textContent = "Adicionar Meu Deck";
+      } else {
+        deckPlayerSel.disabled = true;
+        deckPlayerSel.innerHTML = `<option value="">Acesso restrito a jogadores cadastrados</option>`;
+        deckHint.textContent = "Apenas jogadores autorizados pelo GM podem cadastrar decks. Clique em 'G Entrar' no topo.";
+        addDeckBtn.textContent = "Entrar para Cadastrar";
+      }
+
+      const stats = league.players.map(p => {
+        const played = league.matches.filter(m => m.participants.includes(p.name)).length;
+        const wins = league.matches.filter(m => m.winnerId === p.id || m.winnerName === p.name).length;
+        const winrate = played > 0 ? Math.round((wins / played) * 100) : 0;
+        const pts = wins * league.settings.winPoints;
+        return { id: p.id, name: p.name, played, wins, winrate, pts };
+      }).sort((a, b) => b.pts - a.pts || b.winrate - a.winrate);
+
+      document.getElementById("ranking-tbody").innerHTML = stats.map((s, i) => `
+        <tr>
+          <td><strong>${i + 1}º</strong></td>
+          <td><button class="player-link-btn" onclick="openPlayerShowcase('${s.id}')">${s.name}</button></td>
+          <td>${s.played}</td>
+          <td>${s.wins}</td>
+          <td>${s.winrate}%</td>
+          <td><strong>${s.pts}</strong></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("collectr-cards-container").innerHTML = league.players.map(p => {
+        const deckCount = league.decks.filter(d => d.playerId === p.id).length;
+        return `
+          <div class="collectr-player-box" onclick="openPlayerShowcase('${p.id}')">
+            <div>
+              <div style="font-weight:800; font-size:0.88rem; display:flex; justify-content:space-between; align-items:center;">
+                <span>${p.name}</span><span style="font-size:0.72rem; color:var(--accent);">Ver →</span>
+              </div>
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">⚔️ ${deckCount} deck(s) cadastrado(s)</div>
+            </div>
+            ${p.collectrUrl ? `<a href="${p.collectrUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-sm btn-gold" style="justify-content:center;">📦 Abrir Collectr</a>` : `<span style="font-size:0.72rem; color:var(--text-muted); font-style:italic;">Collectr não vinculado</span>`}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("public-decks-gallery").innerHTML = league.decks.map(d => {
+        const owner = league.players.find(p => p.id === d.playerId)?.name || "Desconhecido";
+        const canDeleteThisDeck = canManageAll || (loggedPlayer && d.playerId === loggedPlayer.id);
+        return `
+          <div class="deck-visual-card">
+            <div class="deck-visual-art" style="${d.art ? `background-image:url('${d.art}')` : ""}">
+              <div class="deck-visual-overlay">
+                <div style="font-weight:800; font-size:0.86rem; color:#fff; line-height:1.2;">${d.commander}</div>
+                <div style="font-size:0.72rem; color:#fbbf24;">${d.deckName}</div>
+              </div>
+            </div>
+            <div class="deck-visual-body">
+              <span style="color:var(--text-muted);">Piloto: <button class="player-link-btn" style="font-size:0.76rem;" onclick="openPlayerShowcase('${d.playerId}')">${owner.split(" ")[0]}</button></span>
+              <div style="display:flex; gap:4px; align-items:center;">
+                ${d.link ? `<a href="${d.link}" target="_blank" rel="noopener" class="btn btn-sm">Lista</a>` : ""}
+                ${canDeleteThisDeck ? `<button class="btn btn-sm btn-danger" onclick="deleteDeckFromProfile('${d.id}')">✕</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p style="font-size:0.82rem; color:var(--text-muted);">Nenhum deck cadastrado ainda.</p>`;
+
+      document.getElementById("history-tbody").innerHTML = league.matches.map(m => `
+        <tr><td>${m.date}</td><td><strong>${m.winnerName}</strong></td><td>${m.commander}</td><td>${m.participants.join(", ")}</td><td>${m.notes || "-"}</td></tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">Nenhuma partida registrada ainda.</td></tr>`;
+
+      if (adminUnlocked) {
+        document.getElementById("admin-players-tbody").innerHTML = league.players.map(p => {
+          const loginBadge = p.lastLogin ? `<span style="color:var(--success); font-weight:700;">🟢 Entrou em ${p.lastLogin}</span>` : `<span style="color:var(--text-muted);">⚪ Nunca entrou</span>`;
+          return `
+            <tr>
+              <td><strong>${p.name}</strong></td>
+              <td style="font-size:0.74rem; color:var(--text-muted);"><div>${p.email || "Sem e-mail"} ${p.collectrUrl ? "• 📦" : ""}</div><div style="margin-top:2px;">${loginBadge}</div></td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button class="btn btn-sm btn-gold" onclick="adminEditPlayerEmail('${p.id}')">✉️ E-mail</button>
+                <button class="btn btn-sm" onclick="adminRenamePlayer('${p.id}')">Nome</button>
+                <button class="btn btn-sm btn-danger" onclick="adminDeletePlayer('${p.id}')">X</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("admin-decks-tbody").innerHTML = league.decks.map(d => {
+          const owner = league.players.find(p => p.id === d.playerId)?.name || "?";
+          return `<tr><td>${owner}</td><td>${d.commander}</td><td>${d.deckName}</td><td style="text-align:right;"><button class="btn btn-sm btn-danger" onclick="adminDeleteDeck('${d.id}')">Remover</button></td></tr>`;
+        }).join("");
+
+        document.getElementById("admin-matches-tbody").innerHTML = league.matches.map(m => `
+          <tr><td>${m.date}</td><td>${m.winnerName}</td><td>${m.commander}</td><td>${m.notes || "-"}</td><td style="text-align:right;"><button class="btn btn-sm btn-danger" onclick="adminDeleteMatch('${m.id}')">Excluir</button></td></tr>
+        `).join("");
+      }
+
+      renderTable();
+    }
+
+    (async function bootstrap() {
+      if (IS_TV_MODE) {
+        document.body.classList.add("tv-mode");
+        const tvBadge = document.getElementById("tv-live-indicator");
+        if (tvBadge) tvBadge.style.display = "inline-flex";
+      }
+
+      // 1. Monta a mesa imediatamente sem esperar rede
+      initTableSeats(4, true);
+      renderAll();
+
+      // 2. Carrega dados da nuvem em paralelo sem bloquear a UI
+      loadFromCloud();
+
+      // 3. Restaura sessão Google com proteção contra falhas
+      if (sb) {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data?.session?.user) {
+            currentUser = data.session.user;
+            renderAuthHeader();
+            if (cloudHasLoadedOnce) await validateAuthorizedGoogleUser(currentUser);
+            renderAll();
+          }
+        } catch (e) {}
+
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          currentUser = session?.user || null;
+          if (currentUser && cloudHasLoadedOnce) {
+            await validateAuthorizedGoogleUser(currentUser);
+          }
+          renderAuthHeader();
+          renderAll();
+        });
+      }
+
+      setInterval(() => {
+        if (!document.hidden) loadFromCloud(true);
+      }, 2500);
+    })();
+  </script>
+</body>
+</html>
