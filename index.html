@@ -72,29 +72,29 @@
     body.tv-mode .life-delta-badge { top: -32px; font-size: 1.35rem; padding: 4px 14px; }
     body.tv-mode .counter-trigger-btn { font-size: 1.05rem; padding: 10px 8px; cursor: default; }
 
-    /* Efeito "Carta Viva" na TV: respiração sutil + reflexo foil diagonal */
+    /* Efeito "Carta Viva" na TV: zoom in / zoom out suave centralizado + reflexo foil diagonal */
     @keyframes tvArtBreathe {
-      0%, 100% { transform: scale(1) translate(0, 0); }
-      50% { transform: scale(1.06) translate(0, -1.5%); }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
     }
     @keyframes tvFoilSweep {
       0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
-      18% { opacity: 0.22; }
-      38% { opacity: 0.14; }
+      18% { opacity: 0.2; }
+      38% { opacity: 0.12; }
       55%, 100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
     }
     body.tv-mode .player-card:not(.dead) .card-bg-art {
-      animation: tvArtBreathe 12s ease-in-out infinite;
+      animation: tvArtBreathe 14s ease-in-out infinite;
     }
     body.tv-mode .player-card:not(.dead)::after {
       content: "";
       position: absolute;
       inset: 0;
       width: 55%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), rgba(251, 191, 36, 0.16), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), rgba(251, 191, 36, 0.14), transparent);
       pointer-events: none;
       z-index: 2;
-      animation: tvFoilSweep 9s ease-in-out infinite;
+      animation: tvFoilSweep 10s ease-in-out infinite;
     }
 
     /* Cemitério de Eliminados discreto no rodapé da TV */
@@ -104,7 +104,7 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px 16px;
-      background: rgba(17, 24, 39, 0.86);
+      background: rgba(17, 24, 39, 0.88);
       border-top: 1px solid rgba(239, 68, 68, 0.35);
       padding: 6px 14px;
       font-size: 0.82rem;
@@ -116,12 +116,12 @@
     .tv-grave-item { display: inline-flex; align-items: center; gap: 5px; }
     .tv-grave-item strong { color: #fca5a5; }
 
-    /* Overlay de Vitória / Campeão na TV */
+    /* Overlay de Vitória / Campeão na TV — fundo 100% opaco para esconder eliminados */
     #tv-victory-overlay {
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: radial-gradient(circle at center, rgba(17, 24, 39, 0.92), rgba(0, 0, 0, 0.97));
+      background: #090b0f;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -129,6 +129,7 @@
       text-align: center;
       padding: 24px;
       overflow: hidden;
+      cursor: pointer;
     }
     #tv-victory-overlay.show { display: flex; }
     .victory-art-bg {
@@ -136,29 +137,42 @@
       inset: 0;
       background-size: cover;
       background-position: center 22%;
-      opacity: 0.28;
-      filter: blur(2px);
-      animation: tvArtBreathe 8s ease-in-out infinite;
+      opacity: 0.42;
+      filter: blur(1px);
+      animation: tvArtBreathe 10s ease-in-out infinite;
+    }
+    .victory-art-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(9, 11, 15, 0.35) 0%, rgba(9, 11, 15, 0.92) 78%);
+      pointer-events: none;
     }
     .victory-card {
       position: relative;
       z-index: 2;
-      background: rgba(22, 26, 32, 0.88);
+      background: rgba(15, 19, 26, 0.92);
       border: 4px solid #fbbf24;
-      border-radius: 26px;
-      padding: 28px 42px;
-      box-shadow: 0 0 60px rgba(251, 191, 36, 0.45), 0 24px 60px rgba(0, 0, 0, 0.9);
-      animation: tvComicPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      border-radius: 28px;
+      padding: 34px 52px;
+      box-shadow: 0 0 80px rgba(251, 191, 36, 0.45), 0 24px 60px rgba(0, 0, 0, 0.95);
+      animation: victoryEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .victory-trophy { font-size: clamp(3.6rem, 10vh, 5.8rem); line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 6px 18px rgba(251, 191, 36, 0.65)); }
-    .victory-label { font-size: clamp(1rem, 2.5vh, 1.4rem); font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #fde68a; }
-    .victory-name { font-size: clamp(2.4rem, 7vh, 4.2rem); font-weight: 900; color: #fff; margin: 6px 0 4px; line-height: 1.05; }
-    .victory-cmdr { font-size: clamp(1.1rem, 3vh, 1.7rem); font-weight: 700; color: #fbbf24; }
+    @keyframes victoryEnter {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .victory-trophy { font-size: clamp(4.2rem, 12vh, 6.5rem); line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 6px 20px rgba(251, 191, 36, 0.7)); }
+    .victory-label { font-size: clamp(1rem, 2.5vh, 1.4rem); font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; color: #fde68a; }
+    .victory-name { font-size: clamp(2.6rem, 7.5vh, 4.6rem); font-weight: 900; color: #fff; margin: 8px 0 6px; line-height: 1.05; }
+    .victory-cmdr { font-size: clamp(1.15rem, 3.2vh, 1.85rem); font-weight: 700; color: #fbbf24; }
+    .victory-dismiss-hint { margin-top: 16px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.55); letter-spacing: 0.04em; }
     .victory-confetti {
       position: absolute;
-      top: -24px;
-      font-size: 1.8rem;
+      top: -28px;
+      font-size: 2rem;
       z-index: 3;
+      pointer-events: none;
       animation: tvCoinDrop linear forwards;
     }
 
@@ -202,7 +216,7 @@
     @keyframes tvHealRise { 0% { transform: translateY(60%) scaleY(0.4); opacity: 0; } 35% { opacity: 0.9; } 100% { transform: translateY(-70%) scaleY(1.2); opacity: 0; } }
     @keyframes tvArcaneRise { 0% { transform: translateY(70%) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-80%) scale(1.3); opacity: 0; } }
     @keyframes tvPoisonDripFull { 0% { transform: translateY(-102%); opacity: 0; } 20% { transform: translateY(0%); opacity: 0.96; } 80% { transform: translateY(0%); opacity: 0.92; } 100% { transform: translateY(102%); opacity: 0; } }
-    @keyframes tvCoinDrop { 0% { transform: translateY(-35px) rotate(0deg) scale(0.75); opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateY(680px) rotate(540deg) scale(1.15); opacity: 0; } }
+    @keyframes tvCoinDrop { 0% { transform: translateY(-35px) rotate(0deg) scale(0.75); opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateY(820px) rotate(540deg) scale(1.15); opacity: 0; } }
     @keyframes tvGlobalBanner { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 82% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; } }
 
     body.tv-mode .player-card.tv-poison-critical { animation: tvPoisonPulse 1.4s infinite; }
@@ -525,13 +539,15 @@
 
   <div id="tv-fx-stage"></div>
 
-  <div id="tv-victory-overlay">
+  <div id="tv-victory-overlay" onclick="dismissVictoryOverlay()">
     <div class="victory-art-bg" id="victory-art-bg"></div>
+    <div class="victory-art-vignette"></div>
     <div class="victory-card">
       <div class="victory-trophy">🏆</div>
       <div class="victory-label">Campeão da Mesa</div>
       <div class="victory-name" id="victory-winner-name">—</div>
       <div class="victory-cmdr" id="victory-winner-cmdr">⚔️ —</div>
+      <div class="victory-dismiss-hint">Toque na tela para fechar</div>
     </div>
   </div>
 
@@ -922,24 +938,43 @@
     const STORAGE_KEY = "mtg40plus_league_data_v1";
     const DEVICE_THEME_KEY = "mtg40plus_device_theme_v1";
 
-    /* Mapeamento da identidade de cor do Magic (Scryfall) para borda e brilho */
     const MTG_COLOR_MAP = {
-      W: { border: "#f5e6b3", glow: "rgba(245, 230, 179, 0.35)" },
-      U: { border: "#3b82f6", glow: "rgba(59, 130, 246, 0.38)" },
-      B: { border: "#9333ea", glow: "rgba(147, 51, 234, 0.38)" },
-      R: { border: "#ef4444", glow: "rgba(239, 68, 68, 0.38)" },
-      G: { border: "#22c55e", glow: "rgba(34, 197, 94, 0.38)" }
+      W: { border: "#f5e6b3", glow: "rgba(245, 230, 179, 0.42)" },
+      U: { border: "#3b82f6", glow: "rgba(59, 130, 246, 0.45)" },
+      B: { border: "#9333ea", glow: "rgba(147, 51, 234, 0.45)" },
+      R: { border: "#ef4444", glow: "rgba(239, 68, 68, 0.45)" },
+      G: { border: "#22c55e", glow: "rgba(34, 197, 94, 0.45)" }
     };
 
     function getDeckBorderStyle(colors) {
       if (!Array.isArray(colors) || colors.length === 0) return "";
-      if (colors.length === 1) {
-        const c = MTG_COLOR_MAP[colors[0]];
-        return c ? `--deck-border:${c.border}; --deck-glow:${c.glow};` : "";
-      }
-      // Para decks multicoloridos, usa a cor primária com brilho dourado sutil
-      const primary = MTG_COLOR_MAP[colors[0]] || { border: "#fbbf24", glow: "rgba(251, 191, 36, 0.32)" };
+      const primary = MTG_COLOR_MAP[colors[0]] || { border: "#fbbf24", glow: "rgba(251, 191, 36, 0.35)" };
       return `--deck-border:${primary.border}; --deck-glow:${primary.glow};`;
+    }
+
+    const fetchedCommanderColorsCache = {};
+    async function ensureCommanderColorsLoaded() {
+      let changed = false;
+      for (const seat of tableState.seats) {
+        if (!seat.commanderName || seat.commanderName === "Comandante...") continue;
+        if (Array.isArray(seat.commanderColors) && seat.commanderColors.length > 0) continue;
+        if (fetchedCommanderColorsCache[seat.commanderName]) {
+          seat.commanderColors = fetchedCommanderColorsCache[seat.commanderName];
+          changed = true;
+          continue;
+        }
+        try {
+          const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(seat.commanderName)}`);
+          if (res.ok) {
+            const card = await res.json();
+            const cols = card.color_identity || [];
+            fetchedCommanderColorsCache[seat.commanderName] = cols;
+            seat.commanderColors = cols;
+            changed = true;
+          }
+        } catch (e) {}
+      }
+      if (changed) renderTable();
     }
 
     let wakeLockSentinel = null;
@@ -1002,6 +1037,7 @@
     let aoeSelectedSeats = new Set();
     let aoeCurrentMode = "damage";
     let diceTimers = [];
+    let victoryTimer = null;
     let judgePhotoBase64 = null;
     let speechRecognition = null;
     let isRecordingVoice = false;
@@ -1073,11 +1109,8 @@
         const reason = getDeathReason(s);
         const existingIdx = tableState.graveyard.findIndex(g => g.seatIdx === idx);
         if (reason) {
-          if (existingIdx === -1) {
-            tableState.graveyard.push({ seatIdx: idx, name: (s.playerName || `J${idx + 1}`).split(" ")[0], reason });
-          } else {
-            tableState.graveyard[existingIdx].reason = reason;
-          }
+          if (existingIdx === -1) tableState.graveyard.push({ seatIdx: idx, name: (s.playerName || `J${idx + 1}`).split(" ")[0], reason });
+          else tableState.graveyard[existingIdx].reason = reason;
         } else if (existingIdx !== -1) {
           tableState.graveyard.splice(existingIdx, 1);
         }
@@ -1089,9 +1122,7 @@
       if (!bar) return;
       const list = Array.isArray(tableState.graveyard) ? tableState.graveyard : [];
       if (!IS_TV_MODE || list.length === 0) {
-        bar.classList.remove("has-dead");
-        bar.innerHTML = "";
-        return;
+        bar.classList.remove("has-dead"); bar.innerHTML = ""; return;
       }
       bar.classList.add("has-dead");
       bar.innerHTML = `<span>🪦 <strong>Cemitério:</strong></span>` + list.map((g, i) =>
@@ -1099,8 +1130,15 @@
       ).join(" • ");
     }
 
+    function dismissVictoryOverlay() {
+      clearTimeout(victoryTimer);
+      const ov = document.getElementById("tv-victory-overlay");
+      if (ov) ov.classList.remove("show");
+    }
+
     function showTvVictoryOverlay(victory) {
       if (!IS_TV_MODE || !victory) return;
+      clearTimeout(victoryTimer);
       const ov = document.getElementById("tv-victory-overlay");
       if (!ov) return;
       document.getElementById("victory-winner-name").textContent = victory.winnerName || "Campeão";
@@ -1108,17 +1146,18 @@
       document.getElementById("victory-art-bg").style.backgroundImage = victory.commanderArt ? `url('${victory.commanderArt}')` : "";
       ov.querySelectorAll(".victory-confetti").forEach(el => el.remove());
       const emojis = ["🏆", "🎉", "💰", "✨", "👑"];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 36; i++) {
         const span = document.createElement("span");
         span.className = "victory-confetti";
         span.textContent = emojis[i % emojis.length];
         span.style.left = `${Math.round(Math.random() * 96)}%`;
-        span.style.animationDelay = `${(Math.random() * 1.4).toFixed(2)}s`;
-        span.style.animationDuration = `${(2.6 + Math.random() * 1.8).toFixed(2)}s`;
+        span.style.animationDelay = `${(Math.random() * 2.2).toFixed(2)}s`;
+        span.style.animationDuration = `${(3.2 + Math.random() * 2.2).toFixed(2)}s`;
         ov.appendChild(span);
       }
       ov.classList.add("show");
-      setTimeout(() => ov.classList.remove("show"), 6500);
+      // Exibe por 12 segundos completos na TV
+      victoryTimer = setTimeout(() => ov.classList.remove("show"), 12000);
     }
 
     function scheduleLiveTableBroadcast(delayMs = 550) {
@@ -1936,6 +1975,7 @@
       });
 
       renderTvGraveyardBar();
+      ensureCommanderColorsLoaded();
     }
 
     async function openCommanderSearch(seatIndex) {
