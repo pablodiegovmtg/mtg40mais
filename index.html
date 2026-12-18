@@ -47,27 +47,15 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      height: 100%;
-      width: 100%;
-      overscroll-behavior: none;
-    }
+    html, body { height: 100%; width: 100%; overscroll-behavior: none; }
     body {
       background-color: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       transition: background-color 0.2s, color 0.2s;
     }
-    /* Trava total contra scroll e efeito mola no iPad / iOS PWA */
-    body.in-table-mode {
-      position: fixed;
-      inset: 0;
-      height: 100dvh;
-      width: 100vw;
-      overflow: hidden;
-      overscroll-behavior: none;
-      touch-action: none;
-    }
+    body.in-table-mode { height: 100dvh; overflow: hidden; }
     body.focus-mode header, body.focus-mode .banner-notice { display: none !important; }
+    body.focus-mode .table-controls { padding-top: max(6px, env(safe-area-inset-top)); }
 
     /* MODO TV ESPECTADOR & PALCO DE ANIMAÇÕES INDEPENDENTE (?tv=1) */
     body.tv-mode .nav-tabs, body.tv-mode #auth-header-slot, body.tv-mode .banner-notice,
@@ -84,23 +72,8 @@
     body.tv-mode .life-delta-badge { top: -32px; font-size: 1.35rem; padding: 4px 14px; }
     body.tv-mode .counter-trigger-btn { font-size: 1.05rem; padding: 10px 8px; cursor: default; }
 
-    #tv-fx-stage {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 85;
-      overflow: hidden;
-    }
-
-    .tv-fx-slot {
-      position: fixed;
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
+    #tv-fx-stage { position: fixed; inset: 0; pointer-events: none; z-index: 85; overflow: hidden; }
+    .tv-fx-slot { position: fixed; border-radius: var(--radius); overflow: hidden; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
     @keyframes tvShakeNormal {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -120,34 +93,13 @@
       70% { transform: translate(9px, -5px) rotate(1.1deg); }
       85% { transform: translate(-4px, 2px) rotate(-0.5deg); }
     }
-    @keyframes tvBoxFlashRed {
-      0% { background: rgba(239, 68, 68, 0.42); box-shadow: inset 0 0 36px rgba(239, 68, 68, 0.9); }
-      100% { background: transparent; box-shadow: none; }
-    }
-    @keyframes tvBoxFlashCmd {
-      0% { background: rgba(245, 158, 11, 0.45); box-shadow: inset 0 0 42px rgba(239, 68, 68, 0.95); }
-      100% { background: transparent; box-shadow: none; }
-    }
-    @keyframes tvBoxFlashGold {
-      0% { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 48px rgba(251, 191, 36, 0.95); }
-      100% { background: transparent; box-shadow: none; }
-    }
-    @keyframes tvBoxFlashGreen {
-      0% { background: rgba(34, 197, 94, 0.34); box-shadow: inset 0 0 36px rgba(34, 197, 94, 0.85); }
-      100% { background: transparent; box-shadow: none; }
-    }
-    @keyframes tvBoxFlashPurple {
-      0% { background: rgba(168, 85, 247, 0.52); box-shadow: inset 0 0 48px rgba(192, 132, 252, 0.95); }
-      100% { background: transparent; box-shadow: none; }
-    }
-    @keyframes tvPoisonPulse {
-      0%, 100% { box-shadow: 0 0 0 2px #22c55e, 0 0 18px rgba(34, 197, 94, 0.4); border-color: #4ade80; }
-      50% { box-shadow: 0 0 0 4px #22c55e, 0 0 34px rgba(34, 197, 94, 0.85); border-color: #86efac; }
-    }
-    @keyframes tvCmdDangerPulse {
-      0%, 100% { box-shadow: 0 0 0 2px #f97316, 0 0 18px rgba(249, 115, 22, 0.45); border-color: #fb923c; }
-      50% { box-shadow: 0 0 0 4px #ef4444, 0 0 32px rgba(239, 68, 68, 0.85); border-color: #ef4444; }
-    }
+    @keyframes tvBoxFlashRed { 0% { background: rgba(239, 68, 68, 0.42); box-shadow: inset 0 0 36px rgba(239, 68, 68, 0.9); } 100% { background: transparent; box-shadow: none; } }
+    @keyframes tvBoxFlashCmd { 0% { background: rgba(245, 158, 11, 0.45); box-shadow: inset 0 0 42px rgba(239, 68, 68, 0.95); } 100% { background: transparent; box-shadow: none; } }
+    @keyframes tvBoxFlashGold { 0% { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 48px rgba(251, 191, 36, 0.95); } 100% { background: transparent; box-shadow: none; } }
+    @keyframes tvBoxFlashGreen { 0% { background: rgba(34, 197, 94, 0.34); box-shadow: inset 0 0 36px rgba(34, 197, 94, 0.85); } 100% { background: transparent; box-shadow: none; } }
+    @keyframes tvBoxFlashPurple { 0% { background: rgba(168, 85, 247, 0.52); box-shadow: inset 0 0 48px rgba(192, 132, 252, 0.95); } 100% { background: transparent; box-shadow: none; } }
+    @keyframes tvPoisonPulse { 0%, 100% { box-shadow: 0 0 0 2px #22c55e, 0 0 18px rgba(34, 197, 94, 0.4); border-color: #4ade80; } 50% { box-shadow: 0 0 0 4px #22c55e, 0 0 34px rgba(34, 197, 94, 0.85); border-color: #86efac; } }
+    @keyframes tvCmdDangerPulse { 0%, 100% { box-shadow: 0 0 0 2px #f97316, 0 0 18px rgba(249, 115, 22, 0.45); border-color: #fb923c; } 50% { box-shadow: 0 0 0 4px #ef4444, 0 0 32px rgba(239, 68, 68, 0.85); border-color: #ef4444; } }
     @keyframes tvComicPop {
       0% { transform: scale(0.2) rotate(-14deg); opacity: 0; }
       18% { transform: scale(1.22) rotate(4deg); opacity: 1; }
@@ -155,44 +107,13 @@
       82% { transform: scale(1) rotate(0deg); opacity: 1; }
       100% { transform: scale(1.14) translateY(-18px); opacity: 0; }
     }
-    @keyframes tvSlashSweep {
-      0% { transform: translate(-120%, -120%) rotate(35deg) scaleX(0.4); opacity: 0; }
-      30% { opacity: 1; }
-      100% { transform: translate(120%, 120%) rotate(35deg) scaleX(1.3); opacity: 0; }
-    }
-    @keyframes tvSlashCrossReverse {
-      0% { transform: translate(120%, -120%) rotate(-35deg) scaleX(0.4); opacity: 0; }
-      30% { opacity: 1; }
-      100% { transform: translate(-120%, 120%) rotate(-35deg) scaleX(1.3); opacity: 0; }
-    }
-    @keyframes tvHealRise {
-      0% { transform: translateY(60%) scaleY(0.4); opacity: 0; }
-      35% { opacity: 0.9; }
-      100% { transform: translateY(-70%) scaleY(1.2); opacity: 0; }
-    }
-    @keyframes tvArcaneRise {
-      0% { transform: translateY(70%) scale(0.6); opacity: 0; }
-      30% { opacity: 1; }
-      100% { transform: translateY(-80%) scale(1.3); opacity: 0; }
-    }
-    @keyframes tvPoisonDripFull {
-      0% { transform: translateY(-102%); opacity: 0; }
-      20% { transform: translateY(0%); opacity: 0.96; }
-      80% { transform: translateY(0%); opacity: 0.92; }
-      100% { transform: translateY(102%); opacity: 0; }
-    }
-    @keyframes tvCoinDrop {
-      0% { transform: translateY(-35px) rotate(0deg) scale(0.75); opacity: 0; }
-      12% { opacity: 1; }
-      86% { opacity: 1; }
-      100% { transform: translateY(460px) rotate(540deg) scale(1.15); opacity: 0; }
-    }
-    @keyframes tvGlobalBanner {
-      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
-      18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
-      82% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-      100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
-    }
+    @keyframes tvSlashSweep { 0% { transform: translate(-120%, -120%) rotate(35deg) scaleX(0.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(120%, 120%) rotate(35deg) scaleX(1.3); opacity: 0; } }
+    @keyframes tvSlashCrossReverse { 0% { transform: translate(120%, -120%) rotate(-35deg) scaleX(0.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-120%, 120%) rotate(-35deg) scaleX(1.3); opacity: 0; } }
+    @keyframes tvHealRise { 0% { transform: translateY(60%) scaleY(0.4); opacity: 0; } 35% { opacity: 0.9; } 100% { transform: translateY(-70%) scaleY(1.2); opacity: 0; } }
+    @keyframes tvArcaneRise { 0% { transform: translateY(70%) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-80%) scale(1.3); opacity: 0; } }
+    @keyframes tvPoisonDripFull { 0% { transform: translateY(-102%); opacity: 0; } 20% { transform: translateY(0%); opacity: 0.96; } 80% { transform: translateY(0%); opacity: 0.92; } 100% { transform: translateY(102%); opacity: 0; } }
+    @keyframes tvCoinDrop { 0% { transform: translateY(-35px) rotate(0deg) scale(0.75); opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateY(460px) rotate(540deg) scale(1.15); opacity: 0; } }
+    @keyframes tvGlobalBanner { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 82% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; } }
 
     body.tv-mode .player-card.tv-poison-critical { animation: tvPoisonPulse 1.4s infinite; }
     body.tv-mode .player-card.tv-cmd-critical { animation: tvCmdDangerPulse 1.4s infinite; }
@@ -256,14 +177,14 @@
     .brand span { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; order: 2; }
     .nav-tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; order: 3; width: 100%; }
-    .nav-btn { flex: 1; border: none; background: transparent; color: var(--text-muted); padding: 5px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; text-align: center; transition: all 0.15s; touch-action: manipulation; }
+    .nav-btn { flex: 1; border: none; background: transparent; color: var(--text-muted); padding: 7px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; text-align: center; transition: all 0.15s; touch-action: manipulation; }
     .nav-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 
     @media (min-width: 768px) {
       header { flex-wrap: nowrap; }
       .brand { flex-direction: column; gap: 0; }
       .nav-tabs { order: 2; width: auto; }
-      .nav-btn { flex: initial; padding: 6px 14px; font-size: 0.84rem; }
+      .nav-btn { flex: initial; padding: 7px 14px; font-size: 0.84rem; }
       .header-actions { order: 3; }
     }
 
@@ -272,24 +193,24 @@
     .sync-dot.online { background: var(--success); }
     .sync-dot.error { background: var(--danger); }
 
-    .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.82rem; touch-action: manipulation; }
+    .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.88rem; touch-action: manipulation; }
     .icon-btn:hover { border-color: var(--accent); }
 
-    .auth-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); height: 28px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.7rem; font-weight: 700; white-space: nowrap; touch-action: manipulation; }
+    .auth-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); height: 30px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.72rem; font-weight: 700; white-space: nowrap; touch-action: manipulation; }
     .auth-btn.logged { border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.12); }
     .auth-avatar { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
 
     .banner-notice { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 4px 10px; font-size: 0.66rem; color: var(--text-muted); text-align: center; flex-shrink: 0; line-height: 1.25; }
 
     main { flex: 1; padding: 8px 10px; max-width: 1200px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
-    body:not(.in-table-mode) main { padding: 14px; display: block; }
+    body:not(.in-table-mode) main { padding: 14px; display: block; overflow-y: auto; }
     .view { display: none; }
     .view.active { display: block; }
     #view-mesa.active { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; }
 
-    .table-controls { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; flex-shrink: 0; overflow-x: auto; touch-action: pan-x; }
-    .btn-group { display: flex; gap: 4px; align-items: center; }
-    .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; text-decoration: none; touch-action: manipulation; }
+    .table-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; flex-shrink: 0; }
+    .btn-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; text-decoration: none; touch-action: manipulation; }
     .btn:hover { border-color: var(--accent); }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-gold { background: rgba(245, 158, 11, 0.16); border-color: var(--gold); color: var(--gold); }
@@ -297,13 +218,10 @@
     .btn-toxic { background: #4d7c0f; border-color: #84cc16; color: #fff; }
     .btn-mic-recording { background: var(--danger) !important; border-color: #fca5a5 !important; color: #fff !important; animation: micPulse 1s infinite; }
 
-    @keyframes micPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
-      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
-    }
-    .btn-sm { padding: 4px 8px; font-size: 0.72rem; }
+    @keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } }
+    .btn-sm { padding: 6px 9px; font-size: 0.76rem; }
 
-    .players-grid { flex: 1; min-height: 0; display: grid; gap: 7px; touch-action: none; }
+    .players-grid { flex: 1; min-height: 0; display: grid; gap: 7px; }
     .players-grid.count-3 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
     .players-grid.count-3 .player-card:nth-child(3) { grid-column: span 2; }
     .players-grid.count-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
@@ -332,7 +250,6 @@
       .players-grid.count-5 .player-card:nth-child(5) { grid-column: auto; }
     }
 
-    /* Botões maiores e toque confortável no iPad / Tablet */
     @media (min-width: 768px) and (min-height: 521px) {
       .table-controls .btn-sm { padding: 8px 14px; font-size: 0.88rem; border-radius: 9px; }
       .player-card { padding: 12px 14px; }
@@ -355,19 +272,12 @@
     .player-card.rotated { transform: rotate(180deg); }
     .player-card.is-monarch { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
 
-    @keyframes winnerGlow {
-      0%, 100% { box-shadow: 0 0 0 2px var(--success), 0 0 22px rgba(34, 197, 94, 0.45); }
-      50% { box-shadow: 0 0 0 3px var(--success), 0 0 34px rgba(34, 197, 94, 0.75); }
-    }
+    @keyframes winnerGlow { 0%, 100% { box-shadow: 0 0 0 2px var(--success), 0 0 22px rgba(34, 197, 94, 0.45); } 50% { box-shadow: 0 0 0 3px var(--success), 0 0 34px rgba(34, 197, 94, 0.75); } }
     .player-card.dice-winner { border-color: var(--success); animation: winnerGlow 1.3s ease-in-out infinite; }
     .player-card.dead { border-color: rgba(239, 68, 68, 0.45); }
     .player-card.dead .card-bg-art { filter: grayscale(100%); opacity: 0.1; }
 
-    @keyframes diceReveal {
-      0% { transform: scale(0.35) rotate(-25deg); opacity: 0; }
-      65% { transform: scale(1.12) rotate(6deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
+    @keyframes diceReveal { 0% { transform: scale(0.35) rotate(-25deg); opacity: 0; } 65% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
     .dice-overlay { position: absolute; inset: 0; z-index: 15; background: rgba(13, 15, 18, 0.84); backdrop-filter: blur(5px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
     [data-theme="light"] .dice-overlay { background: rgba(255, 255, 255, 0.88); }
     .dice-die-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 82px; min-height: 82px; padding: 10px 18px; border-radius: 18px; background: var(--surface-2); border: 2px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); animation: diceReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
@@ -384,7 +294,6 @@
     .ce-value { min-width: 72px; text-align: center; font-size: clamp(2.4rem, 7vh, 3.4rem); font-weight: 900; line-height: 1; }
     .ce-done-btn { width: 100%; padding: 8px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-size: 0.84rem; font-weight: 700; cursor: pointer; flex-shrink: 0; touch-action: manipulation; }
 
-    /* MODAL DE EFEITO EM ÁREA (DANO OU VENENO/RADIAÇÃO) */
     .aoe-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .aoe-mode-btn { padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 0.82rem; cursor: pointer; touch-action: manipulation; }
     .aoe-mode-btn.active-dmg { background: var(--danger); border-color: var(--danger); color: #fff; }
@@ -397,7 +306,6 @@
     .aoe-target-item.selected-dmg { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); }
     .aoe-target-item.selected-poison { border-color: #84cc16; background: rgba(132, 204, 22, 0.16); }
 
-    /* MODAL AMPLO DE DANO DE COMANDANTE */
     .cmd-modal-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
     .cmd-modal-row { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; overflow: hidden; }
     .cmd-modal-row.lethal { border-color: var(--danger); background: rgba(239, 68, 68, 0.14); }
@@ -418,7 +326,6 @@
     .dead-center-box { display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; pointer-events: none; animation: skullDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .death-skull { font-size: clamp(2.8rem, 8vh, 4.4rem); line-height: 1; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.7)); animation: skullPulse 2.2s ease-in-out infinite 0.35s; }
     .death-reason { margin-top: 12px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; background: rgba(239, 68, 68, 0.22); color: var(--danger); border: 1.5px solid rgba(239, 68, 68, 0.55); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
     body.tv-mode .death-skull { font-size: clamp(4.2rem, 13vh, 6.5rem); }
     body.tv-mode .death-reason { margin-top: 18px; font-size: 1.05rem; padding: 6px 18px; }
 
@@ -427,32 +334,42 @@
 
     .player-header { position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .header-mini-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .monarch-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); height: 25px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.72rem; opacity: 0.65; touch-action: manipulation; }
+    .monarch-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); height: 28px; padding: 0 7px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.78rem; opacity: 0.65; touch-action: manipulation; }
     .monarch-btn.active { opacity: 1; background: rgba(245, 158, 11, 0.2); border-color: var(--gold); color: var(--gold); }
-    .player-select { background-color: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 3px 6px; border-radius: 6px; font-weight: 700; font-size: 0.76rem; min-width: 0; flex: 1; touch-action: manipulation; }
+    .player-select { background-color: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; min-width: 0; flex: 1; touch-action: manipulation; }
     .player-select option, select option { background-color: var(--surface); color: var(--text); }
     select:disabled { opacity: 0.85; cursor: not-allowed; }
-    .commander-tag { position: relative; z-index: 4; font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; padding: 2px 4px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; display: block; touch-action: manipulation; }
+    .commander-tag { position: relative; z-index: 4; font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; padding: 3px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; display: block; touch-action: manipulation; }
     .commander-tag:hover, .commander-tag:active { background: rgba(128, 128, 128, 0.16); color: var(--text); }
 
-    .life-display-area { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; margin: 2px 0; flex: 1; min-height: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .life-display-area { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; margin: 2px 0; flex: 1; min-height: 0; user-select: none; -webkit-user-select: none; }
     .life-touch-zones { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; z-index: 2; }
     .touch-zone { display: flex; align-items: center; padding: 0 12px; cursor: pointer; border-radius: 8px; transition: background-color 0.12s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
     .touch-zone.minus { justify-content: flex-start; }
     .touch-zone.plus { justify-content: flex-end; }
     .touch-zone:active, .touch-zone.pressing { background-color: rgba(128, 128, 128, 0.14); }
-    .zone-sign { font-size: clamp(1.3rem, 3.8vh, 1.9rem); font-weight: 700; color: var(--text-muted); opacity: 0.45; pointer-events: none; transition: opacity 0.12s, transform 0.12s; }
+    .zone-sign { font-size: clamp(1.4rem, 4vh, 2rem); font-weight: 700; color: var(--text-muted); opacity: 0.45; pointer-events: none; transition: opacity 0.12s, transform 0.12s; }
     .touch-zone:active .zone-sign, .touch-zone.pressing .zone-sign { opacity: 0.95; transform: scale(1.18); }
 
-    .life-center-wrapper { position: relative; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .life-delta-badge { position: absolute; top: -18px; font-size: 0.78rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); opacity: 0; transform: translateY(4px); transition: opacity 0.18s, transform 0.18s; }
-    .life-delta-badge.visible { opacity: 1; transform: translateY(0); }
-    .life-delta-badge.pos { color: var(--success); }
-    .life-delta-badge.neg { color: var(--danger); }
+    .life-center-wrapper { position: relative; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+    /* Contador grande no lado OPOSTO do toque (+ na direita aparece na esquerda; - na esquerda aparece na direita) */
+    .life-delta-badge {
+      position: absolute; top: 50%; transform: translateY(-50%) scale(0.85);
+      font-size: clamp(1.35rem, 4.2vh, 2.1rem); font-weight: 900; padding: 3px 10px;
+      border-radius: 12px; background: var(--surface-2); border: 2px solid var(--border);
+      opacity: 0; transition: opacity 0.16s, transform 0.16s; pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .life-delta-badge.visible { opacity: 1; transform: translateY(-50%) scale(1); }
+    .life-delta-badge.pos { left: 10px; color: var(--success); border-color: rgba(34, 197, 94, 0.55); }
+    .life-delta-badge.neg { right: 10px; color: var(--danger); border-color: rgba(239, 68, 68, 0.55); }
+    body.tv-mode .life-delta-badge { top: -32px; left: auto; right: auto; transform: translateY(4px); }
+    body.tv-mode .life-delta-badge.visible { transform: translateY(0); }
+
     .life-total { font-size: clamp(2.8rem, 9vh, 4.8rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; user-select: none; }
 
     .player-footer { position: relative; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; border-top: 1px solid var(--border); padding-top: 6px; }
-    .counter-trigger-btn { display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(128, 128, 128, 0.15); backdrop-filter: blur(4px); border: 1px solid transparent; padding: 6px 4px; border-radius: 8px; color: var(--text-muted); font-size: 0.75rem; font-weight: 700; cursor: pointer; user-select: none; transition: transform 0.1s, background-color 0.15s, border-color 0.15s; touch-action: manipulation; }
+    .counter-trigger-btn { display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(128, 128, 128, 0.15); backdrop-filter: blur(4px); border: 1px solid transparent; padding: 7px 4px; border-radius: 8px; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; user-select: none; transition: transform 0.1s, background-color 0.15s, border-color 0.15s; touch-action: manipulation; }
     .counter-trigger-btn:active { transform: scale(0.94); }
     .counter-trigger-btn.has-value { color: var(--text); background: rgba(128, 128, 128, 0.28); border-color: var(--border); }
     .counter-trigger-btn strong { color: var(--text); font-weight: 800; }
@@ -493,10 +410,9 @@
     .player-link-btn { background: none; border: none; color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer; text-align: left; padding: 0; display: inline-flex; align-items: center; gap: 4px; }
     .player-link-btn:hover { color: var(--accent); text-decoration: underline; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; touch-action: auto; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 560px; max-height: 90dvh; overflow-y: auto; padding: 18px; box-shadow: var(--shadow); transition: transform 0.2s ease; }
-    /* Gira o modal de busca quando acionado por jogador sentado no lado oposto */
     .modal-backdrop.rotated-modal .modal { transform: rotate(180deg); }
     .modal h3 { margin-bottom: 10px; font-size: 1.05rem; }
 
@@ -530,7 +446,7 @@
         <span class="tv-live-dot"></span> AO VIVO NA LOJA
       </span>
 
-      <button class="icon-btn" onclick="openOracleModal()" title="Lupinha: Buscar Carta ou Consultar Juiz IA">🔍</button>
+      <button class="icon-btn" onclick="openOracleModal()" title="Lupinha: Juiz IA, Buscar ou Traduzir Carta">🔍</button>
 
       <div id="auth-header-slot">
         <button class="auth-btn" onclick="signInWithGoogle()" title="Entrar com sua conta Google">
@@ -574,7 +490,7 @@
 
         <div class="btn-group">
           <button class="btn btn-sm btn-danger" onclick="openAoeModal()" title="Aplicar dano na vida ou veneno/radiação em vários jogadores ao mesmo tempo">🌋 Área</button>
-          <button class="btn btn-sm" onclick="openOracleModal()" title="Consultar Juiz IA ou Carta na mesa">⚖️ Juiz</button>
+          <button class="btn btn-sm" onclick="openOracleModal()" title="Consultar Juiz IA, Buscar ou Traduzir Carta">⚖️ Juiz</button>
           <button class="btn btn-sm" onclick="rollD20()" title="Rola um d20 um por um para decidir quem começa">🎲 d20</button>
           <button class="btn btn-sm" onclick="resetTable()">Zerar</button>
           <button class="btn btn-sm btn-primary" onclick="openSaveMatchModal()">Salvar</button>
@@ -589,9 +505,7 @@
         <div class="panel">
           <h2>Classificação Geral <span class="badge" id="total-matches-badge">0 partidas</span></h2>
           <table>
-            <thead>
-              <tr><th>#</th><th>Jogador</th><th>Jogos</th><th>Vitórias</th><th>Winrate</th><th>Pts</th></tr>
-            </thead>
+            <thead><tr><th>#</th><th>Jogador</th><th>Jogos</th><th>Vitórias</th><th>Winrate</th><th>Pts</th></tr></thead>
             <tbody id="ranking-tbody"></tbody>
           </table>
         </div>
@@ -632,9 +546,7 @@
       <div class="panel">
         <h2>Histórico de Partidas</h2>
         <table>
-          <thead>
-            <tr><th>Data</th><th>Vencedor</th><th>Comandante Campeão</th><th>Participantes</th><th>Obs</th></tr>
-          </thead>
+          <thead><tr><th>Data</th><th>Vencedor</th><th>Comandante Campeão</th><th>Participantes</th><th>Obs</th></tr></thead>
           <tbody id="history-tbody"></tbody>
         </table>
       </div>
@@ -647,7 +559,7 @@
           Área exclusiva do Game Master para gerenciar jogadores autorizados, decks, partidas e regras da liga.
         </p>
         <div class="form-row">
-          <input type="password" id="admin-password-input" placeholder="Senha (padrão: 40mais)" onkeyup="if(event.key==='Enter') unlockAdmin()" />
+          <input type="password" id="admin-password-input" placeholder="Senha do GM" onkeyup="if(event.key==='Enter') unlockAdmin()" />
           <button class="btn btn-primary" onclick="unlockAdmin()">Entrar</button>
         </div>
       </div>
@@ -825,12 +737,12 @@
   <div class="modal-backdrop" id="oracle-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">🔍 Oráculo &amp; Juiz IA Nível 3</h3>
+        <h3 style="margin:0;">🔍 Oráculo &amp; Juiz IA</h3>
         <button class="btn btn-sm" onclick="closeModal('oracle-modal')">✕</button>
       </div>
       <div style="display:flex; gap:6px; margin-bottom:12px;">
-        <button class="btn btn-sm btn-primary" id="oracle-tab-judge" onclick="switchOracleMode('judge')">⚖️ Perguntar ao Juiz IA</button>
-        <button class="btn btn-sm" id="oracle-tab-card" onclick="switchOracleMode('card')">🃏 Buscar Carta</button>
+        <button class="btn btn-sm btn-primary" id="oracle-tab-judge" onclick="switchOracleMode('judge')">⚖️ Juiz IA</button>
+        <button class="btn btn-sm" id="oracle-tab-card" onclick="switchOracleMode('card')">📷 Traduzir / Buscar Carta</button>
       </div>
       <div id="oracle-mode-judge">
         <div class="form-row">
@@ -852,10 +764,20 @@
         <div id="judge-answer-box" class="judge-answer-box" style="display:none;"></div>
       </div>
       <div id="oracle-mode-card" style="display:none;">
+        <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px;">
+          Digite o nome em português, inglês ou francês — ou tire uma foto de uma carta em japonês/outro idioma para identificar e traduzir na hora.
+        </p>
         <div class="form-row">
           <input type="text" id="oracle-card-query" placeholder="Nome da carta (ex: Rhystic Study, Sol Ring...)" onkeyup="if(event.key==='Enter') searchOracleCard()" />
           <button class="btn btn-primary" onclick="searchOracleCard()">Buscar</button>
         </div>
+        <div class="form-row">
+          <label class="btn btn-gold" style="width:100%; justify-content:center; cursor:pointer;">
+            📷 Fotografar Carta para Traduzir / Identificar
+            <input type="file" id="translate-image-input" accept="image/*" capture="environment" onchange="identifyCardByPhoto(event)" style="display:none;" />
+          </label>
+        </div>
+        <div id="translate-answer-box" class="judge-answer-box" style="display:none;"></div>
         <div id="oracle-card-result" style="margin-top:8px;"></div>
       </div>
     </div>
@@ -965,15 +887,6 @@
     const counterDidHold = {};
 
     let tableState = { count: 4, monarchSeat: null, diceSequence: null, activeCounterEditor: null, seats: [] };
-
-    /* Impede scroll de borracha (rubber-band) no iPad fora de modais */
-    document.addEventListener("touchmove", function (e) {
-      if (document.body.classList.contains("in-table-mode")) {
-        if (!e.target.closest(".modal") && !e.target.closest(".table-controls")) {
-          e.preventDefault();
-        }
-      }
-    }, { passive: false });
 
     function sanitizeLegacyLabels(dataObj) {
       if (!dataObj || !Array.isArray(dataObj.players)) return;
@@ -1272,7 +1185,6 @@
     function applyCloudLiveTableIfAvailable() {
       if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) return false;
       if (!IS_TV_MODE && (Date.now() - lastLocalEditAt < 2200 || hasUnsyncedGuestEdits)) return true;
-      /* Protege animação do d20, editores e selects contra sobrescrita da nuvem */
       if (!IS_TV_MODE && (tableState.activeCounterEditor || activeCmdDamageTargetSeat !== null || isPlayerDropdownOpen() || tableState.diceSequence !== null)) return true;
 
       const prevSeatsSnapshot = tableState.seats.map(s => ({
@@ -1767,13 +1679,13 @@
           ? `<div class="dead-center-box"><div class="death-skull">💀</div><div class="death-reason">${deathReason}</div></div>`
           : `<div class="life-center-wrapper"><div class="life-delta-badge" id="life-delta-${idx}"></div><div class="life-total" id="life-val-${idx}">${seat.life}</div></div>`;
 
+        /* Botão redundante de espadinhas removido do lado do nome */
         const headerTitleHtml = IS_TV_MODE
           ? `<div class="player-name-tv">${seat.playerName} ${isMonarch ? '👑' : ''}</div>`
           : `<select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">${playerOptions}</select>
              <div class="header-mini-actions">
-               <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="openCommanderSearch(${idx})" title="Escolher Comandante">⚔️</button>
                <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">👑</button>
-               <button class="icon-btn" style="width:25px;height:25px;font-size:0.72rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
+               <button class="icon-btn" style="width:28px;height:28px;font-size:0.78rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
              </div>`;
 
         const card = document.createElement("div");
@@ -1811,7 +1723,6 @@
       activeSeatForSearch = seatIndex;
       const seat = tableState.seats[seatIndex];
       const modalBackdrop = document.getElementById("scryfall-modal");
-      /* Abre o modal virado para o jogador que está do outro lado da mesa */
       if (seat && seat.rotated) modalBackdrop.classList.add("rotated-modal");
       else modalBackdrop.classList.remove("rotated-modal");
 
@@ -1922,6 +1833,45 @@
     }
 
     function clearJudgePhoto() { judgePhotoBase64 = null; document.getElementById("judge-image-input").value = ""; document.getElementById("judge-photo-preview-box").style.display = "none"; }
+
+    /* Tradução / identificação de carta em japonês, francês, etc. por foto */
+    function identifyCardByPhoto(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      const box = document.getElementById("translate-answer-box");
+      box.style.display = "block";
+      box.textContent = "📷 Lendo a carta pela foto e traduzindo para português...";
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 1024 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const base64 = canvas.toDataURL("image/jpeg", 0.82).split(",")[1];
+          try {
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/mtg-judge`, {
+              method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY },
+              body: JSON.stringify({
+                prompt: "Identifique esta carta de Magic: The Gathering (pode estar em japonês, francês, outro idioma ou arte alternativa). Responda de forma direta e curta: 1) Nome oficial em Inglês e Português, 2) Custo de Mana e Tipo, 3) Tradução fiel do efeito para o português do Brasil.",
+                tableContext: "Tradução rápida de carta na mesa",
+                imageBase64: base64,
+                mimeType: "image/jpeg"
+              })
+            });
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            box.textContent = data.answer;
+          } catch (err) {
+            box.textContent = "Erro ao identificar carta: " + err.message;
+          } finally {
+            event.target.value = "";
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
     async function askMtgJudge() {
       if (isRecordingVoice && speechRecognition) { manualStopRequested = true; speechRecognition.stop(); return; }
