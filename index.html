@@ -352,17 +352,17 @@
     .touch-zone:active .zone-sign, .touch-zone.pressing .zone-sign { opacity: 0.95; transform: scale(1.18); }
 
     .life-center-wrapper { position: relative; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
-    /* Contador grande no lado OPOSTO do toque (+ na direita aparece na esquerda; - na esquerda aparece na direita) */
+    /* Contador grande no lado OPOSTO e afastado das bordas para não cobrir o botão de toque */
     .life-delta-badge {
       position: absolute; top: 50%; transform: translateY(-50%) scale(0.85);
-      font-size: clamp(1.35rem, 4.2vh, 2.1rem); font-weight: 900; padding: 3px 10px;
+      font-size: clamp(1.3rem, 4vh, 2rem); font-weight: 900; padding: 3px 10px;
       border-radius: 12px; background: var(--surface-2); border: 2px solid var(--border);
-      opacity: 0; transition: opacity 0.16s, transform 0.16s; pointer-events: none;
+      opacity: 0; transition: opacity 0.14s, transform 0.14s; pointer-events: none;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
     .life-delta-badge.visible { opacity: 1; transform: translateY(-50%) scale(1); }
-    .life-delta-badge.pos { left: 10px; color: var(--success); border-color: rgba(34, 197, 94, 0.55); }
-    .life-delta-badge.neg { right: 10px; color: var(--danger); border-color: rgba(239, 68, 68, 0.55); }
+    .life-delta-badge.pos { left: 22%; color: var(--success); border-color: rgba(34, 197, 94, 0.55); }
+    .life-delta-badge.neg { right: 22%; color: var(--danger); border-color: rgba(239, 68, 68, 0.55); }
     body.tv-mode .life-delta-badge { top: -32px; left: auto; right: auto; transform: translateY(4px); }
     body.tv-mode .life-delta-badge.visible { transform: translateY(0); }
 
@@ -1121,7 +1121,7 @@
         deltaAccumulators[seatIndex] = 0;
         const el = document.getElementById(`life-delta-${seatIndex}`);
         if (el) el.className = "life-delta-badge";
-      }, 2200);
+      }, 1100);
     }
 
     function buildCoinRainHtml(coinCount) {
@@ -1130,7 +1130,7 @@
         const leftPct = Math.round((i / coinCount) * 90) + Math.floor(Math.random() * 7);
         const delay = (Math.random() * 0.45).toFixed(2);
         const duration = (1.0 + Math.random() * 0.65).toFixed(2);
-        coins += `<span class="tv-coin-particle" style="left:${leftPct}%; animation-delay:${delay}s; animation-duration:${duration}s;">🪙</span>`;
+        coins += `<span class="tv-coin-particle" style="left:${leftPct}%; animation-delay:${delay}s; animation-duration:${duration}s;">💰</span>`;
       }
       return coins;
     }
@@ -1238,7 +1238,7 @@
         else if (cmdDiff >= 10) tvEvents.push({ idx, type: "cmd-massive", label: `⚔️ LAPADA CMD! +${cmdDiff}`, amount: cmdDiff });
         else if (cmdDiff > 0) tvEvents.push({ idx, type: "cmd", label: `⚔️ CMD! +${cmdDiff}`, amount: cmdDiff });
         else if (treasureDiff >= 10) tvEvents.push({ idx, type: "treasure", label: `💰 TESOURO MASSIVO! +${treasureDiff}`, amount: treasureDiff });
-        else if (treasureDiff > 0) tvEvents.push({ idx, type: "treasure", label: `🪙 +${treasureDiff} TESOURO!`, amount: treasureDiff });
+        else if (treasureDiff > 0) tvEvents.push({ idx, type: "treasure", label: `💰 +${treasureDiff} TESOURO!`, amount: treasureDiff });
         else if (taxDiff > 0) tvEvents.push({ idx, type: "tax", label: `✨ TAXA CMD +${taxDiff}`, amount: taxDiff });
         else if (lifeDiff <= -10) { playersDamagedCount++; tvEvents.push({ idx, type: "massive", label: `☄️ LAPADA! ${lifeDiff}`, amount: Math.abs(lifeDiff) }); }
         else if (lifeDiff < 0) { playersDamagedCount++; tvEvents.push({ idx, type: "damage", label: `💥 ${lifeDiff}`, amount: Math.abs(lifeDiff) }); }
@@ -1458,7 +1458,7 @@
       const currentVal = tableState.seats[ed.seatIndex]?.[ed.field] || 0;
       const diff = currentVal - ed.initialVal;
       if (diff > 0) {
-        if (ed.field === "treasures") queueExplicitFx(ed.seatIndex, "treasure", diff >= 10 ? `💰 TESOURO MASSIVO! +${diff}` : `🪙 +${diff} TESOURO!`, diff);
+        if (ed.field === "treasures") queueExplicitFx(ed.seatIndex, "treasure", diff >= 10 ? `💰 TESOURO MASSIVO! +${diff}` : `💰 +${diff} TESOURO!`, diff);
         else if (ed.field === "cmdTax") queueExplicitFx(ed.seatIndex, "tax", `✨ TAXA CMD +${diff}`, diff);
         else if (ed.field === "poison") {
           const isDead = Boolean(getDeathReason(tableState.seats[ed.seatIndex]));
@@ -1627,7 +1627,7 @@
 
     const COUNTER_META = {
       cmdTax:    { title: "✨ Taxa de Comandante", step: 2, holdStep: 10, format: v => `+${v}` },
-      treasures: { title: "🪙 Fichas de Tesouro",  step: 1, holdStep: 10, format: v => `${v}` },
+      treasures: { title: "💰 Fichas de Tesouro",  step: 1, holdStep: 10, format: v => `${v}` },
       poison:    { title: "☠️ Marcadores Veneno",  step: 1, holdStep: 10, format: v => `${v}` }
     };
 
@@ -1679,7 +1679,6 @@
           ? `<div class="dead-center-box"><div class="death-skull">💀</div><div class="death-reason">${deathReason}</div></div>`
           : `<div class="life-center-wrapper"><div class="life-delta-badge" id="life-delta-${idx}"></div><div class="life-total" id="life-val-${idx}">${seat.life}</div></div>`;
 
-        /* Botão redundante de espadinhas removido do lado do nome */
         const headerTitleHtml = IS_TV_MODE
           ? `<div class="player-name-tv">${seat.playerName} ${isMonarch ? '👑' : ''}</div>`
           : `<select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">${playerOptions}</select>
@@ -1834,7 +1833,6 @@
 
     function clearJudgePhoto() { judgePhotoBase64 = null; document.getElementById("judge-image-input").value = ""; document.getElementById("judge-photo-preview-box").style.display = "none"; }
 
-    /* Tradução / identificação de carta em japonês, francês, etc. por foto */
     function identifyCardByPhoto(event) {
       const file = event.target.files?.[0]; if (!file) return;
       const box = document.getElementById("translate-answer-box");
