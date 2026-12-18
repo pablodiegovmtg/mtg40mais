@@ -65,12 +65,102 @@
     body.tv-mode .brand h1 { font-size: 1.35rem; }
     body.tv-mode .brand span { font-size: 0.9rem; }
     body.tv-mode main { max-width: 100%; padding: 12px 18px; position: relative; }
-    body.tv-mode .player-card { transform: none !important; padding: 14px 18px; border-width: 2px; }
+    body.tv-mode .player-card { transform: none !important; padding: 14px 18px; border-width: 3px; }
     body.tv-mode .player-name-tv { font-size: 1.35rem; font-weight: 800; color: var(--text); }
     body.tv-mode .commander-tag { font-size: 0.98rem; font-weight: 600; color: var(--gold); cursor: default; }
     body.tv-mode .life-total { font-size: clamp(4.2rem, 14vh, 7.5rem); }
     body.tv-mode .life-delta-badge { top: -32px; font-size: 1.35rem; padding: 4px 14px; }
     body.tv-mode .counter-trigger-btn { font-size: 1.05rem; padding: 10px 8px; cursor: default; }
+
+    /* Efeito "Carta Viva" na TV: respiração sutil + reflexo foil diagonal */
+    @keyframes tvArtBreathe {
+      0%, 100% { transform: scale(1) translate(0, 0); }
+      50% { transform: scale(1.06) translate(0, -1.5%); }
+    }
+    @keyframes tvFoilSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      18% { opacity: 0.22; }
+      38% { opacity: 0.14; }
+      55%, 100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+    }
+    body.tv-mode .player-card:not(.dead) .card-bg-art {
+      animation: tvArtBreathe 12s ease-in-out infinite;
+    }
+    body.tv-mode .player-card:not(.dead)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), rgba(251, 191, 36, 0.16), transparent);
+      pointer-events: none;
+      z-index: 2;
+      animation: tvFoilSweep 9s ease-in-out infinite;
+    }
+
+    /* Cemitério de Eliminados discreto no rodapé da TV */
+    #tv-graveyard-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      background: rgba(17, 24, 39, 0.86);
+      border-top: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      color: #d1d5db;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+    body.tv-mode #tv-graveyard-bar.has-dead { display: flex; }
+    .tv-grave-item { display: inline-flex; align-items: center; gap: 5px; }
+    .tv-grave-item strong { color: #fca5a5; }
+
+    /* Overlay de Vitória / Campeão na TV */
+    #tv-victory-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at center, rgba(17, 24, 39, 0.92), rgba(0, 0, 0, 0.97));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+    #tv-victory-overlay.show { display: flex; }
+    .victory-art-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 22%;
+      opacity: 0.28;
+      filter: blur(2px);
+      animation: tvArtBreathe 8s ease-in-out infinite;
+    }
+    .victory-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(22, 26, 32, 0.88);
+      border: 4px solid #fbbf24;
+      border-radius: 26px;
+      padding: 28px 42px;
+      box-shadow: 0 0 60px rgba(251, 191, 36, 0.45), 0 24px 60px rgba(0, 0, 0, 0.9);
+      animation: tvComicPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .victory-trophy { font-size: clamp(3.6rem, 10vh, 5.8rem); line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 6px 18px rgba(251, 191, 36, 0.65)); }
+    .victory-label { font-size: clamp(1rem, 2.5vh, 1.4rem); font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #fde68a; }
+    .victory-name { font-size: clamp(2.4rem, 7vh, 4.2rem); font-weight: 900; color: #fff; margin: 6px 0 4px; line-height: 1.05; }
+    .victory-cmdr { font-size: clamp(1.1rem, 3vh, 1.7rem); font-weight: 700; color: #fbbf24; }
+    .victory-confetti {
+      position: absolute;
+      top: -24px;
+      font-size: 1.8rem;
+      z-index: 3;
+      animation: tvCoinDrop linear forwards;
+    }
 
     #tv-fx-stage { position: fixed; inset: 0; pointer-events: none; z-index: 85; overflow: hidden; }
     .tv-fx-slot { position: fixed; border-radius: var(--radius); overflow: hidden; display: flex; align-items: center; justify-content: center; pointer-events: none; }
@@ -112,7 +202,7 @@
     @keyframes tvHealRise { 0% { transform: translateY(60%) scaleY(0.4); opacity: 0; } 35% { opacity: 0.9; } 100% { transform: translateY(-70%) scaleY(1.2); opacity: 0; } }
     @keyframes tvArcaneRise { 0% { transform: translateY(70%) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-80%) scale(1.3); opacity: 0; } }
     @keyframes tvPoisonDripFull { 0% { transform: translateY(-102%); opacity: 0; } 20% { transform: translateY(0%); opacity: 0.96; } 80% { transform: translateY(0%); opacity: 0.92; } 100% { transform: translateY(102%); opacity: 0; } }
-    @keyframes tvCoinDrop { 0% { transform: translateY(-35px) rotate(0deg) scale(0.75); opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateY(460px) rotate(540deg) scale(1.15); opacity: 0; } }
+    @keyframes tvCoinDrop { 0% { transform: translateY(-35px) rotate(0deg) scale(0.75); opacity: 0; } 12% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateY(680px) rotate(540deg) scale(1.15); opacity: 0; } }
     @keyframes tvGlobalBanner { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 82% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; } }
 
     body.tv-mode .player-card.tv-poison-critical { animation: tvPoisonPulse 1.4s infinite; }
@@ -264,17 +354,18 @@
     }
 
     .player-card {
-      position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      position: relative; background: var(--surface); border: 2px solid var(--deck-border, var(--border)); border-radius: var(--radius);
       overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 8px 9px; min-height: 0; height: 100%; box-shadow: var(--shadow);
+      padding: 8px 9px; min-height: 0; height: 100%;
+      box-shadow: 0 0 18px var(--deck-glow, transparent), var(--shadow);
       transition: transform 0.2s, border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
     }
     .player-card.rotated { transform: rotate(180deg); }
-    .player-card.is-monarch { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
+    .player-card.is-monarch { border-color: var(--gold) !important; box-shadow: 0 0 0 1px var(--gold), 0 0 22px rgba(251, 191, 36, 0.4), var(--shadow); }
 
     @keyframes winnerGlow { 0%, 100% { box-shadow: 0 0 0 2px var(--success), 0 0 22px rgba(34, 197, 94, 0.45); } 50% { box-shadow: 0 0 0 3px var(--success), 0 0 34px rgba(34, 197, 94, 0.75); } }
-    .player-card.dice-winner { border-color: var(--success); animation: winnerGlow 1.3s ease-in-out infinite; }
-    .player-card.dead { border-color: rgba(239, 68, 68, 0.45); }
+    .player-card.dice-winner { border-color: var(--success) !important; animation: winnerGlow 1.3s ease-in-out infinite; }
+    .player-card.dead { border-color: rgba(239, 68, 68, 0.45) !important; box-shadow: var(--shadow) !important; }
     .player-card.dead .card-bg-art { filter: grayscale(100%); opacity: 0.1; }
 
     @keyframes diceReveal { 0% { transform: scale(0.35) rotate(-25deg); opacity: 0; } 65% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
@@ -330,7 +421,7 @@
     body.tv-mode .death-reason { margin-top: 18px; font-size: 1.05rem; padding: 6px 18px; }
 
     .card-bg-art { position: absolute; inset: 0; background-size: cover; background-position: center 20%; opacity: 0.22; pointer-events: none; transition: background-image 0.3s ease, opacity 0.3s ease, filter 0.3s ease; }
-    [data-theme="dark"] .card-bg-art { opacity: 0.28; }
+    [data-theme="dark"] .card-bg-art { opacity: 0.32; }
 
     .player-header { position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .header-mini-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
@@ -352,7 +443,6 @@
     .touch-zone:active .zone-sign, .touch-zone.pressing .zone-sign { opacity: 0.95; transform: scale(1.18); }
 
     .life-center-wrapper { position: relative; z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
-    /* Contador grande no lado OPOSTO e afastado das bordas para não cobrir o botão de toque */
     .life-delta-badge {
       position: absolute; top: 50%; transform: translateY(-50%) scale(0.85);
       font-size: clamp(1.3rem, 4vh, 2rem); font-weight: 900; padding: 3px 10px;
@@ -434,6 +524,16 @@
 <body class="in-table-mode">
 
   <div id="tv-fx-stage"></div>
+
+  <div id="tv-victory-overlay">
+    <div class="victory-art-bg" id="victory-art-bg"></div>
+    <div class="victory-card">
+      <div class="victory-trophy">🏆</div>
+      <div class="victory-label">Campeão da Mesa</div>
+      <div class="victory-name" id="victory-winner-name">—</div>
+      <div class="victory-cmdr" id="victory-winner-cmdr">⚔️ —</div>
+    </div>
+  </div>
 
   <header>
     <div class="brand">
@@ -631,6 +731,8 @@
     </section>
   </main>
 
+  <div id="tv-graveyard-bar"></div>
+
   <div class="modal-backdrop" id="aoe-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -820,6 +922,40 @@
     const STORAGE_KEY = "mtg40plus_league_data_v1";
     const DEVICE_THEME_KEY = "mtg40plus_device_theme_v1";
 
+    /* Mapeamento da identidade de cor do Magic (Scryfall) para borda e brilho */
+    const MTG_COLOR_MAP = {
+      W: { border: "#f5e6b3", glow: "rgba(245, 230, 179, 0.35)" },
+      U: { border: "#3b82f6", glow: "rgba(59, 130, 246, 0.38)" },
+      B: { border: "#9333ea", glow: "rgba(147, 51, 234, 0.38)" },
+      R: { border: "#ef4444", glow: "rgba(239, 68, 68, 0.38)" },
+      G: { border: "#22c55e", glow: "rgba(34, 197, 94, 0.38)" }
+    };
+
+    function getDeckBorderStyle(colors) {
+      if (!Array.isArray(colors) || colors.length === 0) return "";
+      if (colors.length === 1) {
+        const c = MTG_COLOR_MAP[colors[0]];
+        return c ? `--deck-border:${c.border}; --deck-glow:${c.glow};` : "";
+      }
+      // Para decks multicoloridos, usa a cor primária com brilho dourado sutil
+      const primary = MTG_COLOR_MAP[colors[0]] || { border: "#fbbf24", glow: "rgba(251, 191, 36, 0.32)" };
+      return `--deck-border:${primary.border}; --deck-glow:${primary.glow};`;
+    }
+
+    let wakeLockSentinel = null;
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !document.hidden) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && (IS_TV_MODE || document.body.classList.contains("in-table-mode"))) {
+        requestWakeLock();
+      }
+    });
+
     let sb = null;
     try {
       if (window.supabase && window.supabase.createClient) {
@@ -875,6 +1011,7 @@
     let hasUnsyncedGuestEdits = false;
     let recordedLoginSessionEmail = "";
     let lastProcessedFxBatchId = "";
+    let lastProcessedVictoryId = "";
     let pendingExplicitFx = null;
 
     const holdTimers = {};
@@ -886,7 +1023,7 @@
     const counterRepeatIntervals = {};
     const counterDidHold = {};
 
-    let tableState = { count: 4, monarchSeat: null, diceSequence: null, activeCounterEditor: null, seats: [] };
+    let tableState = { count: 4, monarchSeat: null, diceSequence: null, activeCounterEditor: null, graveyard: [], seats: [] };
 
     function sanitizeLegacyLabels(dataObj) {
       if (!dataObj || !Array.isArray(dataObj.players)) return;
@@ -930,9 +1067,64 @@
       if (globalBanner) pendingExplicitFx.globalBanner = globalBanner;
     }
 
+    function syncGraveyardEntries() {
+      tableState.graveyard = Array.isArray(tableState.graveyard) ? tableState.graveyard : [];
+      tableState.seats.forEach((s, idx) => {
+        const reason = getDeathReason(s);
+        const existingIdx = tableState.graveyard.findIndex(g => g.seatIdx === idx);
+        if (reason) {
+          if (existingIdx === -1) {
+            tableState.graveyard.push({ seatIdx: idx, name: (s.playerName || `J${idx + 1}`).split(" ")[0], reason });
+          } else {
+            tableState.graveyard[existingIdx].reason = reason;
+          }
+        } else if (existingIdx !== -1) {
+          tableState.graveyard.splice(existingIdx, 1);
+        }
+      });
+    }
+
+    function renderTvGraveyardBar() {
+      const bar = document.getElementById("tv-graveyard-bar");
+      if (!bar) return;
+      const list = Array.isArray(tableState.graveyard) ? tableState.graveyard : [];
+      if (!IS_TV_MODE || list.length === 0) {
+        bar.classList.remove("has-dead");
+        bar.innerHTML = "";
+        return;
+      }
+      bar.classList.add("has-dead");
+      bar.innerHTML = `<span>🪦 <strong>Cemitério:</strong></span>` + list.map((g, i) =>
+        `<span class="tv-grave-item"><strong>${i + 1}º</strong> ${g.name} <span style="color:#9ca3af;">(${g.reason})</span></span>`
+      ).join(" • ");
+    }
+
+    function showTvVictoryOverlay(victory) {
+      if (!IS_TV_MODE || !victory) return;
+      const ov = document.getElementById("tv-victory-overlay");
+      if (!ov) return;
+      document.getElementById("victory-winner-name").textContent = victory.winnerName || "Campeão";
+      document.getElementById("victory-winner-cmdr").textContent = `⚔️ ${victory.commanderName || ""}`;
+      document.getElementById("victory-art-bg").style.backgroundImage = victory.commanderArt ? `url('${victory.commanderArt}')` : "";
+      ov.querySelectorAll(".victory-confetti").forEach(el => el.remove());
+      const emojis = ["🏆", "🎉", "💰", "✨", "👑"];
+      for (let i = 0; i < 28; i++) {
+        const span = document.createElement("span");
+        span.className = "victory-confetti";
+        span.textContent = emojis[i % emojis.length];
+        span.style.left = `${Math.round(Math.random() * 96)}%`;
+        span.style.animationDelay = `${(Math.random() * 1.4).toFixed(2)}s`;
+        span.style.animationDuration = `${(2.6 + Math.random() * 1.8).toFixed(2)}s`;
+        ov.appendChild(span);
+      }
+      ov.classList.add("show");
+      setTimeout(() => ov.classList.remove("show"), 6500);
+    }
+
     function scheduleLiveTableBroadcast(delayMs = 550) {
       if (IS_TV_MODE) return;
       lastLocalEditAt = Date.now();
+      syncGraveyardEntries();
       if (!canWriteLeagueData()) { hasUnsyncedGuestEdits = true; updateGuestWarningBanner(); return; }
       hasUnsyncedGuestEdits = false;
       updateGuestWarningBanner();
@@ -943,7 +1135,11 @@
           lastLocalEditAt = Date.now();
           const fxPayload = pendingExplicitFx;
           pendingExplicitFx = null;
-          league.liveTable = { updatedAt: Date.now(), count: tableState.count, monarchSeat: tableState.monarchSeat, diceSequence: tableState.diceSequence, lastFx: fxPayload, seats: tableState.seats };
+          league.liveTable = {
+            updatedAt: Date.now(), count: tableState.count, monarchSeat: tableState.monarchSeat,
+            diceSequence: tableState.diceSequence, graveyard: tableState.graveyard,
+            lastFx: fxPayload, lastVictory: league.liveTable?.lastVictory || null, seats: tableState.seats
+          };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
           await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
             method: "POST",
@@ -1197,10 +1393,14 @@
       tableState.count = league.liveTable.count || 4;
       tableState.monarchSeat = league.liveTable.monarchSeat ?? null;
       tableState.diceSequence = league.liveTable.diceSequence || null;
+      tableState.graveyard = Array.isArray(league.liveTable.graveyard) ? league.liveTable.graveyard : [];
       tableState.seats = league.liveTable.seats.map((s, idx) => ({
         ...s, playerName: (s.playerName || "").replace(/Comissário/gi, "GM"),
         rotated: prevRotations[idx] !== undefined ? prevRotations[idx] : (idx < Math.floor((league.liveTable.count || 4) / 2))
       }));
+
+      syncGraveyardEntries();
+      renderTvGraveyardBar();
 
       tableState.seats.forEach((s, idx) => {
         const prev = prevSeatsSnapshot[idx];
@@ -1208,6 +1408,12 @@
       });
 
       if (!IS_TV_MODE) return true;
+
+      const vic = league.liveTable.lastVictory;
+      if (vic && vic.id && vic.id !== lastProcessedVictoryId) {
+        lastProcessedVictoryId = vic.id;
+        showTvVictoryOverlay(vic);
+      }
 
       const fx = league.liveTable.lastFx;
       if (fx && fx.batchId && fx.batchId !== lastProcessedFxBatchId) {
@@ -1279,10 +1485,17 @@
       } catch (err) { setSyncStatus("error", "Offline"); }
     }
 
-    async function saveData() {
+    async function saveData(victoryPayload = null) {
       sanitizeLegacyLabels(league);
       lastLocalEditAt = Date.now();
-      if (canWriteLeagueData()) league.liveTable = { updatedAt: Date.now(), count: tableState.count, monarchSeat: tableState.monarchSeat, diceSequence: tableState.diceSequence, seats: tableState.seats };
+      syncGraveyardEntries();
+      if (canWriteLeagueData()) {
+        league.liveTable = {
+          updatedAt: Date.now(), count: tableState.count, monarchSeat: tableState.monarchSeat,
+          diceSequence: tableState.diceSequence, graveyard: tableState.graveyard,
+          lastVictory: victoryPayload || league.liveTable?.lastVictory || null, seats: tableState.seats
+        };
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
       renderAll();
       try {
@@ -1303,6 +1516,7 @@
       clearDiceTimers();
       tableState.diceSequence = null;
       tableState.activeCounterEditor = null;
+      if (!preserveCurrent) tableState.graveyard = [];
       const oldSeats = tableState.seats;
       tableState.seats = Array.from({ length: count }, (_, i) => {
         if (preserveCurrent && oldSeats[i]) { oldSeats[i].cmdDamageBySeat = oldSeats[i].cmdDamageBySeat || {}; return oldSeats[i]; }
@@ -1311,7 +1525,9 @@
         return {
           playerId: defaultPlayer.id, playerName: defaultPlayer.name, life: league.settings.startingLife || 40,
           cmdDamageBySeat: {}, cmdTax: 0, treasures: 0, poison: 0,
-          commanderName: playerDeck ? playerDeck.commander : "Comandante...", commanderArt: playerDeck ? (playerDeck.art || "") : "",
+          commanderName: playerDeck ? playerDeck.commander : "Comandante...",
+          commanderArt: playerDeck ? (playerDeck.art || "") : "",
+          commanderColors: playerDeck ? (playerDeck.colors || []) : [],
           rotated: i < Math.floor(count / 2)
         };
       });
@@ -1325,7 +1541,7 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tabName}`).classList.add("active");
       if (btnEl) btnEl.classList.add("active");
-      if (tabName === "mesa") document.body.classList.add("in-table-mode");
+      if (tabName === "mesa") { document.body.classList.add("in-table-mode"); requestWakeLock(); }
       else { document.body.classList.remove("in-table-mode"); document.body.classList.remove("focus-mode"); }
       if (tabName === "liga") loadFromCloud();
     }
@@ -1378,9 +1594,10 @@
 
     function resetTable() {
       clearDiceTimers(); tableState.monarchSeat = null; tableState.diceSequence = null; tableState.activeCounterEditor = null;
+      tableState.graveyard = [];
       tableState.seats.forEach(s => { s.life = league.settings.startingLife || 40; s.cmdDamageBySeat = {}; s.cmdTax = 0; s.treasures = 0; s.poison = 0; });
       Object.keys(deltaAccumulators).forEach(k => delete deltaAccumulators[k]);
-      renderTable(); scheduleLiveTableBroadcast(150);
+      renderTable(); renderTvGraveyardBar(); scheduleLiveTableBroadcast(150);
     }
 
     function openAoeModal() {
@@ -1594,6 +1811,7 @@
         const playerDeck = league.decks.find(d => d.playerId === p.id);
         tableState.seats[seatIndex].commanderName = playerDeck ? playerDeck.commander : "Comandante...";
         tableState.seats[seatIndex].commanderArt = playerDeck ? (playerDeck.art || "") : "";
+        tableState.seats[seatIndex].commanderColors = playerDeck ? (playerDeck.colors || []) : [];
       }
       if (document.activeElement && document.activeElement.classList.contains("player-select")) document.activeElement.blur();
       renderTable(); scheduleLiveTableBroadcast();
@@ -1689,6 +1907,7 @@
 
         const card = document.createElement("div");
         card.id = `seat-card-${idx}`;
+        card.style.cssText = getDeckBorderStyle(seat.commanderColors);
         card.className = `player-card ${!IS_TV_MODE && seat.rotated ? "rotated" : ""} ${isDead ? "dead" : ""} ${isMonarch ? "is-monarch" : ""} ${isDiceWinner ? "dice-winner" : ""} ${IS_TV_MODE && !isDead && poison >= 8 ? "tv-poison-critical" : ""} ${IS_TV_MODE && !isDead && cmdSummary.maxDamage >= 16 ? "tv-cmd-critical" : ""}`;
         card.innerHTML = `
           <div class="card-bg-art" style="background-image:url('${seat.commanderArt}')"></div>
@@ -1715,6 +1934,8 @@
           if (dEl) { const acc = deltaAccumulators[idx]; dEl.textContent = acc > 0 ? `+${acc}` : `${acc}`; dEl.className = `life-delta-badge visible ${acc > 0 ? "pos" : "neg"}`; }
         }
       });
+
+      renderTvGraveyardBar();
     }
 
     async function openCommanderSearch(seatIndex) {
@@ -1740,6 +1961,7 @@
             item.onclick = () => {
               tableState.seats[activeSeatForSearch].commanderName = d.commander;
               tableState.seats[activeSeatForSearch].commanderArt = d.art || "";
+              tableState.seats[activeSeatForSearch].commanderColors = d.colors || [];
               closeModal("scryfall-modal"); renderTable(); scheduleLiveTableBroadcast();
             };
             resultsBox.appendChild(item);
@@ -1762,12 +1984,14 @@
         resultsBox.innerHTML = "";
         data.data.slice(0, 8).forEach(card => {
           const art = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || "";
+          const colors = card.color_identity || [];
           const item = document.createElement("div");
           item.className = "scryfall-item";
           item.innerHTML = `<img src="${art}" alt="" /><div><div style="font-size:0.85rem;font-weight:700;">${card.name}</div><div style="font-size:0.72rem;color:var(--text-muted);">${card.type_line}</div></div>`;
           item.onclick = () => {
             tableState.seats[activeSeatForSearch].commanderName = card.name;
             tableState.seats[activeSeatForSearch].commanderArt = art;
+            tableState.seats[activeSeatForSearch].commanderColors = colors;
             closeModal("scryfall-modal"); renderTable(); scheduleLiveTableBroadcast();
           };
           resultsBox.appendChild(item);
@@ -1948,7 +2172,15 @@
       const rawNotes = document.getElementById("match-notes").value.trim();
       const recordedBy = getLoggedLeaguePlayer() ? getLoggedLeaguePlayer().name.split(" ")[0] : "GM";
       league.matches.unshift({ id: "m_" + Date.now(), date: new Date().toLocaleDateString("pt-BR"), winnerId: winnerSeat.playerId, winnerName: winnerSeat.playerName, commander: winnerSeat.commanderName, participants: tableState.seats.map(s => s.playerName), notes: rawNotes ? `${rawNotes} (por ${recordedBy})` : `Salvo por ${recordedBy}` });
-      document.getElementById("match-notes").value = ""; closeModal("save-match-modal"); await saveData(); alert(`Partida registrada! Vitória de ${winnerSeat.playerName}.`);
+      const victoryPayload = {
+        id: "vic_" + Date.now(),
+        winnerName: winnerSeat.playerName,
+        commanderName: winnerSeat.commanderName,
+        commanderArt: winnerSeat.commanderArt || ""
+      };
+      document.getElementById("match-notes").value = ""; closeModal("save-match-modal");
+      await saveData(victoryPayload);
+      alert(`Partida registrada! Vitória de ${winnerSeat.playerName}.`);
     }
 
     async function addDeckFromPublic() {
@@ -1957,12 +2189,12 @@
       const playerId = canManageAll ? document.getElementById("public-deck-player").value : loggedPlayer?.id;
       const commanderInput = document.getElementById("public-deck-commander").value.trim();
       if (!playerId || !commanderInput) { alert("Digite o nome do Comandante."); return; }
-      let resolvedName = commanderInput; let artUrl = "";
+      let resolvedName = commanderInput; let artUrl = ""; let colors = [];
       try {
         const res = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(commanderInput)}`);
-        if (res.ok) { const card = await res.json(); resolvedName = card.name; artUrl = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || ""; }
+        if (res.ok) { const card = await res.json(); resolvedName = card.name; artUrl = card.image_uris?.art_crop || card.card_faces?.[0]?.image_uris?.art_crop || ""; colors = card.color_identity || []; }
       } catch (e) {}
-      league.decks.push({ id: "d_" + Date.now(), playerId, commander: resolvedName, deckName: document.getElementById("public-deck-name").value.trim() || "Pré-Con / Lista Custom", link: document.getElementById("public-deck-link").value.trim(), art: artUrl });
+      league.decks.push({ id: "d_" + Date.now(), playerId, commander: resolvedName, deckName: document.getElementById("public-deck-name").value.trim() || "Pré-Con / Lista Custom", link: document.getElementById("public-deck-link").value.trim(), art: artUrl, colors });
       document.getElementById("public-deck-commander").value = ""; document.getElementById("public-deck-name").value = ""; document.getElementById("public-deck-link").value = "";
       await saveData();
     }
@@ -2059,7 +2291,7 @@
 
     (async function bootstrap() {
       if (IS_TV_MODE) { document.body.classList.add("tv-mode"); const tvBadge = document.getElementById("tv-live-indicator"); if (tvBadge) tvBadge.style.display = "inline-flex"; }
-      initTableSeats(4, true); renderAll(); loadFromCloud();
+      initTableSeats(4, true); renderAll(); loadFromCloud(); requestWakeLock();
       if (sb) {
         try {
           const { data } = await sb.auth.getSession();
