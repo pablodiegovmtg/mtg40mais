@@ -53,7 +53,15 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       transition: background-color 0.2s, color 0.2s;
     }
-    body.in-table-mode { height: 100dvh; overflow: hidden; }
+    /* Trava total contra scroll/rubber-band no iOS/iPadOS sem atrasar cliques */
+    body.in-table-mode {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
     body.focus-mode header, body.focus-mode .banner-notice { display: none !important; }
     body.focus-mode .table-controls { padding-top: max(6px, env(safe-area-inset-top)); }
 
@@ -1061,6 +1069,13 @@
 
     let tableState = { count: 4, monarchSeat: null, diceSequence: null, activeCounterEditor: null, graveyard: [], seats: [] };
 
+    /* Bloqueio cirúrgico de arrasto (scroll) fora de modais no iOS/iPadOS */
+    document.addEventListener("touchmove", function (e) {
+      if (!document.body.classList.contains("in-table-mode")) return;
+      if (e.target.closest(".modal") || e.target.closest(".scryfall-results")) return;
+      e.preventDefault();
+    }, { passive: false });
+
     function sanitizeLegacyLabels(dataObj) {
       if (!dataObj || !Array.isArray(dataObj.players)) return;
       dataObj.players.forEach(p => {
@@ -1156,7 +1171,6 @@
         ov.appendChild(span);
       }
       ov.classList.add("show");
-      // Exibe por 12 segundos completos na TV
       victoryTimer = setTimeout(() => ov.classList.remove("show"), 12000);
     }
 
