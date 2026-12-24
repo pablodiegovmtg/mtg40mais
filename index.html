@@ -53,17 +53,25 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       transition: background-color 0.2s, color 0.2s;
     }
-    /* Trava total contra scroll/rubber-band no iOS/iPadOS sem atrasar cliques */
+    /* Travamento leve sem position:fixed para evitar freeze de toque no iPadOS */
     body.in-table-mode {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
       height: 100dvh;
+      width: 100vw;
       overflow: hidden;
       overscroll-behavior: none;
     }
     body.focus-mode header, body.focus-mode .banner-notice { display: none !important; }
     body.focus-mode .table-controls { padding-top: max(6px, env(safe-area-inset-top)); }
+
+    /* MODO LIVRE / CONVIDADO */
+    body.guest-mode #btn-save-match,
+    body.guest-mode #btn-copy-tv,
+    body.guest-mode #local-guest-warning { display: none !important; }
+    #guest-mode-btn.active {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
 
     /* MODO TV ESPECTADOR & PALCO DE ANIMAÇÕES INDEPENDENTE (?tv=1) */
     body.tv-mode .nav-tabs, body.tv-mode #auth-header-slot, body.tv-mode .banner-notice,
@@ -80,7 +88,6 @@
     body.tv-mode .life-delta-badge { top: -32px; font-size: 1.35rem; padding: 4px 14px; }
     body.tv-mode .counter-trigger-btn { font-size: 1.05rem; padding: 10px 8px; cursor: default; }
 
-    /* Efeito "Carta Viva" na TV: zoom in / zoom out suave centralizado + reflexo foil diagonal */
     @keyframes tvArtBreathe {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.07); }
@@ -91,98 +98,50 @@
       38% { opacity: 0.12; }
       55%, 100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
     }
-    body.tv-mode .player-card:not(.dead) .card-bg-art {
-      animation: tvArtBreathe 14s ease-in-out infinite;
-    }
+    body.tv-mode .player-card:not(.dead) .card-bg-art { animation: tvArtBreathe 14s ease-in-out infinite; }
     body.tv-mode .player-card:not(.dead)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 55%;
+      content: ""; position: absolute; inset: 0; width: 55%;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), rgba(251, 191, 36, 0.14), transparent);
-      pointer-events: none;
-      z-index: 2;
-      animation: tvFoilSweep 10s ease-in-out infinite;
+      pointer-events: none; z-index: 2; animation: tvFoilSweep 10s ease-in-out infinite;
     }
 
-    /* Cemitério de Eliminados discreto no rodapé da TV */
     #tv-graveyard-bar {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      background: rgba(17, 24, 39, 0.88);
-      border-top: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 6px 14px;
-      font-size: 0.82rem;
-      color: #d1d5db;
-      flex-shrink: 0;
-      z-index: 40;
+      display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 16px;
+      background: rgba(17, 24, 39, 0.88); border-top: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 14px; font-size: 0.82rem; color: #d1d5db; flex-shrink: 0; z-index: 40;
     }
     body.tv-mode #tv-graveyard-bar.has-dead { display: flex; }
     .tv-grave-item { display: inline-flex; align-items: center; gap: 5px; }
     .tv-grave-item strong { color: #fca5a5; }
 
-    /* Overlay de Vitória / Campeão na TV — fundo 100% opaco para esconder eliminados */
     #tv-victory-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: #090b0f;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      overflow: hidden;
-      cursor: pointer;
+      position: fixed; inset: 0; z-index: 120; background: #090b0f; display: none;
+      flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 24px; overflow: hidden; cursor: pointer;
     }
     #tv-victory-overlay.show { display: flex; }
     .victory-art-bg {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center 22%;
-      opacity: 0.42;
-      filter: blur(1px);
-      animation: tvArtBreathe 10s ease-in-out infinite;
+      position: absolute; inset: 0; background-size: cover; background-position: center 22%;
+      opacity: 0.42; filter: blur(1px); animation: tvArtBreathe 10s ease-in-out infinite;
     }
     .victory-art-vignette {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: radial-gradient(circle at center, rgba(9, 11, 15, 0.35) 0%, rgba(9, 11, 15, 0.92) 78%);
       pointer-events: none;
     }
     .victory-card {
-      position: relative;
-      z-index: 2;
-      background: rgba(15, 19, 26, 0.92);
-      border: 4px solid #fbbf24;
-      border-radius: 28px;
-      padding: 34px 52px;
+      position: relative; z-index: 2; background: rgba(15, 19, 26, 0.92);
+      border: 4px solid #fbbf24; border-radius: 28px; padding: 34px 52px;
       box-shadow: 0 0 80px rgba(251, 191, 36, 0.45), 0 24px 60px rgba(0, 0, 0, 0.95);
       animation: victoryEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes victoryEnter {
-      0% { transform: scale(0.5); opacity: 0; }
-      70% { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+    @keyframes victoryEnter { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
     .victory-trophy { font-size: clamp(4.2rem, 12vh, 6.5rem); line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 6px 20px rgba(251, 191, 36, 0.7)); }
     .victory-label { font-size: clamp(1rem, 2.5vh, 1.4rem); font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; color: #fde68a; }
     .victory-name { font-size: clamp(2.6rem, 7.5vh, 4.6rem); font-weight: 900; color: #fff; margin: 8px 0 6px; line-height: 1.05; }
     .victory-cmdr { font-size: clamp(1.15rem, 3.2vh, 1.85rem); font-weight: 700; color: #fbbf24; }
     .victory-dismiss-hint { margin-top: 16px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.55); letter-spacing: 0.04em; }
-    .victory-confetti {
-      position: absolute;
-      top: -28px;
-      font-size: 2rem;
-      z-index: 3;
-      pointer-events: none;
-      animation: tvCoinDrop linear forwards;
-    }
+    .victory-confetti { position: absolute; top: -28px; font-size: 2rem; z-index: 3; pointer-events: none; animation: tvCoinDrop linear forwards; }
 
     #tv-fx-stage { position: fixed; inset: 0; pointer-events: none; z-index: 85; overflow: hidden; }
     .tv-fx-slot { position: fixed; border-radius: var(--radius); overflow: hidden; display: flex; align-items: center; justify-content: center; pointer-events: none; }
@@ -599,8 +558,11 @@
   <main>
     <section id="view-mesa" class="view active">
       <div id="local-guest-warning" class="guest-sync-alert" style="display:none;">
-        <span>⚠️ Atalho não logado: alterações só ficam neste aparelho.</span>
-        <button class="btn btn-sm btn-primary" onclick="signInWithGoogle()">G Entrar</button>
+        <span>⚠️ Não logado: alterações só ficam neste aparelho.</span>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-sm" onclick="toggleGuestMode()">🎮 Modo Livre</button>
+          <button class="btn btn-sm btn-primary" onclick="signInWithGoogle()">G Entrar</button>
+        </div>
       </div>
 
       <div class="table-controls">
@@ -609,6 +571,7 @@
           <button class="btn btn-sm" onclick="setPlayerCount(4)">4P</button>
           <button class="btn btn-sm" onclick="setPlayerCount(5)">5P</button>
           <button class="btn btn-sm" onclick="toggleFocusMode()" id="focus-btn" title="Ocultar cabeçalho para tela cheia">⛶</button>
+          <button class="btn btn-sm" onclick="toggleGuestMode()" id="guest-mode-btn" title="Usar como contador livre sem entrar no ranking nem na TV">🎮 Livre</button>
           <button class="btn btn-sm btn-gold" onclick="copyTvLink()" id="btn-copy-tv" title="Copiar link para espelhar esta partida ao vivo na TV da loja">📺 TV</button>
         </div>
 
@@ -617,7 +580,7 @@
           <button class="btn btn-sm" onclick="openOracleModal()" title="Consultar Juiz IA, Buscar ou Traduzir Carta">⚖️ Juiz</button>
           <button class="btn btn-sm" onclick="rollD20()" title="Rola um d20 um por um para decidir quem começa">🎲 d20</button>
           <button class="btn btn-sm" onclick="resetTable()">Zerar</button>
-          <button class="btn btn-sm btn-primary" onclick="openSaveMatchModal()">Salvar</button>
+          <button class="btn btn-sm btn-primary" id="btn-save-match" onclick="openSaveMatchModal()">Salvar</button>
         </div>
       </div>
 
@@ -945,6 +908,7 @@
     const IS_TV_MODE = new URLSearchParams(window.location.search).get("tv") === "1";
     const STORAGE_KEY = "mtg40plus_league_data_v1";
     const DEVICE_THEME_KEY = "mtg40plus_device_theme_v1";
+    const GUEST_MODE_KEY = "mtg40plus_guest_mode_v1";
 
     const MTG_COLOR_MAP = {
       W: { border: "#f5e6b3", glow: "rgba(245, 230, 179, 0.42)" },
@@ -953,6 +917,14 @@
       R: { border: "#ef4444", glow: "rgba(239, 68, 68, 0.45)" },
       G: { border: "#22c55e", glow: "rgba(34, 197, 94, 0.45)" }
     };
+
+    const GUEST_PLAYERS = [
+      { id: "g1", name: "Convidado 1" },
+      { id: "g2", name: "Convidado 2" },
+      { id: "g3", name: "Convidado 3" },
+      { id: "g4", name: "Convidado 4" },
+      { id: "g5", name: "Convidado 5" }
+    ];
 
     function getDeckBorderStyle(colors) {
       if (!Array.isArray(colors) || colors.length === 0) return "";
@@ -984,20 +956,6 @@
       }
       if (changed) renderTable();
     }
-
-    let wakeLockSentinel = null;
-    async function requestWakeLock() {
-      try {
-        if ("wakeLock" in navigator && !document.hidden) {
-          wakeLockSentinel = await navigator.wakeLock.request("screen");
-        }
-      } catch (e) {}
-    }
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && (IS_TV_MODE || document.body.classList.contains("in-table-mode"))) {
-        requestWakeLock();
-      }
-    });
 
     let sb = null;
     try {
@@ -1037,6 +995,7 @@
 
     let league = loadSafeLocalLeague();
     let deviceTheme = localStorage.getItem(DEVICE_THEME_KEY) || "dark";
+    let isGuestMode = !IS_TV_MODE && localStorage.getItem(GUEST_MODE_KEY) === "1";
     let currentUser = null;
     let cloudHasLoadedOnce = false;
     let adminUnlocked = false;
@@ -1084,19 +1043,48 @@
     }
     sanitizeLegacyLabels(league);
 
+    function applyGuestModeUI() {
+      document.body.classList.toggle("guest-mode", isGuestMode);
+      const btn = document.getElementById("guest-mode-btn");
+      if (btn) {
+        btn.classList.toggle("active", isGuestMode);
+        btn.textContent = isGuestMode ? "🎮 Livre ON" : "🎮 Livre";
+      }
+      updateGuestWarningBanner();
+    }
+
+    function toggleGuestMode() {
+      if (IS_TV_MODE) return;
+      isGuestMode = !isGuestMode;
+      localStorage.setItem(GUEST_MODE_KEY, isGuestMode ? "1" : "0");
+      applyGuestModeUI();
+      if (isGuestMode) {
+        tableState.seats.forEach((s, i) => {
+          s.playerId = `g${i + 1}`;
+          s.playerName = `Convidado ${i + 1}`;
+        });
+      } else {
+        tableState.seats.forEach((s, i) => {
+          const p = league.players[i] || league.players[0];
+          if (p) { s.playerId = p.id; s.playerName = p.name; }
+        });
+      }
+      renderTable();
+    }
+
     function isGmUser() {
       if (adminUnlocked) return true;
       if (currentUser && currentUser.email && currentUser.email.toLowerCase() === GM_EMAIL) return true;
       return false;
     }
 
-    function canWriteLeagueData() { return isGmUser() || Boolean(getLoggedLeaguePlayer()); }
+    function canWriteLeagueData() { return !isGuestMode && (isGmUser() || Boolean(getLoggedLeaguePlayer())); }
     function isPlayerDropdownOpen() { return Boolean(document.activeElement && document.activeElement.classList.contains("player-select")); }
 
     function updateGuestWarningBanner() {
       const box = document.getElementById("local-guest-warning");
       if (!box) return;
-      box.style.display = (!IS_TV_MODE && hasUnsyncedGuestEdits && !canWriteLeagueData()) ? "flex" : "none";
+      box.style.display = (!IS_TV_MODE && !isGuestMode && hasUnsyncedGuestEdits && !canWriteLeagueData()) ? "flex" : "none";
     }
 
     function copyTvLink() {
@@ -1110,6 +1098,7 @@
     }
 
     function queueExplicitFx(seatIndex, type, label, amount = 1, globalBanner = "") {
+      if (isGuestMode) return;
       if (!pendingExplicitFx) {
         pendingExplicitFx = { batchId: "fx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), items: [], globalBanner: "" };
       }
@@ -1175,7 +1164,7 @@
     }
 
     function scheduleLiveTableBroadcast(delayMs = 550) {
-      if (IS_TV_MODE) return;
+      if (IS_TV_MODE || isGuestMode) return;
       lastLocalEditAt = Date.now();
       syncGraveyardEntries();
       if (!canWriteLeagueData()) { hasUnsyncedGuestEdits = true; updateGuestWarningBanner(); return; }
@@ -1432,6 +1421,7 @@
     }
 
     function applyCloudLiveTableIfAvailable() {
+      if (isGuestMode) return true;
       if (!league.liveTable || !Array.isArray(league.liveTable.seats) || league.liveTable.seats.length === 0) return false;
       if (!IS_TV_MODE && (Date.now() - lastLocalEditAt < 2200 || hasUnsyncedGuestEdits)) return true;
       if (!IS_TV_MODE && (tableState.activeCounterEditor || activeCmdDamageTargetSeat !== null || isPlayerDropdownOpen() || tableState.diceSequence !== null)) return true;
@@ -1516,6 +1506,7 @@
     }
 
     async function loadFromCloud(silent = false) {
+      if (isGuestMode) return;
       try {
         if (!silent) setSyncStatus("", "...");
         const res = await fetch(`${REST_ENDPOINT}?id=eq.main&select=data`, { method: "GET", headers: { "apikey": SUPABASE_KEY, "Accept": "application/json" } });
@@ -1551,6 +1542,7 @@
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
       renderAll();
+      if (isGuestMode) return;
       try {
         setSyncStatus("", "...");
         const res = await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
@@ -1573,8 +1565,10 @@
       const oldSeats = tableState.seats;
       tableState.seats = Array.from({ length: count }, (_, i) => {
         if (preserveCurrent && oldSeats[i]) { oldSeats[i].cmdDamageBySeat = oldSeats[i].cmdDamageBySeat || {}; return oldSeats[i]; }
-        const defaultPlayer = league.players[i] || league.players[0] || { id: "", name: `Assento ${i + 1}` };
-        const playerDeck = league.decks.find(d => d.playerId === defaultPlayer.id);
+        const defaultPlayer = isGuestMode
+          ? (GUEST_PLAYERS[i] || { id: `g${i + 1}`, name: `Convidado ${i + 1}` })
+          : (league.players[i] || league.players[0] || { id: "", name: `Assento ${i + 1}` });
+        const playerDeck = isGuestMode ? null : league.decks.find(d => d.playerId === defaultPlayer.id);
         return {
           playerId: defaultPlayer.id, playerName: defaultPlayer.name, life: league.settings.startingLife || 40,
           cmdDamageBySeat: {}, cmdTax: 0, treasures: 0, poison: 0,
@@ -1594,7 +1588,7 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tabName}`).classList.add("active");
       if (btnEl) btnEl.classList.add("active");
-      if (tabName === "mesa") { document.body.classList.add("in-table-mode"); requestWakeLock(); }
+      if (tabName === "mesa") document.body.classList.add("in-table-mode");
       else { document.body.classList.remove("in-table-mode"); document.body.classList.remove("focus-mode"); }
       if (tabName === "liga") loadFromCloud();
     }
@@ -1858,10 +1852,11 @@
     function toggleSeatRotation(seatIndex) { tableState.seats[seatIndex].rotated = !tableState.seats[seatIndex].rotated; renderTable(); }
 
     function changeSeatPlayer(seatIndex, playerId) {
-      const p = league.players.find(x => x.id === playerId);
+      const pool = isGuestMode ? GUEST_PLAYERS : league.players;
+      const p = pool.find(x => x.id === playerId);
       if (p) {
         tableState.seats[seatIndex].playerId = p.id; tableState.seats[seatIndex].playerName = p.name;
-        const playerDeck = league.decks.find(d => d.playerId === p.id);
+        const playerDeck = isGuestMode ? null : league.decks.find(d => d.playerId === p.id);
         tableState.seats[seatIndex].commanderName = playerDeck ? playerDeck.commander : "Comandante...";
         tableState.seats[seatIndex].commanderArt = playerDeck ? (playerDeck.art || "") : "";
         tableState.seats[seatIndex].commanderColors = playerDeck ? (playerDeck.colors || []) : [];
@@ -1909,6 +1904,7 @@
       grid.innerHTML = "";
       const seq = tableState.diceSequence;
       const maxDiceVal = seq ? Math.max(...seq.values) : -1;
+      const playerPool = isGuestMode ? GUEST_PLAYERS : league.players;
 
       tableState.seats.forEach((seat, idx) => {
         const deathReason = getDeathReason(seat);
@@ -1918,7 +1914,7 @@
         const diceVal = isRevealed ? seq.values[idx] : null;
         const isDiceWinner = Boolean(seq && seq.finished && diceVal === maxDiceVal);
 
-        const playerOptions = league.players.map(p => `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`).join("");
+        const playerOptions = playerPool.map(p => `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`).join("");
         const cmdSummary = getCmdDamageSummary(seat, idx);
         const cmdTax = seat.cmdTax || 0; const treasures = seat.treasures || 0; const poison = seat.poison || 0;
 
@@ -2004,7 +2000,7 @@
       document.getElementById("scryfall-query").value = "";
       resultsBox.innerHTML = "";
 
-      if (seat && seat.playerId) {
+      if (!isGuestMode && seat && seat.playerId) {
         const savedDecks = league.decks.filter(d => d.playerId === seat.playerId);
         if (savedDecks.length > 0) {
           resultsBox.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-bottom:2px;">Decks salvos de ${seat.playerName.split(" ")[0]}:</div>`;
@@ -2213,6 +2209,7 @@
     }
 
     function openSaveMatchModal() {
+      if (isGuestMode) { alert("No Modo Livre as partidas não entram no ranking da liga."); return; }
       if (!canWriteLeagueData()) { alert("Faça login com seu Gmail autorizado para salvar partidas!"); signInWithGoogle(); return; }
       const loggedPlayer = getLoggedLeaguePlayer();
       document.getElementById("save-match-author-hint").textContent = `Registrando como: ${loggedPlayer ? loggedPlayer.name : "Pablo (GM)"}`;
@@ -2301,7 +2298,7 @@
     }
 
     function renderAll() {
-      applyTheme(); renderAuthHeader();
+      applyTheme(); applyGuestModeUI(); renderAuthHeader();
       document.getElementById("ui-league-title").textContent = league.settings.title;
       document.getElementById("ui-league-subtitle").textContent = league.settings.subtitle;
       document.getElementById("ui-league-notice").textContent = league.settings.notice;
@@ -2345,7 +2342,8 @@
 
     (async function bootstrap() {
       if (IS_TV_MODE) { document.body.classList.add("tv-mode"); const tvBadge = document.getElementById("tv-live-indicator"); if (tvBadge) tvBadge.style.display = "inline-flex"; }
-      initTableSeats(4, true); renderAll(); loadFromCloud(); requestWakeLock();
+      applyGuestModeUI();
+      initTableSeats(4, true); renderAll(); loadFromCloud();
       if (sb) {
         try {
           const { data } = await sb.auth.getSession();
@@ -2357,7 +2355,7 @@
           renderAuthHeader(); renderAll();
         });
       }
-      setInterval(() => { if (!document.hidden) loadFromCloud(true); }, 2500);
+      setInterval(() => { if (!document.hidden && !isGuestMode) loadFromCloud(true); }, 2500);
     })();
   </script>
 </body>
