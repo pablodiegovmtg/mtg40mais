@@ -53,7 +53,6 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       transition: background-color 0.2s, color 0.2s;
     }
-    /* Travamento leve sem position:fixed para evitar freeze de toque no iPadOS */
     body.in-table-mode {
       height: 100dvh;
       width: 100vw;
@@ -71,6 +70,23 @@
       background: #0d9488;
       border-color: #2dd4bf;
       color: #ffffff;
+    }
+
+    .guest-name-input {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      min-width: 0;
+      flex: 1;
+      touch-action: manipulation;
+    }
+    .guest-name-input:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
     /* MODO TV ESPECTADOR & PALCO DE ANIMAÇÕES INDEPENDENTE (?tv=1) */
@@ -324,7 +340,7 @@
     @media (min-width: 768px) and (min-height: 521px) {
       .table-controls .btn-sm { padding: 8px 14px; font-size: 0.88rem; border-radius: 9px; }
       .player-card { padding: 12px 14px; }
-      .player-select { padding: 6px 10px; font-size: 0.96rem; border-radius: 8px; }
+      .player-select, .guest-name-input { padding: 6px 10px; font-size: 0.96rem; border-radius: 8px; }
       .header-mini-actions .icon-btn,
       .header-mini-actions .monarch-btn { width: 36px; height: 36px; font-size: 1rem; border-radius: 8px; }
       .commander-tag { font-size: 0.86rem; padding: 5px 8px; margin-top: 4px; }
@@ -909,6 +925,7 @@
     const STORAGE_KEY = "mtg40plus_league_data_v1";
     const DEVICE_THEME_KEY = "mtg40plus_device_theme_v1";
     const GUEST_MODE_KEY = "mtg40plus_guest_mode_v1";
+    const GUEST_NAMES_KEY = "mtg40plus_guest_names_v1";
 
     const MTG_COLOR_MAP = {
       W: { border: "#f5e6b3", glow: "rgba(245, 230, 179, 0.42)" },
@@ -918,13 +935,27 @@
       G: { border: "#22c55e", glow: "rgba(34, 197, 94, 0.45)" }
     };
 
-    const GUEST_PLAYERS = [
-      { id: "g1", name: "Convidado 1" },
-      { id: "g2", name: "Convidado 2" },
-      { id: "g3", name: "Convidado 3" },
-      { id: "g4", name: "Convidado 4" },
-      { id: "g5", name: "Convidado 5" }
-    ];
+    function loadGuestNames() {
+      try {
+        const raw = localStorage.getItem(GUEST_NAMES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length >= 5) return parsed;
+        }
+      } catch (e) {}
+      return ["Convidado 1", "Convidado 2", "Convidado 3", "Convidado 4", "Convidado 5"];
+    }
+
+    let guestNames = loadGuestNames();
+
+    function saveGuestName(seatIndex, newName) {
+      const cleaned = (newName || "").trim() || `Convidado ${seatIndex + 1}`;
+      guestNames[seatIndex] = cleaned;
+      localStorage.setItem(GUEST_NAMES_KEY, JSON.stringify(guestNames));
+      if (tableState.seats[seatIndex]) {
+        tableState.seats[seatIndex].playerName = cleaned;
+      }
+    }
 
     function getDeckBorderStyle(colors) {
       if (!Array.isArray(colors) || colors.length === 0) return "";
@@ -1061,7 +1092,7 @@
       if (isGuestMode) {
         tableState.seats.forEach((s, i) => {
           s.playerId = `g${i + 1}`;
-          s.playerName = `Convidado ${i + 1}`;
+          s.playerName = guestNames[i] || `Convidado ${i + 1}`;
         });
       } else {
         tableState.seats.forEach((s, i) => {
@@ -1079,7 +1110,10 @@
     }
 
     function canWriteLeagueData() { return !isGuestMode && (isGmUser() || Boolean(getLoggedLeaguePlayer())); }
-    function isPlayerDropdownOpen() { return Boolean(document.activeElement && document.activeElement.classList.contains("player-select")); }
+    function isPlayerDropdownOpen() {
+      const el = document.activeElement;
+      return Boolean(el && (el.classList.contains("player-select") || el.classList.contains("guest-name-input")));
+    }
 
     function updateGuestWarningBanner() {
       const box = document.getElementById("local-guest-warning");
@@ -1566,7 +1600,7 @@
       tableState.seats = Array.from({ length: count }, (_, i) => {
         if (preserveCurrent && oldSeats[i]) { oldSeats[i].cmdDamageBySeat = oldSeats[i].cmdDamageBySeat || {}; return oldSeats[i]; }
         const defaultPlayer = isGuestMode
-          ? (GUEST_PLAYERS[i] || { id: `g${i + 1}`, name: `Convidado ${i + 1}` })
+          ? { id: `g${i + 1}`, name: guestNames[i] || `Convidado ${i + 1}` }
           : (league.players[i] || league.players[0] || { id: "", name: `Assento ${i + 1}` });
         const playerDeck = isGuestMode ? null : league.decks.find(d => d.playerId === defaultPlayer.id);
         return {
@@ -1852,11 +1886,10 @@
     function toggleSeatRotation(seatIndex) { tableState.seats[seatIndex].rotated = !tableState.seats[seatIndex].rotated; renderTable(); }
 
     function changeSeatPlayer(seatIndex, playerId) {
-      const pool = isGuestMode ? GUEST_PLAYERS : league.players;
-      const p = pool.find(x => x.id === playerId);
+      const p = league.players.find(x => x.id === playerId);
       if (p) {
         tableState.seats[seatIndex].playerId = p.id; tableState.seats[seatIndex].playerName = p.name;
-        const playerDeck = isGuestMode ? null : league.decks.find(d => d.playerId === p.id);
+        const playerDeck = league.decks.find(d => d.playerId === p.id);
         tableState.seats[seatIndex].commanderName = playerDeck ? playerDeck.commander : "Comandante...";
         tableState.seats[seatIndex].commanderArt = playerDeck ? (playerDeck.art || "") : "";
         tableState.seats[seatIndex].commanderColors = playerDeck ? (playerDeck.colors || []) : [];
@@ -1904,7 +1937,6 @@
       grid.innerHTML = "";
       const seq = tableState.diceSequence;
       const maxDiceVal = seq ? Math.max(...seq.values) : -1;
-      const playerPool = isGuestMode ? GUEST_PLAYERS : league.players;
 
       tableState.seats.forEach((seat, idx) => {
         const deathReason = getDeathReason(seat);
@@ -1914,7 +1946,7 @@
         const diceVal = isRevealed ? seq.values[idx] : null;
         const isDiceWinner = Boolean(seq && seq.finished && diceVal === maxDiceVal);
 
-        const playerOptions = playerPool.map(p => `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`).join("");
+        const playerOptions = league.players.map(p => `<option value="${p.id}" ${p.id === seat.playerId ? "selected" : ""}>${p.name}</option>`).join("");
         const cmdSummary = getCmdDamageSummary(seat, idx);
         const cmdTax = seat.cmdTax || 0; const treasures = seat.treasures || 0; const poison = seat.poison || 0;
 
@@ -1946,13 +1978,20 @@
           ? `<div class="dead-center-box"><div class="death-skull">💀</div><div class="death-reason">${deathReason}</div></div>`
           : `<div class="life-center-wrapper"><div class="life-delta-badge" id="life-delta-${idx}"></div><div class="life-total" id="life-val-${idx}">${seat.life}</div></div>`;
 
-        const headerTitleHtml = IS_TV_MODE
+        const safeNameAttr = (seat.playerName || "").replace(/"/g, "&quot;");
+        const headerControlHtml = IS_TV_MODE
           ? `<div class="player-name-tv">${seat.playerName} ${isMonarch ? '👑' : ''}</div>`
-          : `<select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">${playerOptions}</select>
-             <div class="header-mini-actions">
-               <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">👑</button>
-               <button class="icon-btn" style="width:28px;height:28px;font-size:0.78rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
-             </div>`;
+          : isGuestMode
+            ? `<input type="text" class="guest-name-input" value="${safeNameAttr}" placeholder="Nome..." onchange="saveGuestName(${idx}, this.value)" onblur="saveGuestName(${idx}, this.value)" onkeyup="if(event.key==='Enter') this.blur()" />
+               <div class="header-mini-actions">
+                 <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">👑</button>
+                 <button class="icon-btn" style="width:28px;height:28px;font-size:0.78rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
+               </div>`
+            : `<select class="player-select" onchange="changeSeatPlayer(${idx}, this.value)">${playerOptions}</select>
+               <div class="header-mini-actions">
+                 <button class="monarch-btn ${isMonarch ? 'active' : ''}" onclick="toggleMonarch(${idx})" title="Monarca">👑</button>
+                 <button class="icon-btn" style="width:28px;height:28px;font-size:0.78rem;" onclick="toggleSeatRotation(${idx})" title="Girar">↻</button>
+               </div>`;
 
         const card = document.createElement("div");
         card.id = `seat-card-${idx}`;
@@ -1961,7 +2000,7 @@
         card.innerHTML = `
           <div class="card-bg-art" style="background-image:url('${seat.commanderArt}')"></div>
           ${diceOverlayHtml}${counterEditorHtml}
-          <div><div class="player-header">${headerTitleHtml}</div><div class="commander-tag" onclick="openCommanderSearch(${idx})">⚔️ ${seat.commanderName}</div></div>
+          <div><div class="player-header">${headerControlHtml}</div><div class="commander-tag" onclick="openCommanderSearch(${idx})">⚔️ ${seat.commanderName}</div></div>
           <div class="life-display-area">
             <div class="life-touch-zones">
               <div class="touch-zone minus" onpointerdown="startLifePress(${idx}, -1, this)" onpointerup="endLifePress(${idx}, -1, this, true)" onpointerleave="endLifePress(${idx}, -1, this, false)" onpointercancel="endLifePress(${idx}, -1, this, false)"><span class="zone-sign">−</span></div>
